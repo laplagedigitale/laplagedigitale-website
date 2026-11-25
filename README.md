@@ -415,9 +415,11 @@ new photos are in. In order:
 4. **Search engines.** Add the property in Google Search Console and Bing
    Webmaster Tools (Bing also feeds ChatGPT search) and submit
    `https://www.laplagedigitale.fr/sitemap.xml` in both.
-5. **Blog.** The 208 WordPress posts are in `seed/posts.yaml` but were never
-   loaded in production: `sovrium seed --table posts --mode upsert` against
-   the production database before launch, or the blog stays empty.
+5. **Blog.** The 208 WordPress posts are in `archive/posts.yaml` but were never
+   loaded in production: `sovrium seed --dir archive --table posts --mode upsert`
+   against the production database before launch, or the blog stays empty.
+   (`seed/posts.yaml` holds only the 5 most recent, so `sovrium dev` boots
+   faster — never seed production from it.)
 
 `public/llms.txt` is the plain-text summary for AI search engines, linked from
 the footer. Its links are root-relative, so it needs no change at launch; update

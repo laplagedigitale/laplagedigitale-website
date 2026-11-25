@@ -1,6 +1,6 @@
 # Table: posts — the blog ("Actualités").
 #
-# Seeded from the WordPress archive (seed/posts.yaml) and edited afterwards by
+# Seeded from the WordPress archive (archive/posts.yaml; `sovrium dev` loads the 5 most recent from seed/posts.yaml) and edited afterwards by
 # the `editor` role from the Administration (/administration/contenu). Public pages only ever list
 # rows whose status is `published`; the permission block below is about who
 # may *write*, not who may see a draft.

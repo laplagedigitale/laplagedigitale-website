@@ -1,6 +1,6 @@
 # URL redirects — retired WordPress URLs of www.laplagedigitale.fr.
 #
-# Generated from the WP REST API dump (see seed/posts.yaml). Every rule is a 301.
+# Generated from the WP REST API dump (see archive/posts.yaml). Every rule is a 301.
 # Rules match BEFORE trailing-slash canonicalization, so each retired path is
 # listed both with and without its trailing slash. No rule may start with
 # /blog/: that would shadow the dynamic /blog/:slug route.
