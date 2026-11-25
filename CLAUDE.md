@@ -25,6 +25,7 @@ When working on `app.yaml` or any Sovrium configuration, **always fetch `https:/
 - Config: `app.yaml` is a table of contents; the content lives in `config/` (see below)
 - Static assets: `./public` directory, served automatically
 - The app is a **long-running server**, not a static build. There is no `sovrium build` step in this project.
+- **Demo data.** `sovrium dev` seeds a fresh SQLite database from `seed/` on every run: one file per table, all 42 tables, plus `seed/users.yaml` (an editor and six coworkers; every account takes the dev password, and the dev admin `admin@la-plage-digitale.local` is also a member with a `fixe` formule, so it opens the Espace Membre too). Everything but `seed/posts.yaml` (the real WordPress archive) is **generated** by `scripts/make-demo-seed.py` — edit the script and re-run it (`python3 scripts/make-demo-seed.py`, needs PyYAML), never the files. The cast is fictional (`@example.com` / `@example.org`, the repo is public); only the association's public identity is real. Dates are absolute, anchored on `TODAY` = 2026-11-25 (plan year 2026): for a later demo pin `SOVRIUM_DEV_CLOCK=2026-11-25` in `.env`, or move `TODAY` and re-run. The computed tables (forecast months/balances/grid, scenario figures, CERFA budget rows, desk and locker occupancy) are computed by the script the way the engines compute them, so « Recalculer » in the app gives the same picture from the same inputs. Record keys cannot contain `:`.
 
 ### CLI Commands
 
