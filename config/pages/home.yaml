@@ -50,9 +50,9 @@ components:
                   href: "mailto:contact@laplagedigitale.fr?subject=Visite%20de%20la%20Plage"
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
-                content: $t:cta.pricing
+                content: $t:cta.thirdPlace
                 props:
-                  href: $t:href.pricing
+                  href: $t:href.thirdPlace
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors"
           - type: text
             element: p
@@ -159,166 +159,6 @@ components:
                     content: $t:accueil.numbers.rooms
                     props:
                       className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted"
-  - type: container
-    element: section
-    props:
-      className: bg-background
-      aria-labelledby: accueil-offers
-    children:
-      - type: container
-        props:
-          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24"
-        children:
-          - type: text
-            element: p
-            content: $t:accueil.offers.eyebrow
-            props:
-              className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-magenta mb-3"
-          - type: text
-            element: h2
-            content: $t:accueil.offers.title
-            props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
-              id: accueil-offers
-          - type: text
-            element: p
-            content: $t:accueil.offers.lead
-            props:
-              className: "[font-size:var(--text-lead)] [line-height:var(--text-lead--line-height)] [font-weight:var(--text-lead--font-weight)] text-text-muted max-w-2xl mt-4"
-          - type: grid
-            props:
-              className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12"
-            children:
-              - type: link
-                props:
-                  href: $t:href.pricing.flex
-                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-orange p-6 hover:-translate-y-1 hover:shadow-lg transition"
-                children:
-                  - type: text
-                    element: h3
-                    content: $t:offer.flex.name
-                    props:
-                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
-                  - type: text
-                    element: p
-                    content: $t:offer.flex.price
-                    props:
-                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
-                  - type: text
-                    element: p
-                    content: $t:offer.flex.ttc
-                    props:
-                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
-                  - type: text
-                    element: p
-                    content: $t:accueil.offers.flex
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
-                  - type: text
-                    element: span
-                    content: $t:offer.more
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
-              - type: link
-                props:
-                  href: $t:href.pricing.nomade
-                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-blue p-6 hover:-translate-y-1 hover:shadow-lg transition"
-                children:
-                  - type: text
-                    element: h3
-                    content: $t:offer.nomade.name
-                    props:
-                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
-                  - type: text
-                    element: p
-                    content: $t:offer.nomade.price
-                    props:
-                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
-                  - type: text
-                    element: p
-                    content: $t:offer.nomade.ttc
-                    props:
-                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
-                  - type: text
-                    element: p
-                    content: $t:accueil.offers.nomade
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
-                  - type: text
-                    element: span
-                    content: $t:offer.more
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
-              - type: link
-                props:
-                  href: $t:href.pricing.fixe
-                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-navy p-6 hover:-translate-y-1 hover:shadow-lg transition"
-                children:
-                  - type: text
-                    element: h3
-                    content: $t:offer.fixe.name
-                    props:
-                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
-                  - type: text
-                    element: p
-                    content: $t:offer.fixe.price
-                    props:
-                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
-                  - type: text
-                    element: p
-                    content: $t:offer.fixe.ttc
-                    props:
-                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
-                  - type: text
-                    element: p
-                    content: $t:accueil.offers.fixe
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
-                  - type: text
-                    element: span
-                    content: $t:offer.more
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
-              - type: link
-                props:
-                  href: $t:href.pricing.domiciliation
-                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-magenta p-6 hover:-translate-y-1 hover:shadow-lg transition"
-                children:
-                  - type: text
-                    element: h3
-                    content: $t:offer.dom.name
-                    props:
-                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
-                  - type: text
-                    element: p
-                    content: $t:offer.dom.price
-                    props:
-                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
-                  - type: text
-                    element: p
-                    content: $t:offer.dom.ttc
-                    props:
-                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
-                  - type: text
-                    element: p
-                    content: $t:accueil.offers.dom
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
-                  - type: text
-                    element: span
-                    content: $t:offer.more
-                    props:
-                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
-          - type: text
-            element: p
-            content: $t:offer.membership
-            props:
-              className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-8 max-w-[70ch]"
-          - type: link
-            content: $t:accueil.offers.cta
-            props:
-              href: $t:href.pricing.compare
-              className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors mt-8"
   - type: container
     element: section
     props:
@@ -566,6 +406,166 @@ components:
     element: section
     props:
       className: bg-white
+      aria-labelledby: accueil-offers
+    children:
+      - type: container
+        props:
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24"
+        children:
+          - type: text
+            element: p
+            content: $t:accueil.offers.eyebrow
+            props:
+              className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-magenta mb-3"
+          - type: text
+            element: h2
+            content: $t:accueil.offers.title
+            props:
+              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              id: accueil-offers
+          - type: text
+            element: p
+            content: $t:accueil.offers.lead
+            props:
+              className: "[font-size:var(--text-lead)] [line-height:var(--text-lead--line-height)] [font-weight:var(--text-lead--font-weight)] text-text-muted max-w-2xl mt-4"
+          - type: grid
+            props:
+              className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mt-12"
+            children:
+              - type: link
+                props:
+                  href: $t:href.pricing.flex
+                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-orange p-6 hover:-translate-y-1 hover:shadow-lg transition"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:offer.flex.name
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:offer.flex.price
+                    props:
+                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
+                  - type: text
+                    element: p
+                    content: $t:offer.flex.ttc
+                    props:
+                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
+                  - type: text
+                    element: p
+                    content: $t:accueil.offers.flex
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
+                  - type: text
+                    element: span
+                    content: $t:offer.more
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
+              - type: link
+                props:
+                  href: $t:href.pricing.nomade
+                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-blue p-6 hover:-translate-y-1 hover:shadow-lg transition"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:offer.nomade.name
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:offer.nomade.price
+                    props:
+                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
+                  - type: text
+                    element: p
+                    content: $t:offer.nomade.ttc
+                    props:
+                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
+                  - type: text
+                    element: p
+                    content: $t:accueil.offers.nomade
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
+                  - type: text
+                    element: span
+                    content: $t:offer.more
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
+              - type: link
+                props:
+                  href: $t:href.pricing.fixe
+                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-navy p-6 hover:-translate-y-1 hover:shadow-lg transition"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:offer.fixe.name
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:offer.fixe.price
+                    props:
+                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
+                  - type: text
+                    element: p
+                    content: $t:offer.fixe.ttc
+                    props:
+                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
+                  - type: text
+                    element: p
+                    content: $t:accueil.offers.fixe
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
+                  - type: text
+                    element: span
+                    content: $t:offer.more
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
+              - type: link
+                props:
+                  href: $t:href.pricing.domiciliation
+                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-magenta p-6 hover:-translate-y-1 hover:shadow-lg transition"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:offer.dom.name
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:offer.dom.price
+                    props:
+                      className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-3"
+                  - type: text
+                    element: p
+                    content: $t:offer.dom.ttc
+                    props:
+                      className: "[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mt-1"
+                  - type: text
+                    element: p
+                    content: $t:accueil.offers.dom
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-4 flex-1"
+                  - type: text
+                    element: span
+                    content: $t:offer.more
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] font-bold text-navy mt-6 group-hover:underline"
+          - type: text
+            element: p
+            content: $t:offer.membership
+            props:
+              className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-8 max-w-[70ch]"
+          - type: link
+            content: $t:accueil.offers.cta
+            props:
+              href: $t:href.pricing.compare
+              className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors mt-8"
+  - type: container
+    element: section
+    props:
+      className: bg-sand
       aria-labelledby: accueil-rooms
     children:
       - type: container
