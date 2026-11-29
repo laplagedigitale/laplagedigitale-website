@@ -5,51 +5,63 @@ The site for La Plage Digitale, a tiers-lieu in Strasbourg. It is a
 components, pages and analytics — is declared in YAML, served by a long-running
 Sovrium process and deployed to [Scalingo](https://scalingo.com).
 
+## Projects
+
+One repository, one Sovrium app, three projects on Sovrium Partner. Each
+Partner project links to this repository and documents its own part of it:
+
+| Partner project | Surface | Where it lives |
+| --------------- | ------- | -------------- |
+| **Site web** | the public site: Accueil, Formules et tarifs, Tiers-lieu, Infos pratiques, plus `/flex`, the blog and the legal pages | `config/pages/{home,formules-et-tarifs,tiers-lieu,infos-pratiques,flex,blog,blog-post,mentions-legales,confidentialite}.yaml`, `site-header`/`site-footer`, `config/redirects.yaml`, `lead-notify` |
+| **Espace Membre** | the coworker space, `/espace-membre/*` | `config/pages/portal*.yaml`, `espace-membre-nav`, the Pennylane mirrors and the Flex automations |
+| **Espace Opérationnel** | the association's administration, `/administration/*` | `config/pages/admin*.yaml`, `admin-nav`, the engines in `config/actions/`, the Notion imports and the scheduled reminders |
+
+The three share one sign-in (`/connexion`), one database and one deployment.
+The conventions every change has to respect are in `CLAUDE.md`; who the
+product is for is in `PRODUCT.md`; the design system is in `DESIGN.md`.
+
 ## Layout
 
-`app.yaml` is a table of contents. It holds the app's scalars and a `$ref` map;
-everything else lives in `config/`, one file per singleton and one per entity.
+`app.yaml` is a table of contents. It holds the app's scalars, the `$ref` map,
+the `env:` block, the connections and the automations; everything else lives in
+`config/`, one file per singleton and one per entity.
 
 ```text
-app.yaml                       # name, version, description + the $ref map
+app.yaml                       # name, version, description, $ref map, env, connections, automations
 config/
-  design.yaml                  # theme tokens and type scale
-  auth.yaml                    # strategies, sign-up policy, roles
-  languages.yaml               # locales and the $t: translation dictionary
+  design.yaml                  # colour tokens, radius, type scale (light only)
+  auth.yaml                    # roles (coworker, admin, editor), no public sign-up
+  languages.yaml               # FR / EN / DE and the $t: dictionary
+  translations/                # the dictionary, split by area
   analytics.yaml
-  components/                  # reusable component templates, one per file
-    site-header.yaml
-    site-footer.yaml
-    space-card.yaml
-    amenity-item.yaml
-  pages/                       # one file per page
-    home.yaml
-    about.yaml
-    contact.yaml
-    legal.yaml
-    privacy.yaml
-    connexion.yaml             # the one sign-in page (coworkers, admins and editors)
-    app-landing.yaml           # /app — "Mes espaces", routes each role
-    portal*.yaml               # the Espace Membre, the coworker space (/espace-membre/*)
-    admin*.yaml                # the Administration de l'association (/administration/*)
-  tables/                      # data the Espace Membre reads, one per file
-    members.yaml
-    invoices.yaml
-    mandates.yaml
-    mandate-requests.yaml
-    payment-matches.yaml       # log of the payment matching (admin only)
-  automations/                 # Pennylane sync, mandate request, payment matching
-    member-sign-up.yaml
-    pennylane-auto-match.yaml
-    pennylane-sync.yaml
-    request-mandate.yaml
-    pennylane-direct-debit.yaml
-library/
-  connection/pennylane.yaml    # installed by `sovrium library`; see below
+  favicons.yaml
+  buckets.yaml                 # private file buckets (blog images, grant files)
+  redirects.yaml               # 301s from the old WordPress and app addresses
+  components/                  # site-header, site-footer, espace-membre-nav, admin-nav, account-forms
+  pages/                       # one file per page (79)
+    home.yaml … confidentialite.yaml   # the public site
+    connexion.yaml             # the one sign-in page
+    app-landing.yaml           # /app, forwards each role to its space
+    portal*.yaml               # the Espace Membre (/espace-membre/*)
+    admin*.yaml                # the Administration (/administration/*)
+  forms/                       # declared forms: contact, flex-signup and every « nouveau » page
+  tables/                      # 42 tables, one per file
+  actions/                     # engines shared by several automations
+    treasury-forecast-compute.yaml
+    grant-budget-compute.yaml
+    lieu-occupancy-compute.yaml
+  automations/                 # one per file (37)
+  connections/sovrium-admin.yaml
+library/connection/            # pennylane, notion, slack — written by `sovrium library add`
+seed/                          # demo data `sovrium dev` loads (generated, see below)
+archive/posts.yaml             # the 208 WordPress posts, for the production load
+scripts/make-demo-seed.py      # generates seed/
+templates/                     # the grant dossier (.docx) and budget (.xlsx) templates
+public/                        # static files, served as is
 ```
 
-A partial is the entity unwrapped — `config/pages/about.yaml` starts at
-`name: about`, with no `pages:` key and no leading `-`. Adding a page means
+A partial is the entity unwrapped — `config/pages/home.yaml` starts at
+`name: home`, with no `pages:` key and no leading `-`. Adding a page means
 writing the file *and* adding its `- $ref:` line to `app.yaml`; nothing scans
 the directory, so an unreferenced file is never read. The `$ref` order in
 `app.yaml` is the order the pages and components are in.
@@ -59,7 +71,7 @@ partial they came from:
 
 ```text
 Unknown property 'noindexx'
-  at pages[3].meta  (legal.yaml)
+  at pages[3].meta  (mentions-legales.yaml)
 ```
 
 ## Espace Membre — the coworker space
@@ -345,6 +357,31 @@ router cuts the HTTP answer after a minute while the run goes on: read it in
 `/_admin` › Runs. Then fill the lines of the Pennylane
 categories, run the sync again, and the forecast follows.
 
+## Subventions, Communauté, Lieu, Gouvernance
+
+Four more sections of the Administration, each detailed in `CLAUDE.md`:
+
+- **Subventions** (`/administration/subventions`, `/administration/association`)
+  replace the Notion grant tracker and the hand-assembled dossiers: the
+  association's profile, people and documents, the funders, each application
+  with its sections, actions, costs and quotes. `grant-budget-compute` fills the
+  CERFA budget (from the prévisionnel for an operating grant, from the costs for
+  a project, from the quotes for an investment); `grant-export` produces the
+  Word dossier and the Excel budget from `templates/`.
+- **Communauté** — contacts (people and structures) and the yearly
+  adhésions, imported from Notion by `notion-import-communaute`.
+- **Lieu** (`/administration/lieu`) — rooms, desks, lockers, the space
+  contracts (bureau, box, casier, domiciliation) and the meeting-room bookings.
+  `lieu-occupancy-refresh` recomputes who occupies what every morning;
+  `notion-import-lieu` brings the Notion history in.
+- **Gouvernance** (`/administration/gouvernance`) — CA, AG and bureau sittings
+  with their agenda, minutes and attendance, and the decisions put to the vote,
+  imported from Notion by `notion-import-gouvernance`.
+
+Every Notion import is manual, admin-only, a dry run unless called with
+`{"dryRun": "false"}`, and only fills empty fields, so an admin's edit is never
+overwritten.
+
 ## Payment matching
 
 `pennylane-auto-match` runs every morning at 06:30 (Europe/Paris), before
@@ -386,9 +423,17 @@ curl -fsSL https://sovrium.com/install | sh
 ## Commands
 
 ```bash
-sovrium start app.yaml --watch   # dev server on http://localhost:3000
+sovrium dev                      # dev server on a fresh SQLite database seeded from seed/
+sovrium start app.yaml --watch   # dev server on http://localhost:3000, no demo data
 sovrium validate app.yaml        # check app.yaml against the schema
 ```
+
+**Demo data.** `sovrium dev` loads `seed/`: one file per table plus
+`seed/users.yaml` (an editor, six coworkers, and the dev admin, who is also a
+`fixe` member). Everything but `seed/posts.yaml` is generated: edit
+`scripts/make-demo-seed.py` and re-run it (`python3 scripts/make-demo-seed.py`,
+needs PyYAML), never the files. The cast is fictional — the repository is
+public — and dates are anchored on 2026-11-25.
 
 Run `sovrium validate app.yaml` before every commit. Since v0.22.0 an
 unrecognised property fails the config rather than being ignored, so the
