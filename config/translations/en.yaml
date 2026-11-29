@@ -471,7 +471,7 @@ flex.presences.intro: "Check in every time you come on Flex. Your days are invoi
 flex.presences.how: "Good to know"
 flex.presences.how.1: "First visit? Please come to the front desk first."
 flex.presences.how.2: "Half day: €7 excl. VAT. Full day: €14 excl. VAT. One check-in per day."
-flex.presences.how.3: "Check in as soon as you arrive: if you forget, the team will remind you."
+flex.presences.how.3: "Check in as soon as you arrive, every time you come: your monthly invoice lists the days you checked in."
 flex.presences.billing: "Your billing details changed (name, address, company)? Write to us and we will update them for your next invoices."
 flex.presences.billing.cta: "Change my billing details →"
 flex.presences.month: "Check-ins this month"

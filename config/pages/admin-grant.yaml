@@ -16,9 +16,13 @@
 # - Pièces & export: the pièces sent, the Word dossier and the Excel budget.
 #
 # Every edit saves on its own and its record trigger recomputes the demande
-# (grant-compute-on-*); « Recalculer » does it on demand. An automation
-# button cannot reload the page, so the computed parts poll every five
-# seconds. A new section, action, cost or quote is a declared form in a
+# (grant-compute-on-*); « Recalculer » does it on demand and reloads the page
+# once the run is over (onSuccess.reload, since 0.47). The status strip's KPIs
+# follow the demande in realtime (they read again only when it changes); the
+# computed CERFA tables poll every 15 s and the edited ones every 30 s, for
+# the rows a dialog adds. 5 s polling on all ten components spent the
+# engine's 100 table reads a minute per visitor and slowed every other page
+# (Partner request 1065). A new section, action, cost or quote is a declared form in a
 # dialog (a page form never creates a row), the demande prefilled and locked.
 name: admin-grant
 path: /administration/subventions/:id
@@ -84,6 +88,7 @@ components:
                       type: automation
                       name: grant-export
                       await: true
+                      pendingLabel: Génération…
                       inputData:
                         applicationId: $param.id
                       onSuccess:
@@ -98,10 +103,11 @@ components:
                       type: automation
                       name: grant-compute
                       await: true
+                      pendingLabel: Calcul en cours…
                       inputData:
                         applicationId: $param.id
                       onSuccess:
-                        toast: { variant: success, message: "Demande recalculée : les montants se mettent à jour dans quelques secondes." }
+                        reload: true
                       onError:
                         toast: { variant: error, message: "La demande n'a pas pu être recalculée." }
                   - type: link
@@ -122,8 +128,7 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: amount_requested }
                 kpiFormat: { type: currency, options: { currency: EUR } }
               - type: kpi
@@ -134,8 +139,7 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: budget_total_charges }
                 kpiFormat: { type: currency, options: { currency: EUR } }
               - type: kpi
@@ -146,8 +150,7 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: eligible_base }
                 kpiFormat: { type: currency, options: { currency: EUR } }
               - type: kpi
@@ -157,8 +160,7 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: budget_gap }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -303,7 +305,7 @@ components:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 50 }
                               refreshMode: poll
-                              pollIntervalMs: 5000
+                              pollIntervalMs: 30000
                             onRowClick: { action: openSheet, component: section-sheet }
                             emptyMessage: "Aucune section : « + Section » ajoute la première, ou recréez la demande en reprenant celle de l'an dernier."
                             columns:
@@ -342,7 +344,7 @@ components:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 50 }
                               refreshMode: poll
-                              pollIntervalMs: 5000
+                              pollIntervalMs: 30000
                             autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                             emptyMessage: "Aucune action : « + Action » ajoute la première."
                             columns:
@@ -423,7 +425,7 @@ components:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 100 }
                               refreshMode: poll
-                              pollIntervalMs: 5000
+                              pollIntervalMs: 30000
                             autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                             emptyMessage: "Aucun coût : « + Coût » ajoute le premier (un salaire, une quote-part de frais, des frais par événement)."
                             columns:
@@ -576,7 +578,7 @@ components:
                                     - { field: sort_order, direction: asc }
                                   pagination: { pageSize: 100 }
                                   refreshMode: poll
-                                  pollIntervalMs: 5000
+                                  pollIntervalMs: 15000
                                 autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                                 emptyMessage: "Pas encore de budget : lancez « Recalculer »."
                                 columns:
@@ -608,7 +610,7 @@ components:
                                     - { field: sort_order, direction: asc }
                                   pagination: { pageSize: 100 }
                                   refreshMode: poll
-                                  pollIntervalMs: 5000
+                                  pollIntervalMs: 15000
                                 autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                                 emptyMessage: "Pas encore de budget : lancez « Recalculer »."
                                 columns:
@@ -657,7 +659,7 @@ components:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 100 }
                               refreshMode: poll
-                              pollIntervalMs: 5000
+                              pollIntervalMs: 15000
                             emptyMessage: "Pas encore de budget : lancez « Recalculer »."
                             columns:
                               - { field: side, label: Côté }
@@ -703,10 +705,11 @@ components:
                               type: automation
                               name: grant-export
                               await: true
+                              pendingLabel: Génération…
                               inputData:
                                 applicationId: $param.id
                               onSuccess:
-                                toast: { variant: success, message: "Dossier Word et budget Excel générés : les liens se mettent à jour dans quelques secondes." }
+                                reload: true
                               onError:
                                 toast: { variant: error, message: "Le dossier n'a pas pu être généré. Relancez « Recalculer », puis réessayez." }
                       - type: card

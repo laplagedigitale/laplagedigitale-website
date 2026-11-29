@@ -7,14 +7,12 @@
 #
 # « Marquer comme fait » runs management-deadline-done, which moves due_date to
 # the next occurrence (or switches a one-off deadline off) and stamps
-# last_done_on. In 0.37 neither of the ways back works from here: an
-# automation button drops onSuccess.navigate, and a fetch body (which could
-# reload) sends `$record.id` literally on a page-level binding. So the toast
-# asks for a reload, and the form saves itself field by field (autoSave): a
-# form left open with the old date never writes it back unless that field is
-# edited. Its « Mettre à jour » still sends every field, the stale date
-# included. The list on /administration/calendrier has the same « Fait » and
-# refreshes in place.
+# last_done_on. It awaits the run, then reloads the page (onSuccess.reload,
+# since 0.47), so the heading, the form and the Suivi card show the new date
+# at once and the form can no longer write the old one back. The button says
+# « Enregistrement… » while the run goes. The form still saves itself field by
+# field (autoSave). The list on /administration/calendrier has the same
+# « Fait » and re-reads its lists in place.
 #
 # The « Suivi » card is what management-reminders wrote: the date each
 # reminder was sent for and the last Notion card it created.
@@ -71,10 +69,11 @@ components:
                       type: automation
                       name: management-deadline-done
                       await: true
+                      pendingLabel: Enregistrement…
                       inputData:
                         deadlineId: $record.id
                       onSuccess:
-                        toast: { variant: success, message: "Échéance marquée comme faite : rechargez la page pour voir sa nouvelle date." }
+                        reload: true
                       onError:
                         toast: { variant: error, message: "L'échéance n'a pas pu être marquée comme faite." }
 
@@ -100,7 +99,7 @@ components:
                       - { field: due_date, description: "La prochaine occurrence. « Marquer comme fait » la décale toute seule." }
                       - { field: recurrence }
                       - { field: notice_days, description: "Le premier rappel part ce nombre de jours avant la date ; un second le jour même." }
-                      - { field: category }
+                      - { field: category, description: "« Association & gouvernance » : AG, CA, adhésions, rapport d'activité, statuts. « Locaux, sécurité & travaux » : assurance, contrôles (extincteurs, électricité), exercice d'évacuation, ménage, travaux." }
                       - { field: owner_email, description: "Mentionné dans le rappel Slack et responsable de la carte Notion." }
                       - { field: create_notion_card }
                       - { field: procedure, control: textarea }

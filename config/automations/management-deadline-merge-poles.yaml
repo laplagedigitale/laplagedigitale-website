@@ -1,0 +1,55 @@
+# Automation: management-deadline-merge-poles — one-off migration for Partner
+# requests 1067/1068 (Mathieu, retours V2): the « Sécurité » pôle of the
+# Calendrier de gestion merges into « Locaux, sécurité & travaux » (`locaux`).
+#
+# Moves every management_deadlines row whose category is `securite` to
+# `locaux`. Nothing else is touched (dates, reminders, owners stay as they are;
+# no automation watches management_deadlines, so no reminder is re-sent).
+#
+# Order of the rollout:
+#   1. deploy this config (the `securite` option is still listed in the table,
+#      labelled « ancien pôle », so production rows stay valid);
+#   2. run it dry:  POST /api/automations/management-deadline-merge-poles/trigger {}
+#      then for real: {"dryRun": "false"}
+#   3. in the next deploy, remove the `securite` option from
+#      config/tables/management-deadlines.yaml and delete this file and its
+#      `$ref` in app.yaml.
+#
+# Anything but {"dryRun": "false"} is a dry run: it lists the rows it would move.
+name: management-deadline-merge-poles
+label: Fusionner le pôle Sécurité dans Locaux (migration)
+trigger:
+  type: manual
+  label: Fusionner le pôle Sécurité dans Locaux
+  requiredRole: admin
+  inputSchema:
+    dryRun: { type: string }
+timeout: 60000
+concurrency:
+  limit: 1
+tags: [calendrier, migration]
+actions:
+  - name: merge
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        dryRun: '{{trigger.input.dryRun}}'
+      code: |
+        async function execute(context) {
+          const dryRun = String(context.inputData?.dryRun ?? '') !== 'false'
+          const res: any = await context.actions.record.list({
+            table: 'management_deadlines',
+            filter: { conditions: [{ field: 'category', operator: 'equals', value: 'securite' }] },
+            limit: 10000,
+          })
+          const rows = ((res?.records ?? []) as any[]).filter((r: any) => (r.fields ?? r).category === 'securite')
+          const moved: string[] = []
+          for (const r of rows) {
+            const f: any = r.fields ?? r
+            moved.push(`${r.id} « ${f.title} »`)
+            if (!dryRun) await context.actions.record.update({ table: 'management_deadlines', id: String(r.id), data: { category: 'locaux' } })
+          }
+          context.log.info(`${dryRun ? '[dry run] would move' : 'moved'} ${moved.length} deadline(s) securite → locaux: ${moved.join(', ') || 'none'}`)
+          return { dryRun, count: moved.length, rows: moved }
+        }

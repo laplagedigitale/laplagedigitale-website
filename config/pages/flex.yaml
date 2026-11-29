@@ -2,10 +2,12 @@
 # Replaces the Notion page « Flex » and the paper sign-up at the reception desk.
 #
 # Flow: a newcomer signs up here (config/forms/flex-signup.yaml → flex_signups);
-# an admin creates their Pennylane customer and invites them as a coworker from
-# /administration/membres; from then on they check in from the Espace Membre
-# (/espace-membre/presences) each time they come, and get one invoice a month
-# (flex-invoicing).
+# an admin presses « Valider » on the sign-up at /administration/inscriptions-flex
+# (flex-signup-validate finds or creates the Pennylane customer, links the
+# member and invites them as a coworker); from then on they check in from the
+# Espace Membre (/espace-membre/presences) each time they come, and get one
+# invoice a month (flex-invoicing). Nothing reminds a forgotten check-in yet
+# (Partner request 1074).
 #
 # Linked from the Flex card of /les-formules, the Flex offer on the home page
 # and the Flex places of /espace-coworking.

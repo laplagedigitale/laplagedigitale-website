@@ -472,7 +472,7 @@ flex.presences.intro: "Pointe à chaque venue en Flex. Tes présences sont factu
 flex.presences.how: "Bon à savoir"
 flex.presences.how.1: "Première visite ? Présente-toi d'abord à l'accueil."
 flex.presences.how.2: "Demi-journée : 7 € HT. Journée complète : 14 € HT. Une seule présence par jour."
-flex.presences.how.3: "Pointe dès ton arrivée : si tu oublies, l'équipe te le rappellera."
+flex.presences.how.3: "Pointe dès ton arrivée, à chaque venue : ta facture du mois reprend tes présences pointées."
 flex.presences.billing: "Tes infos de facturation changent (nom, adresse, entreprise) ? Écris-nous : nous les mettons à jour pour les prochaines factures."
 flex.presences.billing.cta: "Changer mes infos de facturation →"
 flex.presences.month: "Présences ce mois"
