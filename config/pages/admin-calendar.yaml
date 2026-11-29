@@ -128,17 +128,21 @@ components:
                       - { field: active, label: Active, format: check-cross }
                       - type: actions
                         actions:
-                          # Refreshes the grid, so the row shows its new date.
+                          # Awaits the run, then reloads the page: the grid, the
+                          # calendar and « En retard » all move to the new date
+                          # (the calendar and a list drawn from children cannot
+                          # be re-read alone, so a refetch of the grid was not enough).
                           - label: Fait
                             visibleWhen: { field: active, eq: true }
                             action:
                               type: automation
                               name: management-deadline-done
                               await: true
+                              pendingLabel: Enregistrement…
                               inputData:
                                 deadlineId: $record.id
                               onSuccess:
-                                toast: { variant: success, message: Échéance marquée comme faite. }
+                                reload: true
                               onError:
                                 toast: { variant: error, message: "L'échéance n'a pas pu être marquée comme faite." }
                           - label: Supprimer

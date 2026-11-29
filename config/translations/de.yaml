@@ -471,7 +471,7 @@ flex.presences.intro: "Check bei jedem Flex-Besuch ein. Deine Tage werden einmal
 flex.presences.how: "Gut zu wissen"
 flex.presences.how.1: "Erster Besuch? Bitte melde dich zuerst am Empfang."
 flex.presences.how.2: "Halber Tag: 7 € zzgl. MwSt. Ganzer Tag: 14 € zzgl. MwSt. Ein Check-in pro Tag."
-flex.presences.how.3: "Check gleich bei deiner Ankunft ein: Wenn du es vergisst, erinnert dich das Team daran."
+flex.presences.how.3: "Check bei jedem Besuch gleich bei deiner Ankunft ein: Deine Monatsrechnung listet die Tage, an denen du eingecheckt hast."
 flex.presences.billing: "Deine Rechnungsdaten haben sich geändert (Name, Adresse, Unternehmen)? Schreib uns, wir aktualisieren sie für deine nächsten Rechnungen."
 flex.presences.billing.cta: "Rechnungsdaten ändern →"
 flex.presences.month: "Anwesenheiten diesen Monat"

@@ -122,6 +122,7 @@ components:
                   - type: table
                     readOnly: true
                     props:
+                      id: scenarios-grid
                       aria-label: Les scénarios du prévisionnel
                     onRowClick: { type: navigate, path: '/administration/finances/previsionnel/$record.id' }
                     dataSource:
@@ -131,8 +132,6 @@ components:
                         - { field: status, direction: asc }
                         - { field: name, direction: asc }
                       pagination: { pageSize: 25 }
-                      refreshMode: poll
-                      pollIntervalMs: 5000
                     emptyMessage: "Aucun scénario pour le moment : le scénario de référence est créé par la première synchronisation Pennylane."
                     columns:
                       - { field: name, label: Scénario }
@@ -157,10 +156,12 @@ components:
                               type: automation
                               name: treasury-forecast
                               await: true
+                              pendingLabel: Calcul en cours…
                               inputData:
                                 scenarioId: $record.id
                               onSuccess:
                                 toast: { variant: success, message: Prévisionnel recalculé. }
+                                refetch: scenarios-grid
                               onError:
                                 toast: { variant: error, message: "Le prévisionnel n'a pas pu être recalculé." }
                           - label: Supprimer

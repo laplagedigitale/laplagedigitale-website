@@ -8,9 +8,12 @@
 # Everything a scenario owns is edited here, and each save fires its record
 # trigger (treasury-forecast-on-budget / -on-adjustment / -on-planned), which
 # recomputes the scenario within seconds; « Recalculer le prévisionnel » does
-# it on demand. An automation button cannot reload the page in 0.37
-# (CLAUDE.md), so every data component polls every five seconds and the KPIs,
-# charts and tables refresh on their own once the run has written.
+# it on demand and reloads the page once the run is over (onSuccess.reload,
+# since 0.47). The KPIs and charts follow their tables in realtime (they read
+# again only when the engine writes); the computed tables poll every 15 s and
+# the edited ones every 30 s. 5 s polling on all thirteen components spent the
+# engine's 100 table reads a minute per visitor and slowed every other page
+# (Partner request 1065).
 #
 # The baseline (is_baseline) is what the dashboards show and what every other
 # scenario is compared to, so it is kept as the sync computes it: its budget
@@ -63,7 +66,7 @@ components:
                       - { type: text, element: span, content: 'Calculé' }
                       - { type: record-field, format: relative-time, props: { field: computed_at } }
                   - { type: text, element: p, content: "Le scénario de référence suit le réalisé Pennylane : ses budgets se lisent mais ne se modifient pas, et il ne prend pas d'ajustement. Pour simuler une décision, créez un scénario à partir de lui.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
-                  - { type: text, element: p, content: "Cette page se met à jour toute seule : après une modification (budget, ajustement, élément daté) ou un « Recalculer », les chiffres changent en quelques secondes, sans recharger.", props: { className: 'text-sm text-text-muted mt-1 max-w-3xl' } }
+                  - { type: text, element: p, content: "Cette page se met à jour toute seule : après une modification (budget, ajustement, élément daté) ou un « Recalculer », les chiffres et les graphiques changent dès que le calcul est fini, les tableaux dans les quinze secondes.", props: { className: 'text-sm text-text-muted mt-1 max-w-3xl' } }
               - type: flex
                 props:
                   className: 'flex flex-wrap gap-3'
@@ -76,10 +79,11 @@ components:
                       type: automation
                       name: treasury-forecast
                       await: true
+                      pendingLabel: Calcul en cours…
                       inputData:
                         scenarioId: $param.id
                       onSuccess:
-                        toast: { variant: success, message: "Prévisionnel recalculé : les chiffres se mettent à jour dans quelques secondes." }
+                        reload: true
                       onError:
                         toast: { variant: error, message: "Le prévisionnel n'a pas pu être recalculé." }
                   - type: button
@@ -110,8 +114,7 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: year_end_cash }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -125,8 +128,7 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: delta_vs_baseline }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -140,8 +142,7 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: min, field: lowest_balance }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -155,8 +156,7 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: poll
-                  pollIntervalMs: 5000
+                  refreshMode: realtime
                 kpiAggregate: { function: min, field: runway_months }
                 kpiFormat: { type: number, options: { maximumFractionDigits: '1' } }
                 thresholds:
@@ -186,8 +186,7 @@ components:
                       sort:
                         - { field: month, direction: asc }
                       limit: 12
-                      refreshMode: poll
-                      pollIntervalMs: 5000
+                      refreshMode: realtime
                     xAxis: { field: month, label: Mois, format: date }
                     yAxis: { field: income_actual, label: Montant, format: currency, gridLines: true }
                     series:
@@ -214,8 +213,7 @@ components:
                       sort:
                         - { field: month, direction: asc }
                       limit: 12
-                      refreshMode: poll
-                      pollIntervalMs: 5000
+                      refreshMode: realtime
                     xAxis: { field: month, label: Mois, format: date }
                     yAxis: { field: closing, label: Solde, format: currency, gridLines: true }
                     series:
@@ -266,7 +264,7 @@ components:
                         - { field: sort_order, direction: asc }
                       limit: 100
                       refreshMode: poll
-                      pollIntervalMs: 5000
+                      pollIntervalMs: 15000
                     emptyMessage: "Pas encore de plan : lancez « Recalculer le prévisionnel »."
                     columns:
                       - { field: row_type, label: '', width: 110 }
@@ -312,7 +310,7 @@ components:
                         - { field: month, direction: asc }
                       limit: 12
                       refreshMode: poll
-                      pollIntervalMs: 5000
+                      pollIntervalMs: 15000
                     emptyMessage: "Pas encore de prévisionnel : lancez « Recalculer le prévisionnel »."
                     columns:
                       - { field: month, label: Mois, format: short-date, frozen: true }
@@ -361,7 +359,7 @@ components:
                         - { field: line_order, direction: asc }
                       pagination: { pageSize: 100 }
                       refreshMode: poll
-                      pollIntervalMs: 5000
+                      pollIntervalMs: 30000
                     autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                     emptyMessage: "Aucune ligne de budget : le scénario est en cours d'initialisation, ou le plan de lignes est vide."
                     columns:
@@ -394,7 +392,7 @@ components:
                         - { field: line_order, direction: asc }
                       pagination: { pageSize: 100 }
                       refreshMode: poll
-                      pollIntervalMs: 5000
+                      pollIntervalMs: 30000
                     emptyMessage: "Aucune ligne de budget : la synchronisation Pennylane les crée à son premier passage."
                     columns:
                       - { field: cash_group, label: Groupe }
@@ -450,7 +448,7 @@ components:
                             - { field: from_month, direction: asc }
                           pagination: { pageSize: 50 }
                           refreshMode: poll
-                          pollIntervalMs: 5000
+                          pollIntervalMs: 30000
                         autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                         emptyMessage: "Aucun ajustement : ajoutez le premier avec « Ajouter un ajustement »."
                         columns:
@@ -505,7 +503,7 @@ components:
                             - { field: date, direction: asc }
                           pagination: { pageSize: 50 }
                           refreshMode: poll
-                          pollIntervalMs: 5000
+                          pollIntervalMs: 30000
                         autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
                         emptyMessage: "Aucun élément daté : ajoutez le premier avec « Ajouter un élément daté »."
                         columns:
@@ -577,7 +575,7 @@ components:
                         - { field: month, direction: asc }
                       pagination: { pageSize: 100, style: numbered }
                       refreshMode: poll
-                      pollIntervalMs: 5000
+                      pollIntervalMs: 15000
                     emptyMessage: "Pas encore de détail : lancez « Recalculer le prévisionnel »."
                     columns:
                       - { field: cash_group, label: Groupe }

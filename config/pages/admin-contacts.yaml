@@ -4,8 +4,10 @@
 # here from now on.
 #
 # Two tabs with an address (?onglet=personnes|structures), each a table on its
-# own shared-filter channel (admin-contacts, admin-contacts-2) with its search,
-# filters and CSV export. A row opens the person's or the structure's page,
+# own shared-filter channel (admin-contacts, admin-contacts-2) with its search
+# and filters; the structures tab also exports to CSV. The people list shows
+# no e-mail or phone and has no export (Partner request 1072, RGPD: some
+# people asked for discretion): both stay on the person's own page, admin only. A row opens the person's or the structure's page,
 # where everything is edited. readOnly tables: the orange pill of each tab
 # creates (one shows at a time, so the page still has one primary action).
 name: admin-contacts
@@ -76,12 +78,6 @@ components:
                           - type: filter-bar
                             publishes: { bindTo: admin-contacts }
                             fieldsFrom: { table: contacts }
-                          - type: button
-                            label: Exporter en CSV
-                            variant: outline
-                            size: sm
-                            props: { className: 'sm:ml-auto' }
-                            action: { type: fetch, mode: download, url: '/api/tables/contacts/export?format=csv', filename: contacts.csv }
                       - type: table
                         readOnly: true
                         props:
@@ -97,8 +93,6 @@ components:
                         onRowClick: { type: navigate, path: /administration/contacts/personnes/$record.id }
                         columns:
                           - { field: name, label: Nom }
-                          - { field: email, label: E-mail }
-                          - { field: phone, label: Téléphone }
                           - { field: activity, label: Activité, truncate: true }
                           - { field: organization, label: Structure }
                           - { field: member, label: Compte membre }

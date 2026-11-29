@@ -128,7 +128,7 @@ records:
     due_date: '2027-02-10'
     recurrence: yearly
     notice_days: 21
-    category: securite
+    category: locaux
     create_notion_card: false
     active: true
     last_done_on: '2026-02-12'
@@ -139,7 +139,7 @@ records:
     due_date: '2027-03-20'
     recurrence: yearly
     notice_days: 30
-    category: securite
+    category: locaux
     create_notion_card: false
     active: true
     last_done_on: '2026-03-18'

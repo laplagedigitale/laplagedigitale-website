@@ -18,7 +18,7 @@ fields:
   - { kind: table-field, column: due_date, helpText: La prochaine occurrence., required: true }
   - { kind: table-field, column: recurrence, defaultValue: yearly, required: true }
   - { kind: table-field, column: notice_days, defaultValue: 14, helpText: "Le premier rappel part ce nombre de jours avant la date ; un second le jour même." }
-  - { kind: table-field, column: category, required: true }
+  - { kind: table-field, column: category, required: true, helpText: "« Association & gouvernance » : AG, CA, adhésions, rapport d'activité, statuts. « Locaux, sécurité & travaux » : assurance, contrôles (extincteurs, électricité), exercice d'évacuation, ménage, travaux." }
   - { kind: table-field, column: owner_email, helpText: "Mentionné dans le rappel Slack (son e-mail Slack) et responsable de la carte Notion." }
   - { kind: table-field, column: create_notion_card, helpText: "Crée une carte dans « Suivi des sujets, projets & tâches » au premier rappel." }
   - { kind: table-field, column: procedure, placeholder: "Comment faire, qui contacter, où sont les documents…" }
