@@ -570,7 +570,7 @@ components:
                   - [$t:tarifs.cmp.locker, "—", "—", $t:tarifs.cmp.yes]
                   - [$t:tarifs.cmp.rooms, $t:tarifs.cmp.extra, $t:tarifs.cmp.extra, $t:tarifs.cmp.fair]
                   - [$t:tarifs.cmp.term, $t:tarifs.cmp.none, $t:tarifs.cmp.monthly, $t:tarifs.cmp.visit]
-                  - [$t:tarifs.cmp.member, $t:tarifs.cmp.first, $t:tarifs.cmp.first, $t:tarifs.cmp.first]
+                  - [$t:tarifs.cmp.member, $t:tarifs.cmp.optional, $t:tarifs.cmp.optional, $t:tarifs.cmp.first]
   - type: container
     element: section
     props:
