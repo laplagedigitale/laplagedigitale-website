@@ -23,7 +23,7 @@ components:
     children:
       - type: container
         props:
-          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-16"
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-10 sm:pb-12"
         children:
           - type: text
             element: p
@@ -162,7 +162,7 @@ components:
   - type: container
     element: section
     props:
-      className: bg-sand
+      className: bg-magenta-100
       aria-labelledby: accueil-community
     children:
       - type: container
@@ -177,7 +177,7 @@ components:
                 element: p
                 content: $t:accueil.community.eyebrow
                 props:
-                  className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-magenta mb-3"
+                  className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-navy mb-3"
               - type: text
                 element: h2
                 content: $t:accueil.community.title
@@ -279,7 +279,7 @@ components:
   - type: container
     element: section
     props:
-      className: bg-background
+      className: bg-white
       aria-labelledby: accueil-people
     children:
       - type: container
@@ -405,7 +405,7 @@ components:
   - type: container
     element: section
     props:
-      className: bg-white
+      className: bg-background
       aria-labelledby: accueil-offers
     children:
       - type: container
