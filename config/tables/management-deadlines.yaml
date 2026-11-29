@@ -40,8 +40,6 @@ fields:
   # Also the calendar's colours. Partner requests 1067/1068 (Mathieu): the
   # « gouvernance » pôle is the association's life (AG, CA, adhésions, rapport
   # d'activité, statuts), and locaux, sécurité and travaux are one pôle.
-  # `securite` stays listed until management-deadline-merge-poles has moved the
-  # production rows to `locaux`; remove it in the deploy after that run.
   - id: 5
     name: category
     label: Pôle
@@ -53,7 +51,6 @@ fields:
       - { value: finances, label: Finances, color: '#10b981' }
       - { value: communication, label: Communication, color: '#ec4899' }
       - { value: autre, label: Autre, color: '#94a3b8' }
-      - { value: securite, label: 'Sécurité (ancien pôle, à fusionner)', color: '#ef4444' }
   # Mentioned in Slack (users.lookupByEmail) and set as the card's Responsable.
   - { id: 6, name: owner_email, label: Responsable (e-mail), type: email }
   - { id: 7, name: create_notion_card, label: Créer une carte Notion, type: checkbox }

@@ -405,7 +405,6 @@ automations:
   # and « Marquer comme fait », which moves a deadline to its next occurrence
   - $ref: ./config/automations/management-reminders.yaml
   - $ref: ./config/automations/management-deadline-done.yaml
-  - $ref: ./config/automations/management-deadline-merge-poles.yaml
   # Trésorerie & prévisionnel: the hourly Pennylane bank mirror, the engine
   # behind « Recalculer » (manual), the three on-edit recomputes, the copy
   # made when a scenario is created, and the one-off seed.
