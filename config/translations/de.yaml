@@ -67,25 +67,6 @@ contact.form.message.placeholder: "Beschreib uns in wenigen Zeilen, wonach du su
 contact.form.privacy: "Deine Angaben verwenden wir ausschließlich zur Beantwortung deiner Anfrage; sie werden niemals verkauft. Mehr dazu und zu deinen Rechten findest du in unserer Datenschutzerklärung."
 
 # ── coworkers ──
-coworkers.caroline.alt: Porträt von Caroline Bosc
-coworkers.caroline.p1: "Nach einem Master in internationalem Handel hat Caroline ihr Wissen mit einem Master im Webbereich in Straßburg ergänzt."
-coworkers.caroline.p2: "Heute ist sie UX-Designerin bei Impact Positif und arbeitet seit März 2022 bei La Plage Digitale."
-coworkers.frederic.alt: Porträt von Frédéric Fuchs
-coworkers.frederic.p1: "Frédéric leitet das Sales Operations bei OpenClassrooms, einem Unternehmen, das Bildung für alle zugänglich machen will."
-coworkers.frederic.p2: "Nach drei Jahren im Homeoffice ist er zu uns gekommen, um Privat- und Berufsleben zu trennen und neue Menschen kennenzulernen."
-coworkers.roland.alt: Porträt von Roland Margelidon
-coworkers.roland.p1: "Der Informatikingenieur Roland hat sein eigenes Unternehmen, Rolrom, gegründet und entwickelt eine Unternehmenssoftware für Architekturbüros."
-coworkers.roland.p2: "Er hat sich für La Plage Digitale entschieden, weil es ein gemeinnütziger, vereinsgetragener Coworking-Space ist."
-coworkers.bastien.company: Freelancer
-coworkers.bastien.alt: Porträt von Bastien Remy
-coworkers.bastien.p1: "Als selbstständiger Webentwickler baut Bastien maßgeschneiderte Anwendungen für Unternehmen, die webbasierte Tools benötigen."
-coworkers.bastien.p2: "Er arbeitet seit fünf Jahren bei La Plage Digitale und fühlt sich hier sehr wohl. Für ihn steht die Plage für Ruhe, Freiheit und Flexibilität!"
-coworkers.sylvaine.alt: Porträt von Sylvaine Gross
-coworkers.sylvaine.p1: "Ein echtes elsässisches Schweizer Taschenmesser: Nach über 20 Jahren als Sekretärin, Vertriebsassistentin und Assistentin der Geschäftsführung hat Sylvaine sich mit Mu.se, ihrem Büroservice, selbstständig gemacht. Sie war Schatzmeisterin von La Plage Digitale, wo Mu.se seit 2019 Mitglied ist."
-coworkers.sylvaine.p2: "Außerdem ist sie die inoffizielle Lieferantin für Heftklammern, Büroklammern, Tipp-Ex und Schmierpapier."
-coworkers.eleonore.alt: Porträt von Eléonore Greif
-coworkers.eleonore.p1: "In einem früheren Leben Dokumentarfilmerin, ist Eléonore vor Kurzem als Verwaltungsassistentin zum fröhlichen Team von Mu.se gestoßen – und zum noch fröhlicheren Team von La Plage Digitale!"
-coworkers.eleonore.p2: "Eine Gelegenheit, außerhalb der eigenen vier Wände zu arbeiten, umgeben von Menschen, die sich im Vereinsleben engagieren."
 
 # ── legal ──
 legal.meta.title: "Impressum — La Plage Digitale"
@@ -761,9 +742,6 @@ accueil.community.i3: "Meetups, Vorträge und Treffen: Fail Club, « Regards »,
 accueil.community.i4: "Treffen mit unseren Partnern, French Tech Est oder INPI, für deine Unternehmensfragen."
 accueil.community.cta: "Den Dritten Ort entdecken →"
 accueil.community.imageAlt: "Ein Entwickler-Meetup im Flex-Bereich"
-accueil.people.eyebrow: "Sie arbeiten auf der Plage"
-accueil.people.title: "Ein paar Plagistes"
-accueil.people.cta: "Alle Porträts →"
 accueil.rooms.eyebrow: "Besprechungsräume"
 accueil.rooms.title: "Vier Räume, Mitglied oder nicht"
 accueil.rooms.lead: "Miete einen Raum, um Kundschaft und Dienstleister mitten in Straßburg zu empfangen oder eine Schulung zu geben. Jeder Raum hat einen Bildschirm."
@@ -881,7 +859,6 @@ tierslieu.communities.text: "Die Plage stellt Communities und Vereinen ihre Räu
 tierslieu.host.title: "Eine Veranstaltung auf der Plage"
 tierslieu.host.text: "Der Raum Narval bietet bis zu 50 Sitzplätze. Communities und Vereinen leihen wir ihn nach Absprache und mit Mitgliedschaft; für berufliche Veranstaltungen wird er vermietet."
 tierslieu.host.cta: "Veranstaltung vorschlagen"
-tierslieu.people.title: "Die Menschen der Plage"
 tierslieu.support.eyebrow: "Unsere Unterstützer"
 tierslieu.support.title: "Förderer und Netzwerke"
 tierslieu.support.lead: "La Plage Digitale wird von der Region Grand Est und der Eurométropole de Strasbourg unterstützt. Sie gehört zum Netzwerk Tiers-Lieux Grand Est und trägt das Label Centre Collaboratif Connecté."
@@ -924,5 +901,4 @@ footer.support: "Den Verein unterstützen"
 href.pricing.compare: "/de/preise#comparer"
 href.pricing.rooms: "/de/preise#salles"
 href.thirdPlace: "/de/dritter-ort"
-href.thirdPlace.people: "/de/dritter-ort#portraits"
 nav.llms: "Zusammenfassung für KI (llms.txt)"

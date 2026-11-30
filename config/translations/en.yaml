@@ -67,25 +67,6 @@ contact.form.message.placeholder: "Tell us in a few lines what you are looking f
 contact.form.privacy: "Your details are used solely to reply to your enquiry and are never sold. To find out more and exercise your rights, see our privacy policy."
 
 # ── coworkers ──
-coworkers.caroline.alt: Portrait of Caroline Bosc
-coworkers.caroline.p1: "After a master's degree in international business, Caroline added a second master's in web studies in Strasbourg."
-coworkers.caroline.p2: "Now a UX designer at Impact Positif, she has been coworking at La Plage Digitale since March 2022."
-coworkers.frederic.alt: Portrait of Frédéric Fuchs
-coworkers.frederic.p1: "Frédéric is head of sales operations at OpenClassrooms, a company whose mission is to make education accessible to everyone."
-coworkers.frederic.p2: "After three years of working from home, he joined us to draw a line between his private and professional life — and to meet new people."
-coworkers.roland.alt: Portrait of Roland Margelidon
-coworkers.roland.p1: "A software engineer, Roland founded his own company, Rolrom, and is building business management software for architecture firms."
-coworkers.roland.p2: "He chose La Plage Digitale because it is a non-profit, community-run coworking space."
-coworkers.bastien.company: Freelance
-coworkers.bastien.alt: Portrait of Bastien Remy
-coworkers.bastien.p1: "A self-employed web developer, Bastien builds custom applications for businesses that need web-based tools."
-coworkers.bastien.p2: "He has been working at La Plage Digitale for five years and feels right at home. For him, the Plage means peace, freedom and flexibility!"
-coworkers.sylvaine.alt: Portrait of Sylvaine Gross
-coworkers.sylvaine.p1: "A true Alsatian Swiss Army knife: after more than 20 years as an all-round secretary, sales assistant and executive assistant, Sylvaine launched her own administrative support business, Mu.se. She has served as treasurer of La Plage Digitale, of which Mu.se has been a member since 2019."
-coworkers.sylvaine.p2: "She is also the coworkers' unofficial supplier of staples, paper clips, correction fluid and scrap paper."
-coworkers.eleonore.alt: Portrait of Eléonore Greif
-coworkers.eleonore.p1: "A documentary maker in another life, Eléonore recently joined the cheerful Mu.se team as an administrative assistant — and the even more cheerful team at La Plage Digitale!"
-coworkers.eleonore.p2: "A chance to work away from home, alongside people who are involved in community life."
 
 # ── legal ──
 legal.meta.title: "Legal notice — La Plage Digitale"
@@ -761,9 +742,6 @@ accueil.community.i3: "Meetups, talks and get-togethers: Fail Club, « Regards �
 accueil.community.i4: "Meetings with our partners, French Tech Est or the INPI, for your business questions."
 accueil.community.cta: "Discover the third place →"
 accueil.community.imageAlt: "A developer meetup in the Flex area"
-accueil.people.eyebrow: "They work at the Plage"
-accueil.people.title: "A few Plagistes"
-accueil.people.cta: "All the portraits →"
 accueil.rooms.eyebrow: "Meeting rooms"
 accueil.rooms.title: "Four rooms, member or not"
 accueil.rooms.lead: "Rent a room to meet clients and suppliers in central Strasbourg, or to run a training session. Every room has a screen."
@@ -881,7 +859,6 @@ tierslieu.communities.text: "The Plage lends its spaces free of charge to commun
 tierslieu.host.title: "Hosting an event at the Plage"
 tierslieu.host.text: "The Narval room seats up to 50 people. For a community or an association it can be lent, subject to approval and membership; for a business event, it is rented."
 tierslieu.host.cta: "Suggest an event"
-tierslieu.people.title: "The people who make the Plage"
 tierslieu.support.eyebrow: "Our supporters"
 tierslieu.support.title: "Supporters and networks"
 tierslieu.support.lead: "La Plage Digitale is supported by the Grand Est Region and the Eurométropole de Strasbourg. It belongs to the Tiers-Lieux Grand Est network and holds the Centre Collaboratif Connecté label."
@@ -924,5 +901,4 @@ footer.support: "Support the association"
 href.pricing.compare: "/en/pricing#comparer"
 href.pricing.rooms: "/en/pricing#salles"
 href.thirdPlace: "/en/third-place"
-href.thirdPlace.people: "/en/third-place#portraits"
 nav.llms: "Summary for AI (llms.txt)"
