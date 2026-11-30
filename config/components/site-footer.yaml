@@ -47,9 +47,9 @@ children:
                     props:
                       className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-navy-100 whitespace-pre-line mt-5"
                   - type: link
-                    content: "09 77 42 59 29"
+                    content: "03 67 10 42 16"
                     props:
-                      href: "tel:+33977425929"
+                      href: "tel:+33367104216"
                       className: "text-navy-100 hover:text-white underline-offset-4 hover:underline block mt-3 [font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)]"
                   - type: link
                     content: contact@laplagedigitale.fr

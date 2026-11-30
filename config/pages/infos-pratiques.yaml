@@ -55,7 +55,7 @@ components:
               - type: link
                 content: $t:cta.call
                 props:
-                  href: "tel:+33977425929"
+                  href: "tel:+33367104216"
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors"
   - type: container
     element: section
@@ -165,9 +165,9 @@ components:
                     props:
                       className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy mb-3"
                   - type: link
-                    content: "09 77 42 59 29"
+                    content: "03 67 10 42 16"
                     props:
-                      href: "tel:+33977425929"
+                      href: "tel:+33367104216"
                       className: "font-bold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy block"
                   - type: link
                     content: "06 24 41 32 03"
