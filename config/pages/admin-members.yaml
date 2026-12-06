@@ -21,6 +21,7 @@ meta:
   title: "Membres — Administration"
   description: "Les membres de La Plage Digitale."
   noindex: true
+sitemap: false
 components:
   - type: flex
     props:

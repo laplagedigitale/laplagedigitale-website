@@ -18,6 +18,7 @@ meta:
   noindex: true
 # The signed-in member's own row: the formule gates in the sidebar read it.
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
+sitemap: false
 components:
   - type: flex
     props:

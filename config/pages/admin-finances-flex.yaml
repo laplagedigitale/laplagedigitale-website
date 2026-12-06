@@ -19,6 +19,7 @@ meta:
   title: "Flex — Administration"
   description: "Les présences Flex à facturer."
   noindex: true
+sitemap: false
 components:
   - type: flex
     props:

@@ -24,6 +24,7 @@ meta:
   description: "L'espace des coworkers de La Plage Digitale."
   noindex: true
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
+sitemap: false
 components:
   - type: flex
     props:

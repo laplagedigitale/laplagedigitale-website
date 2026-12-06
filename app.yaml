@@ -329,6 +329,8 @@ redirects:
 
 analytics:
   $ref: ./config/analytics.yaml
+consent:
+  $ref: ./config/consent.yaml
 
 connections:
   - $ref: ./library/connection/pennylane.yaml

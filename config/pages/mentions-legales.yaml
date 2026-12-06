@@ -5,12 +5,16 @@ path: /mentions-legales
 meta:
   favicons:
     $ref: ../favicons.yaml
-  noindex: true  # pre-launch: keep out of search engines
   title: $t:legal.meta.title
   description: $t:legal.meta.description
   openGraph:
     type: website
-    image: /images/pages/site/bg-hero.webp
+    siteName: La Plage Digitale
+    image: "/images/og/accueil.jpg"
+    imageAlt: $t:og.accueil.alt
+  twitter:
+    card: summary_large_image
+sitemap: { priority: 0.2, changefreq: yearly }
 components:
   - component: site-header
 

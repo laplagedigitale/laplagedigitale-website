@@ -11,12 +11,25 @@ path:
 meta:
   favicons:
     $ref: "../favicons.yaml"
-  noindex: true
   title: $t:infos.meta.title
   description: $t:infos.meta.description
   openGraph:
     type: website
-    image: "/images/pages/accueil/hero.webp"
+    siteName: La Plage Digitale
+    image: "/images/og/accueil.jpg"
+    imageAlt: $t:og.accueil.alt
+  twitter:
+    card: summary_large_image
+  schema:
+    lieu:
+      $ref: "../schema/lieu.yaml"
+    fil:
+      '@context': https://schema.org
+      '@type': BreadcrumbList
+      itemListElement:
+        - { '@type': ListItem, position: 1, name: $t:nav.home, item: $t:schema.url.home }
+        - { '@type': ListItem, position: 2, name: $t:nav.infos, item: $t:schema.url.contact }
+sitemap: { priority: 0.8, changefreq: monthly }
 components:
   - component: site-header
   - type: container
@@ -55,7 +68,7 @@ components:
               - type: link
                 content: $t:cta.call
                 props:
-                  href: "tel:+33977425929"
+                  href: "tel:+33367104216"
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors"
   - type: container
     element: section
@@ -165,9 +178,9 @@ components:
                     props:
                       className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy mb-3"
                   - type: link
-                    content: "09 77 42 59 29"
+                    content: "03 67 10 42 16"
                     props:
-                      href: "tel:+33977425929"
+                      href: "tel:+33367104216"
                       className: "font-bold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy block"
                   - type: link
                     content: "06 24 41 32 03"
@@ -273,16 +286,48 @@ components:
                         content: $t:infos.access.wc
                         props:
                           className: "[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] [font-weight:var(--text-body--font-weight)] text-text"
+          # No embedded map: the consent banner does not reach an iframe, and a
+          # Google Maps embed sets Google's cookies before any choice. Two links
+          # open the map on the visitor's own click instead.
           - type: container
             props:
-              className: "rounded-panel overflow-hidden shadow-md bg-white min-h-80"
+              className: "rounded-panel shadow-md bg-white p-6 sm:p-8 flex flex-col gap-4 self-start"
             children:
-              - type: iframe
+              - type: icon
                 props:
-                  src: "https://www.google.com/maps?q=13+rue+Jacques+Peirotes+67000+Strasbourg&output=embed"
-                  title: $t:contact.map.iframeTitle
-                  loading: lazy
-                  className: "w-full h-80 lg:h-full border-0"
+                  name: map-pin
+                  size: 28
+                  className: "text-magenta"
+                  aria-hidden: "true"
+              - type: text
+                element: h3
+                content: $t:infos.map.title
+                props:
+                  className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+              - type: text
+                element: p
+                content: "13 rue Jacques Peirotes, 67000 Strasbourg"
+                props:
+                  className: "[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] [font-weight:var(--text-body--font-weight)] text-text"
+              - type: link
+                content: $t:infos.map.google
+                props:
+                  href: "https://www.google.com/maps/search/?api=1&query=13+rue+Jacques+Peirotes+67000+Strasbourg"
+                  className: "font-bold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy"
+                  target: _blank
+                  rel: "noopener noreferrer"
+              - type: link
+                content: $t:infos.map.osm
+                props:
+                  href: "https://www.openstreetmap.org/search?query=13%20rue%20Jacques%20Peirotes%2C%2067000%20Strasbourg"
+                  className: "font-bold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy"
+                  target: _blank
+                  rel: "noopener noreferrer"
+              - type: text
+                element: p
+                content: $t:infos.map.note
+                props:
+                  className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted"
   - type: container
     element: section
     props:
