@@ -40,16 +40,6 @@ Des meetups, des conférences et des rencontres : Fail Club, « Regards », Soft
 
 Des rencontres avec nos partenaires, la French Tech Est ou l'INPI, pour tes questions d'entrepreneur.
 
-### Quelques Plagistes
-
-Aujourd'hui UX designer chez Impact Positif, elle est coworkeuse à La Plage Digitale depuis mars 2022.
-
-Après trois ans de travail à domicile, il nous a rejoints pour séparer vie privée et vie professionnelle, et pour rencontrer de nouvelles personnes.
-
-Freelance
-
-Il travaille à La Plage Digitale depuis cinq ans et s'y sent très bien. Pour lui, la Plage, c'est la tranquillité, la liberté et la flexibilité !
-
 ### Une formule pour chaque rythme
 
 Tu viens un jour de temps en temps, ou tous les jours ? Il y a une formule pour chaque cas, et toutes donnent accès à la communauté de la Plage.
@@ -306,34 +296,6 @@ La Plage prête gracieusement ses espaces aux communautés et aux associations. 
 
 La salle Narval accueille jusqu'à 50 personnes assises. Pour une communauté ou une association, le prêt est possible après accord et adhésion ; pour un événement professionnel, la salle se loue.
 
-### Celles et ceux qui font la Plage
-
-Après un master en commerce international, Caroline a voulu compléter ses connaissances par un master dans le domaine du web à Strasbourg.
-
-Aujourd'hui UX designer chez Impact Positif, elle est coworkeuse à La Plage Digitale depuis mars 2022.
-
-Frédéric est responsable des opérations de vente chez OpenClassrooms, une entreprise dont l'objectif est de rendre l'éducation accessible à tous.
-
-Après trois ans de travail à domicile, il nous a rejoints pour séparer vie privée et vie professionnelle, et pour rencontrer de nouvelles personnes.
-
-Freelance
-
-Développeur web à son compte, Bastien conçoit des applications sur mesure pour les entreprises qui ont besoin d'outils web.
-
-Il travaille à La Plage Digitale depuis cinq ans et s'y sent très bien. Pour lui, la Plage, c'est la tranquillité, la liberté et la flexibilité !
-
-Ingénieur en informatique, Roland a créé sa société, Rolrom. Il développe un logiciel de gestion d'entreprise pour les cabinets d'architectes.
-
-Il a choisi La Plage Digitale parce que c'est un espace de coworking associatif.
-
-Un vrai couteau suisse alsacien : après plus de 20 ans comme secrétaire polyvalente, assistante commerciale et assistante de direction, Sylvaine s'est lancée dans l'aventure entrepreneuriale avec Mu.se, son activité d'assistanat administratif. Elle a été trésorière de La Plage Digitale, dont Mu.se est membre depuis 2019.
-
-C'est aussi la fournisseuse officieuse d'agrafes, de trombones, de Tipp-Ex et de papier brouillon des coworkers.
-
-Documentariste dans une autre vie, Eléonore a récemment rejoint, comme assistante administrative, la joyeuse équipe de Mu.se — et celle, plus joyeuse encore, de La Plage Digitale !
-
-L'occasion de travailler hors de chez soi, au contact de personnes impliquées dans la vie associative.
-
 ### Nos soutiens et nos réseaux
 
 La Plage Digitale est soutenue par la Région Grand Est et l'Eurométropole de Strasbourg. Elle est membre du réseau Tiers-Lieux Grand Est et labellisée Centre Collaboratif Connecté.
@@ -485,16 +447,6 @@ Mardis gourmands: on Tuesdays around 10 am, a coworker brings breakfast.
 Meetups, talks and get-togethers: Fail Club, « Regards », Software Craft Strasbourg, Strasbourg Data Science…
 
 Meetings with our partners, French Tech Est or the INPI, for your business questions.
-
-### A few Plagistes
-
-Now a UX designer at Impact Positif, she has been coworking at La Plage Digitale since March 2022.
-
-After three years of working from home, he joined us to draw a line between his private and professional life — and to meet new people.
-
-Freelance
-
-He has been working at La Plage Digitale for five years and feels right at home. For him, the Plage means peace, freedom and flexibility!
 
 ### A plan for every pace
 
@@ -751,34 +703,6 @@ The Plage lends its spaces free of charge to communities and associations. You w
 #### Hosting an event at the Plage
 
 The Narval room seats up to 50 people. For a community or an association it can be lent, subject to approval and membership; for a business event, it is rented.
-
-### The people who make the Plage
-
-After a master's degree in international business, Caroline added a second master's in web studies in Strasbourg.
-
-Now a UX designer at Impact Positif, she has been coworking at La Plage Digitale since March 2022.
-
-Frédéric is head of sales operations at OpenClassrooms, a company whose mission is to make education accessible to everyone.
-
-After three years of working from home, he joined us to draw a line between his private and professional life — and to meet new people.
-
-Freelance
-
-A self-employed web developer, Bastien builds custom applications for businesses that need web-based tools.
-
-He has been working at La Plage Digitale for five years and feels right at home. For him, the Plage means peace, freedom and flexibility!
-
-A software engineer, Roland founded his own company, Rolrom, and is building business management software for architecture firms.
-
-He chose La Plage Digitale because it is a non-profit, community-run coworking space.
-
-A true Alsatian Swiss Army knife: after more than 20 years as an all-round secretary, sales assistant and executive assistant, Sylvaine launched her own administrative support business, Mu.se. She has served as treasurer of La Plage Digitale, of which Mu.se has been a member since 2019.
-
-She is also the coworkers' unofficial supplier of staples, paper clips, correction fluid and scrap paper.
-
-A documentary maker in another life, Eléonore recently joined the cheerful Mu.se team as an administrative assistant — and the even more cheerful team at La Plage Digitale!
-
-A chance to work away from home, alongside people who are involved in community life.
 
 ### Supporters and networks
 
