@@ -52,7 +52,9 @@ components:
               - type: form
                 dataSource: { table: members, mode: single, param: id }
                 showHeader: false
-                autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                # A save button, not auto-save: on 0.48.2 an auto-saving form holding a
+                # multi-select (`formules`) saves again after every refresh, in a loop.
+                autoSave: { saveMode: manual }
                 action: { type: crud, operation: update, table: members }
                 fields:
                   - { field: formules, label: $t:admin.members.formules }

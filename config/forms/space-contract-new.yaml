@@ -28,4 +28,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/lieu/contrats/$record.id
-  delaySeconds: 0

@@ -25,7 +25,7 @@ fields:
     options:
       - { value: ca, label: Conseil d'administration, color: '#1e3a8a' }
       - { value: ag, label: Assemblée générale, color: '#ec4899' }
-  - { id: 4, name: decided_on, label: Date, type: date, indexed: true }
+  - { id: 4, name: decided_on, label: Date, type: date }
   - { id: 5, name: wording, label: Texte de la résolution, type: long-text }
   - { id: 6, name: votes_for, label: Pour, type: integer }
   - { id: 7, name: votes_against, label: Contre, type: integer }

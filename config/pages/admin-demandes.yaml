@@ -111,7 +111,6 @@ components:
                                 type: toast
                                 variant: success
                                 message: Demande marquée comme traitée.
-                                refetch: leads-new
                               onError:
                                 type: toast
                                 variant: error

@@ -125,7 +125,6 @@ components:
                                 type: toast
                                 message: $t:portal.mandate.verify.done
                                 status: { target: mandate-status, message: $response.output.message }
-                                refetch: mandate-card
                               onError:
                                 type: toast
                                 message: $t:portal.mandate.verify.error

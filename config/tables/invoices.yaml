@@ -14,10 +14,10 @@ aiAccess:
 fields:
   - { id: 1, name: pennylane_id, type: single-line-text, required: true, unique: true }
   - { id: 2, name: member, type: relationship, relatedTable: members, relationType: many-to-one, displayField: email }
-  - { id: 12, name: member_email, type: email, required: true, indexed: true }
+  - { id: 12, name: member_email, type: email, required: true }
   - { id: 3, name: invoice_number, type: single-line-text }
   - { id: 4, name: label, type: single-line-text }
-  - { id: 5, name: invoice_date, type: date, indexed: true }
+  - { id: 5, name: invoice_date, type: date }
   - { id: 6, name: deadline, type: date }
   - { id: 7, name: amount, type: currency, currency: EUR, precision: 2 }
   - { id: 8, name: remaining_amount, type: currency, currency: EUR, precision: 2 }

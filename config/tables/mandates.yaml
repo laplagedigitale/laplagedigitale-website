@@ -17,7 +17,7 @@ aiAccess:
 fields:
   - { id: 1, name: pennylane_id, type: single-line-text, required: true, unique: true }
   - { id: 2, name: member, type: relationship, relatedTable: members, relationType: many-to-one, displayField: email }
-  - { id: 6, name: member_email, type: email, required: true, indexed: true }
+  - { id: 6, name: member_email, type: email, required: true }
   - id: 3
     name: status
     type: single-select

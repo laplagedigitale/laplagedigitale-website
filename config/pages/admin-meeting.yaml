@@ -5,9 +5,9 @@
 # and its attendance (edited in the table itself).
 #
 # « + Décision » and « + Présence » are declared forms in dialogs (a page form
-# never creates a row), the sitting prefilled and locked; both tables poll
-# every 30 s, because a dialog's submit does not reload the page (5 s polling
-# spent the engine's 100 table reads a minute per visitor, Partner request 1065). The Drive link shows
+# never creates a row), the sitting prefilled and locked; since 0.48 both
+# tables follow their rows live, so a dialog's new row shows without a
+# reload and nothing polls. The Drive link shows
 # only when minutes_url is set.
 #
 # Declared LAST under /administration/gouvernance in app.yaml: « nouvelle »
@@ -73,7 +73,7 @@ components:
                   - type: form
                     dataSource: { table: meetings, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud
                       operation: update
@@ -118,8 +118,6 @@ components:
                           sort:
                             - { field: title, direction: asc }
                           pagination: { pageSize: 30 }
-                          refreshMode: poll
-                          pollIntervalMs: 30000
                         emptyMessage: "Aucune décision : « + Décision » enregistre une résolution votée à cette séance."
                         onRowClick: { type: navigate, path: /administration/decisions/$record.id }
                         columns:
@@ -151,9 +149,7 @@ components:
                           sort:
                             - { field: person_name, direction: asc }
                           pagination: { pageSize: 50 }
-                          refreshMode: poll
-                          pollIntervalMs: 30000
-                        autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                         emptyMessage: "Personne n'est noté : « + Présence » ajoute qui était là, représenté ou excusé."
                         columns:
                           - { field: person_name, label: Nom, frozen: true }

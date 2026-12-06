@@ -20,10 +20,10 @@ aiAccess:
 fields:
   - { id: 1, name: row_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade }
-  - { id: 3, name: scenario_key, label: Clé du scénario, type: single-line-text, indexed: true }
+  - { id: 3, name: scenario_key, label: Clé du scénario, type: single-line-text }
   - { id: 4, name: is_baseline, label: Référence, type: checkbox, default: false }
-  - { id: 5, name: year, label: Exercice, type: integer, indexed: true }
-  - { id: 6, name: sort_order, label: Ordre, type: integer, indexed: true }
+  - { id: 5, name: year, label: Exercice, type: integer }
+  - { id: 6, name: sort_order, label: Ordre, type: integer }
   - id: 7
     name: row_type
     label: Type de ligne
@@ -56,9 +56,7 @@ fields:
   - { id: 26, name: total_forecast, label: dont prévu, type: currency, currency: EUR, precision: 2 }
   - { id: 27, name: budget_total, label: Budget, type: currency, currency: EUR, precision: 2 }
   - { id: 28, name: variance, label: Écart, type: currency, currency: EUR, precision: 2 }
-  - { id: 29, name: computed_at, label: Calculé le, type: datetime, indexed: true }
-indexes:
-  - { name: idx_forecast_grid_scenario_order, fields: [scenario_key, sort_order] }
+  - { id: 29, name: computed_at, label: Calculé le, type: datetime }
 permissions:
   read: [admin]
   create: [admin]

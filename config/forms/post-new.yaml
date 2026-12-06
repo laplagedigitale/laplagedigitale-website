@@ -25,4 +25,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/contenu/articles/$record.id
-  delaySeconds: 0

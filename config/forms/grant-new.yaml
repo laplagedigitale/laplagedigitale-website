@@ -52,4 +52,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/subventions/$record.id
-  delaySeconds: 0

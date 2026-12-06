@@ -17,12 +17,9 @@
 #
 # Every edit saves on its own and its record trigger recomputes the demande
 # (grant-compute-on-*); « Recalculer » does it on demand and reloads the page
-# once the run is over (onSuccess.reload, since 0.47). The status strip's KPIs
-# follow the demande in realtime (they read again only when it changes); the
-# computed CERFA tables poll every 15 s and the edited ones every 30 s, for
-# the rows a dialog adds. 5 s polling on all ten components spent the
-# engine's 100 table reads a minute per visitor and slowed every other page
-# (Partner request 1065). A new section, action, cost or quote is a declared form in a
+# once the run is over (onSuccess.reload, since 0.47). Since 0.48 the status
+# strip and every table follow their rows live for a signed-in reader, the
+# rows a dialog adds included: no refreshMode, no polling. A new section, action, cost or quote is a declared form in a
 # dialog (a page form never creates a row), the demande prefilled and locked.
 name: admin-grant
 path: /administration/subventions/:id
@@ -128,7 +125,6 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: amount_requested }
                 kpiFormat: { type: currency, options: { currency: EUR } }
               - type: kpi
@@ -139,7 +135,6 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: budget_total_charges }
                 kpiFormat: { type: currency, options: { currency: EUR } }
               - type: kpi
@@ -150,7 +145,6 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: eligible_base }
                 kpiFormat: { type: currency, options: { currency: EUR } }
               - type: kpi
@@ -160,7 +154,6 @@ components:
                   table: grant_applications
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: budget_gap }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -201,7 +194,7 @@ components:
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: title }
@@ -225,7 +218,9 @@ components:
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            # A save button, not auto-save: on 0.48.2 an auto-saving form holding a
+                            # multi-select (`publics`) saves again after every refresh, in a loop.
+                            autoSave: { saveMode: manual }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: description, control: textarea, description: "Le résumé que le portail affiche : trois ou quatre phrases." }
@@ -245,7 +240,7 @@ components:
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: staff_count }
@@ -264,7 +259,7 @@ components:
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: notes, control: textarea }
@@ -304,8 +299,6 @@ components:
                               sort:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 50 }
-                              refreshMode: poll
-                              pollIntervalMs: 30000
                             onRowClick: { action: openSheet, component: section-sheet }
                             emptyMessage: "Aucune section : « + Section » ajoute la première, ou recréez la demande en reprenant celle de l'an dernier."
                             columns:
@@ -343,9 +336,7 @@ components:
                               sort:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 50 }
-                              refreshMode: poll
-                              pollIntervalMs: 30000
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                             emptyMessage: "Aucune action : « + Action » ajoute la première."
                             columns:
                               - { field: title, label: Action, frozen: true, width: 320 }
@@ -386,7 +377,7 @@ components:
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: eligible_share_pct, description: "La part des dépenses subventionnables demandée à ce financeur : 75 % quand les trois quarts des événements relèvent de son domaine." }
@@ -424,9 +415,7 @@ components:
                               sort:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 100 }
-                              refreshMode: poll
-                              pollIntervalMs: 30000
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                             emptyMessage: "Aucun coût : « + Coût » ajoute le premier (un salaire, une quote-part de frais, des frais par événement)."
                             columns:
                               - { field: poste, label: Poste, frozen: true, width: 220 }
@@ -487,7 +476,7 @@ components:
                               sort:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 50 }
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                             emptyMessage: "Aucun devis : « + Devis » ajoute le premier."
                             columns:
                               - { field: label, label: Dépense, frozen: true, width: 260 }
@@ -530,7 +519,7 @@ components:
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
                             props: { className: 'md:w-80' }
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: scenario, description: "Le scénario dont l'exercice fait le budget." }
@@ -577,9 +566,7 @@ components:
                                   sort:
                                     - { field: sort_order, direction: asc }
                                   pagination: { pageSize: 100 }
-                                  refreshMode: poll
-                                  pollIntervalMs: 15000
-                                autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                                autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                                 emptyMessage: "Pas encore de budget : lancez « Recalculer »."
                                 columns:
                                   - { field: label, label: Poste, editable: false, frozen: true, width: 280 }
@@ -609,9 +596,7 @@ components:
                                   sort:
                                     - { field: sort_order, direction: asc }
                                   pagination: { pageSize: 100 }
-                                  refreshMode: poll
-                                  pollIntervalMs: 15000
-                                autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                                autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                                 emptyMessage: "Pas encore de budget : lancez « Recalculer »."
                                 columns:
                                   - { field: label, label: Poste, editable: false, frozen: true, width: 280 }
@@ -658,8 +643,6 @@ components:
                                 - { field: side, direction: asc }
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 100 }
-                              refreshMode: poll
-                              pollIntervalMs: 15000
                             emptyMessage: "Pas encore de budget : lancez « Recalculer »."
                             columns:
                               - { field: side, label: Côté }
@@ -720,7 +703,7 @@ components:
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: attachments }

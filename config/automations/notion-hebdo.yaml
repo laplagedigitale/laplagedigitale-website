@@ -294,8 +294,6 @@ actions:
     operator: call
     retry:
       maxAttempts: 3
-      delayMs: 5000
-      strategy: exponential
     props:
       connection: slack
       operation: post-message

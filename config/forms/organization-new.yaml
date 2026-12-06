@@ -22,4 +22,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/contacts/structures/$record.id
-  delaySeconds: 0

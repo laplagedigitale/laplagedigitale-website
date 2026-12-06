@@ -48,8 +48,6 @@ fields:
   - { id: 14, name: source_note, label: Origine du calcul, type: single-line-text }
   - { id: 15, name: funder, label: Financeur, type: relationship, relatedTable: grant_funders, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 16, name: computed_at, label: Calculé le, type: datetime }
-indexes:
-  - { name: idx_grant_budget_rows_app_side_order, fields: [application, side, sort_order] }
 permissions:
   read: [admin]
   create: [admin]

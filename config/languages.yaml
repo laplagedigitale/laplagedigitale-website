@@ -12,7 +12,6 @@ fallback: fr
 # French. Browser detection and a remembered choice served English at a French
 # URL (/blog with an English browser), so one address showed two languages.
 detectBrowser: false
-persistSelection: false
 supported:
   - code: fr
     locale: fr-FR

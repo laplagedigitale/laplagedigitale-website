@@ -5,5 +5,4 @@
 # reports read rounded counts. The first start on 0.46 rewrote the events
 # stored before to match; `profile: full` would apply to new events only.
 retentionDays: 365
-respectDoNotTrack: true
 excludedPaths: ['/mentions-legales', '/confidentialite', '/administration', '/connexion', '/espace-membre', '/app']

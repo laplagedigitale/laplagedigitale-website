@@ -13,8 +13,8 @@ aiAccess:
   description: "People (personnes physiques) of La Plage Digitale's community base: name, e-mail, phone, activity, their structure and their coworker account when there is one. Imported from Notion."
   operations: [read, list]
 fields:
-  - { id: 1, name: name, label: Nom, type: single-line-text, required: true, indexed: true }
-  - { id: 2, name: email, label: E-mail, type: email, indexed: true }
+  - { id: 1, name: name, label: Nom, type: single-line-text, required: true }
+  - { id: 2, name: email, label: E-mail, type: email }
   - { id: 3, name: phone, label: Téléphone, type: phone-number }
   - { id: 4, name: activity, label: Activité principale, type: single-line-text }
   - { id: 5, name: organization, label: Structure, type: relationship, relatedTable: organizations, relationType: many-to-one, displayField: name, onDelete: set-null }

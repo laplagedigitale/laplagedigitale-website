@@ -161,7 +161,6 @@ components:
                                 scenarioId: $record.id
                               onSuccess:
                                 toast: { variant: success, message: Prévisionnel recalculé. }
-                                refetch: scenarios-grid
                               onError:
                                 toast: { variant: error, message: "Le prévisionnel n'a pas pu être recalculé." }
                           - label: Supprimer

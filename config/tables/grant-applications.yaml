@@ -23,14 +23,14 @@ aiAccess:
   description: "Grant applications (demandes de subvention): funder, exercise, type, status, deadline, amounts requested and granted, the human resources and the computed budget totals."
   operations: [read, list]
 fields:
-  - { id: 1, name: application_key, label: Clé, type: single-line-text, indexed: true }
+  - { id: 1, name: application_key, label: Clé, type: single-line-text }
   - { id: 2, name: title, label: Demande, type: single-line-text, required: true }
   - { id: 3, name: funder, label: Financeur, type: relationship, relatedTable: grant_funders, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 4, name: funder_level, label: Niveau du financeur, type: single-line-text }
   - { id: 5, name: dispositif, label: Dispositif / appel à projets, type: single-line-text }
   - { id: 6, name: thematique, label: Thématique, type: single-line-text }
   - { id: 7, name: sous_thematique, label: Sous-thématique, type: single-line-text }
-  - { id: 8, name: exercise_year, label: Exercice, type: integer, required: true, indexed: true }
+  - { id: 8, name: exercise_year, label: Exercice, type: integer, required: true }
   - id: 9
     name: aid_type
     label: Type d'aide
@@ -63,7 +63,7 @@ fields:
       - { value: validee, label: Accordée, color: '#10b981' }
       - { value: refusee, label: Refusée, color: '#ef4444' }
       - { value: abandonnee, label: Abandonnée, color: '#64748b' }
-  - { id: 12, name: deadline, label: Date limite, type: date, indexed: true }
+  - { id: 12, name: deadline, label: Date limite, type: date }
   - { id: 13, name: submitted_at, label: Envoyée le, type: date }
   - { id: 14, name: portal_reference, label: Référence du dépôt, type: single-line-text }
   - { id: 15, name: scenario, label: Scénario du prévisionnel, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: set-null }
@@ -115,8 +115,6 @@ fields:
   # The Calendrier de gestion reminder grant-application-init creates for the deadline.
   - { id: 50, name: deadline_reminder, label: Rappel du calendrier, type: relationship, relatedTable: management_deadlines, relationType: many-to-one, displayField: title, onDelete: set-null }
   - { id: 51, name: amount_calculated, label: Montant calculé, type: currency, currency: EUR, precision: 2, description: "La somme des modalités de calcul (part subventionnable × part demandée)." }
-indexes:
-  - { name: idx_grant_applications_year_status, fields: [exercise_year, status] }
 permissions:
   read: [admin]
   create: [admin]

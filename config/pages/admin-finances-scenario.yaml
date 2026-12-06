@@ -9,11 +9,9 @@
 # trigger (treasury-forecast-on-budget / -on-adjustment / -on-planned), which
 # recomputes the scenario within seconds; « Recalculer le prévisionnel » does
 # it on demand and reloads the page once the run is over (onSuccess.reload,
-# since 0.47). The KPIs and charts follow their tables in realtime (they read
-# again only when the engine writes); the computed tables poll every 15 s and
-# the edited ones every 30 s. 5 s polling on all thirteen components spent the
-# engine's 100 table reads a minute per visitor and slowed every other page
-# (Partner request 1065).
+# since 0.47). Since 0.48 every KPI, chart and table follows its table live
+# for a signed-in reader, with nothing to configure: no refreshMode, no
+# polling (Partner request 1065 is closed by the engine).
 #
 # The baseline (is_baseline) is what the dashboards show and what every other
 # scenario is compared to, so it is kept as the sync computes it: its budget
@@ -114,7 +112,6 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: year_end_cash }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -128,7 +125,6 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: sum, field: delta_vs_baseline }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -142,7 +138,6 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: min, field: lowest_balance }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 thresholds:
@@ -156,7 +151,6 @@ components:
                   table: scenarios
                   filter:
                     - { field: id, operator: eq, value: $param.id }
-                  refreshMode: realtime
                 kpiAggregate: { function: min, field: runway_months }
                 kpiFormat: { type: number, options: { maximumFractionDigits: '1' } }
                 thresholds:
@@ -186,7 +180,6 @@ components:
                       sort:
                         - { field: month, direction: asc }
                       limit: 12
-                      refreshMode: realtime
                     xAxis: { field: month, label: Mois, format: date }
                     yAxis: { field: income_actual, label: Montant, format: currency, gridLines: true }
                     series:
@@ -213,7 +206,6 @@ components:
                       sort:
                         - { field: month, direction: asc }
                       limit: 12
-                      refreshMode: realtime
                     xAxis: { field: month, label: Mois, format: date }
                     yAxis: { field: closing, label: Solde, format: currency, gridLines: true }
                     series:
@@ -263,8 +255,6 @@ components:
                       sort:
                         - { field: sort_order, direction: asc }
                       limit: 100
-                      refreshMode: poll
-                      pollIntervalMs: 15000
                     emptyMessage: "Pas encore de plan : lancez « Recalculer le prévisionnel »."
                     columns:
                       - { field: row_type, label: '', width: 110 }
@@ -309,8 +299,6 @@ components:
                       sort:
                         - { field: month, direction: asc }
                       limit: 12
-                      refreshMode: poll
-                      pollIntervalMs: 15000
                     emptyMessage: "Pas encore de prévisionnel : lancez « Recalculer le prévisionnel »."
                     columns:
                       - { field: month, label: Mois, format: short-date, frozen: true }
@@ -358,9 +346,7 @@ components:
                       sort:
                         - { field: line_order, direction: asc }
                       pagination: { pageSize: 100 }
-                      refreshMode: poll
-                      pollIntervalMs: 30000
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                     emptyMessage: "Aucune ligne de budget : le scénario est en cours d'initialisation, ou le plan de lignes est vide."
                     columns:
                       - { field: cash_group, label: Groupe, editable: false }
@@ -391,8 +377,6 @@ components:
                       sort:
                         - { field: line_order, direction: asc }
                       pagination: { pageSize: 100 }
-                      refreshMode: poll
-                      pollIntervalMs: 30000
                     emptyMessage: "Aucune ligne de budget : la synchronisation Pennylane les crée à son premier passage."
                     columns:
                       - { field: cash_group, label: Groupe }
@@ -447,9 +431,7 @@ components:
                           sort:
                             - { field: from_month, direction: asc }
                           pagination: { pageSize: 50 }
-                          refreshMode: poll
-                          pollIntervalMs: 30000
-                        autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                         emptyMessage: "Aucun ajustement : ajoutez le premier avec « Ajouter un ajustement »."
                         columns:
                           - { field: label, label: Libellé }
@@ -502,9 +484,7 @@ components:
                           sort:
                             - { field: date, direction: asc }
                           pagination: { pageSize: 50 }
-                          refreshMode: poll
-                          pollIntervalMs: 30000
-                        autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                         emptyMessage: "Aucun élément daté : ajoutez le premier avec « Ajouter un élément daté »."
                         columns:
                           - { field: date, label: Date, format: short-date }
@@ -574,8 +554,6 @@ components:
                         - { field: line_order, direction: asc }
                         - { field: month, direction: asc }
                       pagination: { pageSize: 100, style: numbered }
-                      refreshMode: poll
-                      pollIntervalMs: 15000
                     emptyMessage: "Pas encore de détail : lancez « Recalculer le prévisionnel »."
                     columns:
                       - { field: cash_group, label: Groupe }
@@ -641,7 +619,7 @@ components:
                     visibility: { record: { field: is_baseline, eq: false } }
                     dataSource: { table: scenarios, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud
                       operation: update
@@ -658,7 +636,7 @@ components:
                     visibility: { record: { field: is_baseline, eq: true } }
                     dataSource: { table: scenarios, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud
                       operation: update

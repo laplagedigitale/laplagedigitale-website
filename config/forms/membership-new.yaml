@@ -24,4 +24,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/adhesions/$record.id
-  delaySeconds: 0

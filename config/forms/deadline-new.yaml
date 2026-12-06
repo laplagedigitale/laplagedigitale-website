@@ -27,4 +27,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/calendrier/$record.id
-  delaySeconds: 0

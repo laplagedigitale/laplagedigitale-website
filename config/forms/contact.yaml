@@ -15,8 +15,6 @@ fields:
   - { kind: table-field, column: phone, label: $t:contact.form.phone.label, placeholder: $t:contact.form.phone.placeholder }
   - { kind: table-field, column: subject, label: $t:contact.form.subject.label }
   - { kind: table-field, column: message, label: $t:contact.form.message.label, placeholder: $t:contact.form.message.placeholder, required: true }
-antiSpam:
-  honeypot: true
 onSuccess:
   type: message
   message: $t:contact.form.success.message

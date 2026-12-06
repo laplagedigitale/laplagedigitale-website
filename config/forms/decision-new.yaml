@@ -24,4 +24,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/decisions/$record.id
-  delaySeconds: 0
