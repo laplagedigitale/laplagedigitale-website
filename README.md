@@ -642,9 +642,9 @@ must be stopped before the 0.48 one starts. Production is down for the few
 minutes this takes.
 
 ```bash
-scalingo --app la-plage-digitale scale web:0        # stop 0.47
+scalingo --app <app> scale web:0        # stop 0.47
 git push scalingo HEAD:refs/heads/master            # build with .sovrium-version = 0.48.2
-scalingo --app la-plage-digitale scale web:1:M      # start 0.48
+scalingo --app <app> scale web:1:M      # start 0.48
 ```
 
 - The first start builds the indexes the engine now derives from the pages
