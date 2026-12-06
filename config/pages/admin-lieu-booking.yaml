@@ -47,14 +47,28 @@ components:
                   className: 'p-4 sm:p-6 space-y-3 xl:col-span-2'
                 children:
                   - { type: text, element: h2, content: Réservation, props: { className: 'text-xl font-semibold text-navy' } }
+                  # Date et horaires: its own form, with a save button. No form
+                  # holds starts_at / ends_at (Sovrium issue 1060: a typed datetime
+                  # is stored as UTC and every save shifts it): the day and the
+                  # two clock times are typed, room-booking-times converts them.
+                  # Manual save because an auto-saving form holding a `time`
+                  # field saves twice a second once edited (issue 1061's family).
                   - type: form
                     dataSource: { table: room_bookings, mode: single, param: id }
                     showHeader: false
-                    # No starts_at / ends_at here: on 0.48.2 a page form shows a
-                    # datetime in local time and saves that text back as UTC, so
-                    # every save moved both by the UTC offset (and an auto-saving
-                    # form saved in a loop). The times are set when the booking
-                    # is created; put the two fields back once the engine is fixed.
+                    autoSave: { saveMode: manual }
+                    action:
+                      type: crud
+                      operation: update
+                      table: room_bookings
+                    fields:
+                      - { field: day, description: "Pour changer la date ou les horaires, remplis le jour et les deux heures (heure de Strasbourg), puis enregistre." }
+                      - { field: start_time }
+                      - { field: end_time }
+                  - { type: separator }
+                  - type: form
+                    dataSource: { table: room_bookings, mode: single, param: id }
+                    showHeader: false
                     autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud

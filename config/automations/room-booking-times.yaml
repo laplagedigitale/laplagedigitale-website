@@ -1,0 +1,72 @@
+# Automation: room-booking-times — writes a booking's starts_at / ends_at from
+# the day and the two clock times typed in a form, read in Europe/Paris.
+#
+# Why: on 0.48.2 a form stores a datetime typed in local time as UTC (10:00 in
+# Strasbourg is stored 10:00Z and shown 11:00), and every save of an edit form
+# moves it again (Sovrium issue 1060). So no form holds a datetime: the forms
+# take `day`, `start_time` and `end_time`, and this run does the conversion,
+# daylight saving included. An end at or before the start counts for the next
+# day (19:00 → 00:30). A row missing one of the three is left alone — that is
+# every imported booking, whose times came from Notion.
+#
+# The trigger watches the three typed fields only, so its own write to
+# starts_at / ends_at starts nothing. Remove this automation, the three fields
+# and put starts_at / ends_at back in the forms once the engine is fixed.
+name: room-booking-times
+trigger:
+  type: record
+  table: room_bookings
+  events: [create, update]
+  watchFields: [day, start_time, end_time]
+actions:
+  - name: convert
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        id: '{{trigger.data.record.id}}'
+        day: '{{trigger.data.record.day}}'
+        start: '{{trigger.data.record.start_time}}'
+        end: '{{trigger.data.record.end_time}}'
+        startsAt: '{{trigger.data.record.starts_at}}'
+        endsAt: '{{trigger.data.record.ends_at}}'
+      code: |
+        async function execute(context) {
+          const id = String(context.inputData.id)
+          const day = String(context.inputData.day ?? '').slice(0, 10)
+          const clock = (v: unknown) => {
+            const m = /^(\d{1,2}):(\d{2})/.exec(String(v ?? ''))
+            return m && Number(m[1]) < 24 && Number(m[2]) < 60 ? { h: Number(m[1]), min: Number(m[2]) } : null
+          }
+          const start = clock(context.inputData.start)
+          const end = clock(context.inputData.end)
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !start || !end) {
+            return { outcome: 'skipped', reason: 'day, start_time and end_time are not all filled' }
+          }
+          // The instant a wall-clock time in Europe/Paris names.
+          const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+          const wallAsUtc = (t: number) => {
+            const p: Record<string, number> = {}
+            for (const x of parts.formatToParts(new Date(t))) if (x.type !== 'literal') p[x.type] = Number(x.value)
+            return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)
+          }
+          const toInstant = (y: number, mo: number, d: number, h: number, min: number) => {
+            const wall = Date.UTC(y, mo - 1, d, h, min)
+            let t = wall - (wallAsUtc(wall) - wall)
+            t = wall - (wallAsUtc(t) - t)
+            return t
+          }
+          const [y, mo, d] = day.split('-').map(Number)
+          const from = toInstant(y, mo, d, start.h, start.min)
+          const sameDayEnd = toInstant(y, mo, d, end.h, end.min)
+          const to = sameDayEnd > from ? sameDayEnd : toInstant(y, mo, d + 1, end.h, end.min)
+          const startsAt = new Date(from).toISOString()
+          const endsAt = new Date(to).toISOString()
+          const same = (a: unknown, b: string) => Date.parse(String(a ?? '')) === Date.parse(b)
+          if (same(context.inputData.startsAt, startsAt) && same(context.inputData.endsAt, endsAt)) {
+            return { outcome: 'unchanged', starts_at: startsAt, ends_at: endsAt }
+          }
+          await context.actions.record.update({ table: 'room_bookings', id, data: { starts_at: startsAt, ends_at: endsAt } })
+          context.log.info(`booking ${id}: ${day} ${context.inputData.start}–${context.inputData.end} (Europe/Paris) → ${startsAt} / ${endsAt}`)
+          return { outcome: 'written', starts_at: startsAt, ends_at: endsAt }
+        }

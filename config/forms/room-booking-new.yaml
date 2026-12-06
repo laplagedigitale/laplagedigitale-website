@@ -14,8 +14,10 @@ submitTo:
 fields:
   - { kind: table-field, column: title, placeholder: "Nom de la structure ou de l'événement", required: true }
   - { kind: table-field, column: room, required: true }
-  - { kind: table-field, column: starts_at, required: true }
-  - { kind: table-field, column: ends_at, required: true }
+  # Not starts_at / ends_at: see the table (a typed datetime is stored as UTC).
+  - { kind: table-field, column: day, required: true }
+  - { kind: table-field, column: start_time, required: true }
+  - { kind: table-field, column: end_time, required: true, helpText: "Heure de Strasbourg. Une fin avant le début compte pour le lendemain." }
   - { kind: table-field, column: organization }
   - { kind: table-field, column: booked_by }
   - { kind: table-field, column: mad_type }
