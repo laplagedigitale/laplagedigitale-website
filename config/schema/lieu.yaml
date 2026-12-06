@@ -1,0 +1,36 @@
+# JSON-LD node: the place, as search engines and AI assistants read it.
+# $ref'd from the `meta.schema` of Accueil, Formules et tarifs and Infos
+# pratiques, as one keyed block (each key of `meta.schema` becomes its own
+# JSON-LD script, so every block carries its own @context). Emitted as written — the engine does not check it: after an edit,
+# paste a page's source into Google's Rich Results test. Facts come from the
+# pages (2026 contracts, RIA); only the association's public identity is here.
+'@context': https://schema.org
+'@type': [LocalBusiness, Organization]
+'@id': https://www.laplagedigitale.fr/#lieu
+name: La Plage Digitale
+legalName: Association La Plage Digitale
+description: $t:schema.lieu.description
+url: https://www.laplagedigitale.fr/
+logo: https://www.laplagedigitale.fr/brand/logo-couleurs.svg
+image: https://www.laplagedigitale.fr/images/og/accueil.jpg
+telephone: '+33367104216'
+email: contact@laplagedigitale.fr
+priceRange: $t:schema.lieu.priceRange
+address:
+  '@type': PostalAddress
+  streetAddress: 13 rue Jacques Peirotes
+  postalCode: '67000'
+  addressLocality: Strasbourg
+  addressRegion: Grand Est
+  addressCountry: FR
+hasMap: https://www.google.com/maps/search/?api=1&query=13+rue+Jacques+Peirotes+67000+Strasbourg
+openingHoursSpecification:
+  - '@type': OpeningHoursSpecification
+    dayOfWeek: [Monday, Tuesday, Wednesday, Thursday, Friday]
+    opens: '09:00'
+    closes: '17:00'
+sameAs:
+  - https://www.facebook.com/laplagedigitale
+  - https://www.instagram.com/laplagedigitale
+  - https://www.linkedin.com/company/la-plage-digitale
+  - https://www.youtube.com/user/LaPlageDigitale

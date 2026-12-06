@@ -38,7 +38,7 @@ Run by an association, not a company: a tiers-lieu in the former Coop premises, 
 - Three locales: French is the source language; English and German are translations through the `$t:` dictionary. Any new copy needs all three.
 - Sign-ups are closed (`allowSignUp: false`): accounts are created by admins or by the Flex validation flow.
 - Formules: `fixe`, `nomade`, `flex`, `box`, `domiciliation`. Public prices currently quoted: Fixe 275 € HT/month, Nomade 175 €/month, Flex 14 €/day (7 € half day), meeting rooms from 87 € for 4 h, plus domiciliation.
-- Pages are `noindex` while the site is pre-launch.
+- The seven public pages are indexable since the go-live preparation (2026-12); the blog, `/connexion` and the signed-in spaces stay `noindex`. Analytics run only after the visitor accepts the consent banner.
 
 ## Brand Commitments
 

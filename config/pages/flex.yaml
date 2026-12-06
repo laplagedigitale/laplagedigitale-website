@@ -16,12 +16,23 @@ path: /flex
 meta:
   favicons:
     $ref: ../favicons.yaml
-  noindex: true  # pre-launch: keep out of search engines
   title: $t:flex.meta.title
   description: $t:flex.meta.description
   openGraph:
     type: website
-    image: /images/pages/les-formules/salle-narval.webp
+    siteName: La Plage Digitale
+    image: "/images/og/tarifs.jpg"
+    imageAlt: $t:og.tarifs.alt
+  twitter:
+    card: summary_large_image
+  schema:
+    fil:
+      '@context': https://schema.org
+      '@type': BreadcrumbList
+      itemListElement:
+        - { '@type': ListItem, position: 1, name: $t:nav.home, item: $t:schema.url.home }
+        - { '@type': ListItem, position: 2, name: Flex, item: $t:schema.url.flex }
+sitemap: { priority: 0.7, changefreq: monthly }
 components:
   - component: site-header
 

@@ -138,6 +138,15 @@ components:
   card:
     parts:
       root: gap-2
+  # The consent banner (config/consent.yaml), in the charte: a white card with
+  # a navy title. `action` styles both buttons at once, so « Tout refuser » and
+  # « Tout accepter » always look alike (the CNIL asks for it).
+  consent-banner:
+    parts:
+      root: rounded-panel border border-border bg-white shadow-lg
+      title: text-navy font-bold
+      description: text-text text-sm
+      action: h-11 px-4 text-base font-semibold
   sidebar:
     parts:
       groupLabel: h-auto py-1 uppercase tracking-wide

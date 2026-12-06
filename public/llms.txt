@@ -3,16 +3,35 @@
 > Coworking associatif et tiers-lieu de 600 m² au centre de Strasbourg (13 rue Jacques Peirotes, quartier Bourse–Krutenau). Géré par une association de droit local (loi 1908) depuis 2019. Ouvert du lundi au vendredi, 9 h – 17 h ; accès 24 h/24 pour les formules Nomade et Bureau fixe.
 > Community-run coworking space and third place (600 m²) in central Strasbourg, France, run by a non-profit association since 2019.
 
-Contact : contact@laplagedigitale.fr · 09 77 42 59 29 · 06 24 41 32 03. Les visites se réservent par e-mail ou par téléphone.
+Contact : contact@laplagedigitale.fr · 03 67 10 42 16 · 06 24 41 32 03. Les visites se réservent par e-mail ou par téléphone.
 
 ## Pages
 
-- [Accueil](/): ce qu'est la Plage, les formules, le tiers-lieu, les salles de réunion
+- [Accueil](/fr/): ce qu'est la Plage, les formules, le tiers-lieu, les salles de réunion
 - [Formules et tarifs](/fr/formules-et-tarifs): Flex, Nomade, Bureau fixe, Domiciliation, salles de réunion, adhésion, questions fréquentes
 - [Tiers-lieu](/fr/tiers-lieu): l'association, son histoire, les rendez-vous, les communautés accueillies, les soutiens
 - [Infos pratiques](/fr/infos-pratiques): adresse, horaires, accès, contact
 - [Flex](/flex): le poste à la journée et l'inscription en ligne
-- [English](/en/pricing) · [Deutsch](/de/preise)
+
+## English
+
+- [Home](/en/): what the Plage is, the plans, the third place, the meeting rooms
+- [Plans and pricing](/en/pricing): Flex, Nomade, fixed desk, business address, meeting rooms, membership, frequent questions
+- [Third place](/en/third-place): the association, its history, the regular events, the communities it hosts, its supporters
+- [Practical info](/en/practical-info): address, opening hours, access, contact
+- [Flex](/en/flex): the day pass and online sign-up
+
+## Deutsch
+
+- [Startseite](/de/)
+- [Angebote und Preise](/de/preise)
+- [Dritter Ort](/de/dritter-ort)
+- [Praktische Infos](/de/praktische-infos)
+- [Flex](/de/flex)
+
+## Texte complet
+
+- [llms-full.txt](/llms-full.txt): le texte des pages ci-dessus en Markdown, en français puis en anglais
 
 ## Tarifs (hors taxes, TVA 20 %)
 

@@ -5,12 +5,16 @@ path: /confidentialite
 meta:
   favicons:
     $ref: ../favicons.yaml
-  noindex: true  # pre-launch: keep out of search engines
   title: $t:privacy.meta.title
   description: $t:privacy.meta.description
   openGraph:
     type: website
-    image: /images/pages/site/bg-hero.webp
+    siteName: La Plage Digitale
+    image: "/images/og/accueil.jpg"
+    imageAlt: $t:og.accueil.alt
+  twitter:
+    card: summary_large_image
+sitemap: { priority: 0.2, changefreq: yearly }
 components:
   - component: site-header
 
@@ -55,6 +59,10 @@ components:
           - { type: text, element: p, content: $t:privacy.analytics.p1, props: { className: '[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] [font-weight:var(--text-body--font-weight)] text-text mb-4' } }
           - { type: text, element: p, content: $t:privacy.analytics.p2, props: { className: '[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] [font-weight:var(--text-body--font-weight)] text-text mb-4' } }
           - { type: text, element: p, content: $t:privacy.analytics.p3, props: { className: '[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] [font-weight:var(--text-body--font-weight)] text-text mb-4' } }
+          # The visitor's own switch for the `analytics` purpose (config/consent.yaml):
+          # it grants or withdraws the choice the banner asked for; the footer links here.
+          - { type: text, element: p, content: $t:privacy.consent.intro, props: { id: mesure-audience, className: '[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] [font-weight:var(--text-body--font-weight)] text-text mb-3 scroll-mt-24' } }
+          - { type: consent-choice, purpose: analytics, label: $t:privacy.consent.label, grantedText: $t:privacy.consent.granted, deniedText: $t:privacy.consent.denied, signalText: $t:privacy.consent.signal, noScriptText: $t:privacy.consent.noScript }
 
           # accounts
           - { type: text, element: h2, content: $t:privacy.accounts.title, props: { className: '[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy mt-12 mb-4 pt-6 border-t border-border' } }

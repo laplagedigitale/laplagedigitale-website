@@ -1,0 +1,17 @@
+# Visitor consent (0.48). One purpose, `analytics`: the id that holds back the
+# built-in analytics tracker until the visitor accepts. « Tout refuser » and
+# « Tout accepter » are equal buttons, nothing is ticked in advance, and the
+# choice stays in the visitor's browser (`sovrium.consent`) — the server keeps
+# no record. 180 days is within the CNIL's six-month recommendation.
+#
+# The banner shows on every page, the signed-in spaces included: it cannot be
+# scoped. It does not reach iframes, which is why Infos pratiques embeds no map.
+# A visitor changes their mind on /confidentialite (the `consent-choice`
+# control, linked from the footer). Banner wording: `sovrium.consent.banner.*`
+# in config/translations/; look: `components.consent-banner` in config/design.yaml.
+purposes:
+  - id: analytics
+    label: $t:consent.analytics.label
+    description: $t:consent.analytics.description
+policyHref: /confidentialite
+expiresAfterDays: 180

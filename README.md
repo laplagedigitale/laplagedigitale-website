@@ -441,34 +441,76 @@ validator names anything that no longer exists.
 
 ## Going live on the real domain
 
-Requests 813 and 814. Not done yet: it waits for the go-ahead of the president
-and the operations director, after the Article feature has been tested and the
-new photos are in. In order:
+Requests 813 and 814. The config is ready: the seven public pages (`home`,
+`formules-et-tarifs`, `tiers-lieu`, `infos-pratiques`, `flex`,
+`mentions-legales`, `confidentialite`) are indexable; `blog`, `blog-post`,
+`/connexion`, `/app`, `/404` and both signed-in spaces stay `noindex` (a
+`noindex` page is left out of `/sitemap.xml`). What is left is done on Scalingo
+and at the registrar, in this order, **after** the 0.48 deploy
+(› Upgrading to 0.48):
 
-1. **Domain.** Add the domain to the Scalingo app (`scalingo --app <app> domains-add www.laplagedigitale.fr`),
-   point the DNS at Scalingo, then `scalingo --app <app> env-set BASE_URL=https://www.laplagedigitale.fr`
-   (secure cookies, CSRF and every absolute link follow it).
-2. **Indexing.** Remove `noindex: true` (and its « pre-launch » comment) from the
-   public pages only: `home`, `formules-et-tarifs`, `tiers-lieu`,
-   `infos-pratiques`, `flex`, `blog`, `blog-post`, `mentions-legales`,
-   `confidentialite`. The signed-in spaces, `/connexion`, `/app` and `/404` stay
-   `noindex`. A `noindex` page is left out of `/sitemap.xml` — that is why the
-   sitemap is empty before launch.
-3. **Check.** `curl https://www.laplagedigitale.fr/sitemap.xml` lists the pages
-   with their `hreflang` alternates; `/robots.txt` points at it; `/llms.txt`
-   answers; the old WordPress addresses answer 301 (`config/redirects.yaml`).
+1. **Domain.** `scalingo --app <app> domains-add www.laplagedigitale.fr` (and
+   the apex), point the DNS at Scalingo, wait for the certificate, then make
+   `www` the canonical domain so the apex and the `osc-fr1.scalingo.io` address
+   redirect to it — otherwise the same pages answer on two hosts.
+2. **Origin.** `scalingo --app <app> env-set BASE_URL=https://www.laplagedigitale.fr`,
+   then restart. Secure cookies, CSRF, canonical and `hreflang` links, the
+   sitemap and every absolute link follow it. Everyone signs in again (cookies
+   are per host); the MCP address and the invitation links move to the new host.
+3. **Check.**
+   ```bash
+   curl -s https://www.laplagedigitale.fr/sitemap.xml | grep -c '<loc>'   # 21: seven pages × three languages
+   curl -s https://www.laplagedigitale.fr/robots.txt | tail -1            # Sitemap: https://www.laplagedigitale.fr/sitemap.xml
+   curl -sI https://www.laplagedigitale.fr/llms.txt | head -1
+   curl -sI https://www.laplagedigitale.fr/llms-full.txt | head -1
+   curl -sI https://www.laplagedigitale.fr/espace-cowork | head -3        # 301, from config/redirects.yaml
+   ```
+   Then paste the source of Accueil, Formules et tarifs and Infos pratiques into
+   Google's Rich Results test: the JSON-LD is emitted as written, unchecked.
 4. **Search engines.** Add the property in Google Search Console and Bing
    Webmaster Tools (Bing also feeds ChatGPT search) and submit
    `https://www.laplagedigitale.fr/sitemap.xml` in both.
-5. **Blog.** The 208 WordPress posts are in `archive/posts.yaml` but were never
-   loaded in production: `sovrium seed --dir archive --table posts --mode upsert`
-   against the production database before launch, or the blog stays empty.
-   (`seed/posts.yaml` holds only the 5 most recent, so `sovrium dev` boots
-   faster — never seed production from it.)
+5. **Blog, later.** The 208 WordPress posts are in `archive/posts.yaml` but were
+   never loaded in production, so `/blog` stays `noindex` and about 870 old
+   article addresses redirect to posts that answer 404 until they are loaded
+   (`sovrium seed --dir archive --table posts --mode upsert` against the
+   production database — never from `seed/posts.yaml`, which holds 5). Then
+   remove `noindex` from `blog` and `blog-post` and add `/blog` to `llms.txt`.
 
-`public/llms.txt` is the plain-text summary for AI search engines, linked from
-the footer. Its links are root-relative, so it needs no change at launch; update
-its prices when the formules change.
+### What search engines and AI assistants read
+
+- **Head tags.** Title, description, Open Graph and Twitter cards on each page
+  (`meta`), a 1200×630 image per page in `public/images/og/`. With `BASE_URL`
+  set the engine writes the canonical link and the `hreflang` alternates
+  (`x-default` is the French address) by itself.
+- **Structured data.** `meta.schema` on the public pages: the place
+  (`config/schema/lieu.yaml`, a `LocalBusiness` with address, hours, phone and
+  social profiles, `$ref`'d by Accueil, Formules et tarifs and Infos pratiques),
+  the formules as an `OfferCatalog`, a breadcrumb per page. Each key of
+  `meta.schema` becomes its own JSON-LD script, so each block carries its own
+  `@context`. A `$t:` key resolves only as a whole value — hence the
+  `schema.url.*` keys holding full addresses per language.
+- **`/sitemap.xml` and `/robots.txt`** are the engine's. The robots policy
+  cannot be changed: search and answer crawlers are allowed (OAI-SearchBot,
+  Claude-SearchBot, PerplexityBot…), training crawlers are refused (GPTBot,
+  ClaudeBot, Google-Extended…), with `Content-Signal: search=yes, ai-input=yes,
+  ai-train=no`.
+- **`public/llms.txt`** is the hand-written summary (pages in three languages,
+  prices, contact), linked from the footer; update its prices and phone number
+  when they change. **`public/llms-full.txt`** is the text of the pages in
+  Markdown, French then English, generated by `python3 scripts/make-llms-full.py`
+  — re-run it after editing a public page.
+
+### Visitor consent
+
+`config/consent.yaml` declares one purpose, `analytics`: the built-in tracker
+waits until the visitor presses « Tout accepter » in the banner, on every page.
+The choice stays in the browser for 180 days; the `consent-choice` control on
+`/confidentialite#mesure-audience` (footer: « Gérer la mesure d'audience »)
+changes it. Global Privacy Control and Do Not Track stop the tracker even after
+an acceptance. Expect the measured audience to drop to the visitors who accept.
+The banner does not reach iframes: Infos pratiques links to the map instead of
+embedding it, and nothing on the public pages is loaded from another site.
 
 ## Deployment
 

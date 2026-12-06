@@ -11,12 +11,23 @@ path:
 meta:
   favicons:
     $ref: "../favicons.yaml"
-  noindex: true
   title: $t:tierslieu.meta.title
   description: $t:tierslieu.meta.description
   openGraph:
     type: website
-    image: "/images/pages/nos-activites/meetups.webp"
+    siteName: La Plage Digitale
+    image: "/images/og/tiers-lieu.jpg"
+    imageAlt: $t:og.tierslieu.alt
+  twitter:
+    card: summary_large_image
+  schema:
+    fil:
+      '@context': https://schema.org
+      '@type': BreadcrumbList
+      itemListElement:
+        - { '@type': ListItem, position: 1, name: $t:nav.home, item: $t:schema.url.home }
+        - { '@type': ListItem, position: 2, name: $t:nav.tierslieu, item: $t:schema.url.thirdPlace }
+sitemap: { priority: 0.8, changefreq: monthly }
 components:
   - component: site-header
   - type: container
@@ -642,7 +653,7 @@ components:
                   - type: link
                     content: $t:cta.call
                     props:
-                      href: "tel:+33977425929"
+                      href: "tel:+33367104216"
                       className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors"
               - type: text
                 element: p

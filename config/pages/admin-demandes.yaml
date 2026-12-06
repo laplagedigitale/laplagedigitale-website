@@ -16,6 +16,7 @@ meta:
   title: "Demandes — Administration"
   description: "Les demandes envoyées depuis le formulaire de contact du site."
   noindex: true
+sitemap: false
 components:
   - type: flex
     props:
