@@ -441,35 +441,36 @@ validator names anything that no longer exists.
 
 ## Going live on the real domain
 
-Requests 813 and 814. The config is ready: the seven public pages (`home`,
-`formules-et-tarifs`, `tiers-lieu`, `infos-pratiques`, `flex`,
+Requests 813 and 814. Production answers on `https://laplagedigitale.fr` (the
+apex; `BASE_URL` is set to it) and, since 2026-12-06, the seven public pages
+(`home`, `formules-et-tarifs`, `tiers-lieu`, `infos-pratiques`, `flex`,
 `mentions-legales`, `confidentialite`) are indexable; `blog`, `blog-post`,
 `/connexion`, `/app`, `/404` and both signed-in spaces stay `noindex` (a
-`noindex` page is left out of `/sitemap.xml`). What is left is done on Scalingo
-and at the registrar, in this order, **after** the 0.48 deploy
-(› Upgrading to 0.48):
+`noindex` page is left out of `/sitemap.xml`). What is left:
 
-1. **Domain.** `scalingo --app <app> domains-add www.laplagedigitale.fr` (and
-   the apex), point the DNS at Scalingo, wait for the certificate, then make
-   `www` the canonical domain so the apex and the `osc-fr1.scalingo.io` address
-   redirect to it — otherwise the same pages answer on two hosts.
-2. **Origin.** `scalingo --app <app> env-set BASE_URL=https://www.laplagedigitale.fr`,
-   then restart. Secure cookies, CSRF, canonical and `hreflang` links, the
-   sitemap and every absolute link follow it. Everyone signs in again (cookies
-   are per host); the MCP address and the invitation links move to the new host.
+1. **`www`.** `www.laplagedigitale.fr` — the address of the old WordPress
+   site, so the one old links and search results use — is not attached to the
+   app and does not answer. `scalingo --app <app> domains-add www.laplagedigitale.fr`,
+   add its DNS record, wait for the certificate.
+2. **One host.** Make `laplagedigitale.fr` the canonical domain in Scalingo so
+   `www` and the `osc-fr1.scalingo.io` address redirect to it — until then the
+   same pages answer on two hosts (each names the apex as its canonical).
+   The structured data and `llms-full.txt` name the apex: if the canonical
+   host ever changes, change `BASE_URL`, `config/schema/lieu.yaml`, the
+   `schema.url.*` keys and `scripts/make-llms-full.py` together.
 3. **Check.**
    ```bash
-   curl -s https://www.laplagedigitale.fr/sitemap.xml | grep -c '<loc>'   # 21: seven pages × three languages
-   curl -s https://www.laplagedigitale.fr/robots.txt | tail -1            # Sitemap: https://www.laplagedigitale.fr/sitemap.xml
-   curl -sI https://www.laplagedigitale.fr/llms.txt | head -1
-   curl -sI https://www.laplagedigitale.fr/llms-full.txt | head -1
-   curl -sI https://www.laplagedigitale.fr/espace-cowork | head -3        # 301, from config/redirects.yaml
+   curl -s https://laplagedigitale.fr/sitemap.xml | grep -c '<loc>'   # 21: seven pages × three languages
+   curl -s https://laplagedigitale.fr/robots.txt | tail -1            # Sitemap: https://laplagedigitale.fr/sitemap.xml
+   curl -sI https://laplagedigitale.fr/llms.txt | head -1
+   curl -sI https://laplagedigitale.fr/llms-full.txt | head -1
+   curl -sI https://laplagedigitale.fr/espace-cowork | head -3        # 301, from config/redirects.yaml
    ```
    Then paste the source of Accueil, Formules et tarifs and Infos pratiques into
    Google's Rich Results test: the JSON-LD is emitted as written, unchecked.
 4. **Search engines.** Add the property in Google Search Console and Bing
    Webmaster Tools (Bing also feeds ChatGPT search) and submit
-   `https://www.laplagedigitale.fr/sitemap.xml` in both.
+   `https://laplagedigitale.fr/sitemap.xml` in both.
 5. **Blog, later.** The 208 WordPress posts are in `archive/posts.yaml` but were
    never loaded in production, so `/blog` stays `noindex` and about 870 old
    article addresses redirect to posts that answer 404 until they are loaded

@@ -30,10 +30,10 @@ meta:
       name: $t:schema.offers.name
       url: $t:schema.url.pricing
       itemListElement:
-          - { '@type': Offer, name: $t:schema.offer.flex, price: '14.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '14.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: DAY }, availability: https://schema.org/InStock, seller: { '@id': https://www.laplagedigitale.fr/#lieu } }
-          - { '@type': Offer, name: $t:schema.offer.nomade, price: '175.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '175.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: MON }, availability: https://schema.org/InStock, seller: { '@id': https://www.laplagedigitale.fr/#lieu } }
-          - { '@type': Offer, name: $t:schema.offer.fixe, price: '275.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '275.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: MON }, availability: https://schema.org/InStock, seller: { '@id': https://www.laplagedigitale.fr/#lieu } }
-          - { '@type': Offer, name: $t:schema.offer.domiciliation, price: '40.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '40.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: MON }, availability: https://schema.org/InStock, seller: { '@id': https://www.laplagedigitale.fr/#lieu } }
+          - { '@type': Offer, name: $t:schema.offer.flex, price: '14.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '14.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: DAY }, availability: https://schema.org/InStock, seller: { '@id': https://laplagedigitale.fr/#lieu } }
+          - { '@type': Offer, name: $t:schema.offer.nomade, price: '175.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '175.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: MON }, availability: https://schema.org/InStock, seller: { '@id': https://laplagedigitale.fr/#lieu } }
+          - { '@type': Offer, name: $t:schema.offer.fixe, price: '275.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '275.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: MON }, availability: https://schema.org/InStock, seller: { '@id': https://laplagedigitale.fr/#lieu } }
+          - { '@type': Offer, name: $t:schema.offer.domiciliation, price: '40.00', priceCurrency: EUR, priceSpecification: { '@type': UnitPriceSpecification, price: '40.00', priceCurrency: EUR, valueAddedTaxIncluded: false, unitCode: MON }, availability: https://schema.org/InStock, seller: { '@id': https://laplagedigitale.fr/#lieu } }
     fil:
       '@context': https://schema.org
       '@type': BreadcrumbList

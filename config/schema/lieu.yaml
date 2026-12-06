@@ -6,13 +6,13 @@
 # pages (2026 contracts, RIA); only the association's public identity is here.
 '@context': https://schema.org
 '@type': [LocalBusiness, Organization]
-'@id': https://www.laplagedigitale.fr/#lieu
+'@id': https://laplagedigitale.fr/#lieu
 name: La Plage Digitale
 legalName: Association La Plage Digitale
 description: $t:schema.lieu.description
-url: https://www.laplagedigitale.fr/
-logo: https://www.laplagedigitale.fr/brand/logo-couleurs.svg
-image: https://www.laplagedigitale.fr/images/og/accueil.jpg
+url: https://laplagedigitale.fr/
+logo: https://laplagedigitale.fr/brand/logo-couleurs.svg
+image: https://laplagedigitale.fr/images/og/accueil.jpg
 telephone: '+33367104216'
 email: contact@laplagedigitale.fr
 priceRange: $t:schema.lieu.priceRange
