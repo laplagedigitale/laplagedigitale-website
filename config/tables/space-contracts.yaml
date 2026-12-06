@@ -30,14 +30,14 @@ fields:
       - { value: box, label: Box, color: '#3b82f6' }
       - { value: casier, label: Casier, color: '#f59e0b' }
       - { value: domiciliation, label: Domiciliation, color: '#8b5cf6' }
-  - { id: 2, name: occupant_name, label: Occupant, type: single-line-text, required: true, indexed: true }
+  - { id: 2, name: occupant_name, label: Occupant, type: single-line-text, required: true }
   - { id: 3, name: organization, label: Structure, type: relationship, relatedTable: organizations, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 4, name: contact, label: Personne, type: relationship, relatedTable: contacts, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 5, name: desk, label: Bureau, type: relationship, relatedTable: desks, relationType: many-to-one, displayField: label, onDelete: set-null }
   - { id: 6, name: locker, label: Casier, type: relationship, relatedTable: lockers, relationType: many-to-one, displayField: label, onDelete: set-null }
   - { id: 7, name: room, label: Box, type: relationship, relatedTable: rooms, relationType: many-to-one, displayField: name, onDelete: set-null }
-  - { id: 8, name: start_date, label: Début, type: date, indexed: true }
-  - { id: 9, name: end_date, label: Fin, type: date, indexed: true }
+  - { id: 8, name: start_date, label: Début, type: date }
+  - { id: 9, name: end_date, label: Fin, type: date }
   - { id: 10, name: contract_url, label: Contrat, type: long-text }
   - { id: 11, name: termination_url, label: Résiliation, type: long-text }
   - { id: 12, name: info_sheet_url, label: Fiche de renseignements, type: long-text }

@@ -75,7 +75,7 @@ components:
                           - type: form
                             dataSource: { table: organization_profile, mode: single, filter: [{ field: profile_key, operator: eq, value: lpd }] }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: organization_profile }
                             fields:
                               - { field: legal_name }
@@ -97,7 +97,7 @@ components:
                           - type: form
                             dataSource: { table: organization_profile, mode: single, filter: [{ field: profile_key, operator: eq, value: lpd }] }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: organization_profile }
                             fields:
                               - { field: address_street }
@@ -116,7 +116,7 @@ components:
                           - type: form
                             dataSource: { table: organization_profile, mode: single, filter: [{ field: profile_key, operator: eq, value: lpd }] }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: organization_profile }
                             fields:
                               - { field: purpose, control: textarea, description: "Tel que dans les statuts." }
@@ -132,7 +132,7 @@ components:
                           - type: form
                             dataSource: { table: organization_profile, mode: single, filter: [{ field: profile_key, operator: eq, value: lpd }] }
                             showHeader: false
-                            autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                             action: { type: crud, operation: update, table: organization_profile }
                             fields:
                               - { field: bank_holder }
@@ -165,7 +165,7 @@ components:
                           sort:
                             - { field: sort_order, direction: asc }
                           pagination: { pageSize: 50 }
-                        autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                         emptyMessage: "Personne pour l'instant : « + Personne » ajoute le bureau."
                         columns:
                           - { field: full_name, label: Nom, frozen: true, width: 200 }
@@ -208,7 +208,7 @@ components:
                             - { field: kind, direction: asc }
                             - { field: year, direction: desc }
                           pagination: { pageSize: 50 }
-                        autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: toolbar }
+                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
                         emptyMessage: "Aucune pièce : « + Pièce » dépose la première."
                         columns:
                           - { field: title, label: Pièce, frozen: true, width: 300 }

@@ -48,4 +48,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/finances/previsionnel/$record.id
-  delaySeconds: 0

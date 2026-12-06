@@ -13,7 +13,7 @@ aiAccess:
   operations: [read, list]
 fields:
   - { id: 1, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade, required: true }
-  - { id: 2, name: scenario_key, label: Clé du scénario, type: single-line-text, indexed: true }
+  - { id: 2, name: scenario_key, label: Clé du scénario, type: single-line-text }
   - { id: 3, name: budget_line, label: Ligne budgétaire, type: relationship, relatedTable: budget_lines, relationType: many-to-one, displayField: label, onDelete: cascade, required: true }
   - { id: 4, name: line_code, label: Code ligne, type: single-line-text }
   - { id: 5, name: label, label: Libellé, type: single-line-text, required: true }

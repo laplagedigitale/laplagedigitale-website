@@ -21,4 +21,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/contacts/personnes/$record.id
-  delaySeconds: 0

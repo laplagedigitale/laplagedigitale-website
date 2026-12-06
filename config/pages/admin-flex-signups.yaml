@@ -122,7 +122,6 @@ components:
                                 type: toast
                                 variant: success
                                 message: $t:admin.flex.signups.decline.done
-                                refetch: flex-signups-new
                               onError:
                                 type: toast
                                 variant: error
@@ -209,7 +208,6 @@ components:
                                 type: toast
                                 variant: success
                                 message: $t:admin.flex.signups.decline.done
-                                refetch: flex-signups
                               onError:
                                 type: toast
                                 variant: error

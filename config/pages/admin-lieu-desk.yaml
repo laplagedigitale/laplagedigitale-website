@@ -51,7 +51,7 @@ components:
                   - type: form
                     dataSource: { table: desks, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud
                       operation: update

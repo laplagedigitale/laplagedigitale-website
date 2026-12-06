@@ -21,4 +21,3 @@ fields:
 onSuccess:
   type: redirect
   url: /administration/gouvernance/$record.id
-  delaySeconds: 0

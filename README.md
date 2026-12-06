@@ -634,3 +634,25 @@ Then check it is up:
 ```bash
 curl -fsS https://laplagedigitale.osc-fr1.scalingo.io/ >/dev/null && echo "up"
 ```
+
+### Upgrading to 0.48
+
+0.48 cannot be deployed as a rolling update on PostgreSQL: the 0.47 server
+must be stopped before the 0.48 one starts. Production is down for the few
+minutes this takes.
+
+```bash
+scalingo --app la-plage-digitale scale web:0        # stop 0.47
+git push scalingo HEAD:refs/heads/master            # build with .sovrium-version = 0.48.2
+scalingo --app la-plage-digitale scale web:1:M      # start 0.48
+```
+
+- The first start builds the indexes the engine now derives from the pages
+  (the `indexed` / `indexes:` keys are gone). They are built in the
+  background: large tables answer slowly until they exist.
+  `sovrium advise --database` then names any old index a derived one covers.
+- No new environment variable is needed.
+- After the start, open a member, a demande and a room booking in the
+  Administration and check nothing is saved by itself (see the two 0.48.2
+  form defects in CLAUDE.md), then run `pennylane-treasury-sync` and
+  `management-reminders` with `{"dryRun": "true"}`.

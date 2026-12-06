@@ -27,7 +27,7 @@ fields:
       - { value: ca, label: Conseil d'administration, color: '#1e3a8a' }
       - { value: ag, label: Assemblée générale, color: '#ec4899' }
       - { value: bureau, label: Bureau, color: '#3b82f6' }
-  - { id: 3, name: held_on, label: Date, type: date, required: true, indexed: true }
+  - { id: 3, name: held_on, label: Date, type: date, required: true }
   - id: 4
     name: status
     label: Statut

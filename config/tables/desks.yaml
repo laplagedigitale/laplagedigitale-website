@@ -12,7 +12,7 @@ aiAccess:
   description: "Desks (bureaux) of La Plage Digitale's open spaces, fixed or Flex, with their room and, refreshed daily from the active contracts, whether they are occupied and by whom."
   operations: [read, list]
 fields:
-  - { id: 1, name: label, label: Bureau, type: single-line-text, required: true, indexed: true }
+  - { id: 1, name: label, label: Bureau, type: single-line-text, required: true }
   - { id: 2, name: room, label: Pièce, type: relationship, relatedTable: rooms, relationType: many-to-one, displayField: name, onDelete: set-null }
   - id: 3
     name: kind

@@ -17,11 +17,11 @@ aiAccess:
 fields:
   - { id: 1, name: entry_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade, required: true }
-  - { id: 3, name: scenario_key, label: Clé du scénario, type: single-line-text, indexed: true }
+  - { id: 3, name: scenario_key, label: Clé du scénario, type: single-line-text }
   - { id: 4, name: is_baseline, label: Référence, type: checkbox, default: false }
-  - { id: 5, name: year, label: Exercice, type: integer, indexed: true }
+  - { id: 5, name: year, label: Exercice, type: integer }
   - { id: 6, name: budget_line, label: Ligne budgétaire, type: relationship, relatedTable: budget_lines, relationType: many-to-one, displayField: label, onDelete: cascade, required: true }
-  - { id: 7, name: line_code, label: Code ligne, type: single-line-text, indexed: true }
+  - { id: 7, name: line_code, label: Code ligne, type: single-line-text }
   - { id: 8, name: line_label, label: Poste, type: single-line-text }
   - id: 9
     name: line_kind
@@ -61,8 +61,6 @@ fields:
   - { id: 22, name: m11, label: Novembre, type: currency, currency: EUR, precision: 2 }
   - { id: 23, name: m12, label: Décembre, type: currency, currency: EUR, precision: 2 }
   - { id: 24, name: notes, label: Notes, type: long-text }
-indexes:
-  - { name: idx_budget_entries_scenario_order, fields: [scenario_key, line_order] }
 permissions:
   read: [admin]
   create: [admin]

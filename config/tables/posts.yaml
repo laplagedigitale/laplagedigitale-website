@@ -12,7 +12,7 @@ aiAccess:
   description: "Blog posts (Actualités) of La Plage Digitale, drafts included. Use this for questions about published or draft articles."
   operations: [read, list]
 fields:
-  - { id: 1, name: title, label: Titre, type: single-line-text, required: true, indexed: true }
+  - { id: 1, name: title, label: Titre, type: single-line-text, required: true }
   - id: 2
     name: slug
     label: Slug (adresse)
@@ -20,7 +20,6 @@ fields:
     type: single-line-text
     required: true
     unique: true
-    indexed: true
   - { id: 3, name: excerpt, label: Résumé, description: "Une ou deux phrases (160 caractères max) pour les listes et les moteurs de recherche.", type: long-text }
   # The editor's toolbar: what the blog page renders (blog-post.yaml).
   - id: 4
@@ -48,8 +47,7 @@ fields:
     options:
       - { value: draft, label: Brouillon, color: '#C9CED7' }
       - { value: published, label: Publié, color: '#92AA58' }
-    indexed: true
-  - { id: 8, name: published_at, label: Date de publication, type: date, indexed: true }
+  - { id: 8, name: published_at, label: Date de publication, type: date }
   - id: 9
     name: categories
     label: Catégories

@@ -29,8 +29,6 @@ fields:
   - { kind: table-field, column: vat_number, label: $t:flex.signup.vat_number }
   - { kind: table-field, column: association, label: $t:flex.signup.association, helpText: $t:flex.signup.association.help }
   - { kind: table-field, column: accept_terms, label: $t:flex.signup.terms, helpText: $t:flex.signup.terms.help, required: true }
-antiSpam:
-  honeypot: true
 onSuccess:
   type: message
   message: $t:flex.signup.success

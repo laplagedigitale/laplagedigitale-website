@@ -49,7 +49,7 @@ components:
                   - type: form
                     dataSource: { table: organizations, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud
                       operation: update

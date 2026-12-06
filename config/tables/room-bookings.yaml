@@ -14,8 +14,8 @@ aiAccess:
   description: "Meeting-room bookings (mises à disposition) at La Plage Digitale: title, start and end, room, structure, person, terms (free, contribution, full price), field of action, amount and invoicing."
   operations: [read, list]
 fields:
-  - { id: 1, name: title, label: Intitulé, type: single-line-text, required: true, indexed: true }
-  - { id: 2, name: starts_at, label: Début, type: datetime, indexed: true }
+  - { id: 1, name: title, label: Intitulé, type: single-line-text, required: true }
+  - { id: 2, name: starts_at, label: Début, type: datetime }
   - { id: 3, name: ends_at, label: Fin, type: datetime }
   - { id: 4, name: room, label: Salle, type: relationship, relatedTable: rooms, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 5, name: organization, label: Structure, type: relationship, relatedTable: organizations, relationType: many-to-one, displayField: name, onDelete: set-null }

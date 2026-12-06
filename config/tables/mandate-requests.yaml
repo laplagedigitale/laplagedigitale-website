@@ -14,8 +14,8 @@ aiAccess:
   operations: [read, list]
 fields:
   - { id: 1, name: member, type: relationship, relatedTable: members, relationType: many-to-one, displayField: email, required: true }
-  - { id: 3, name: member_email, type: email, required: true, indexed: true }
-  - { id: 2, name: requested_at, type: created-at, indexed: true }
+  - { id: 3, name: member_email, type: email, required: true }
+  - { id: 2, name: requested_at, type: created-at }
 permissions:
   read: [coworker, admin]
   create: [coworker, admin]

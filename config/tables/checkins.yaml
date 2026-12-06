@@ -26,11 +26,11 @@ aiAccess:
   description: "Flex check-ins: one row per coworker per day (half or full day), with its amount HT and whether it was invoiced in Pennylane, offered, or is still to invoice."
   operations: [read, list]
 fields:
-  - { id: 1, name: member_email, type: email, required: true, indexed: true }
+  - { id: 1, name: member_email, type: email, required: true }
   - { id: 2, name: member, type: relationship, relatedTable: members, relationType: many-to-one, displayField: email }
   # Left empty by the check-in form: flex-check-in writes the day (Europe/Paris)
   # the row was created. An admin adding a forgotten day sets it.
-  - { id: 3, name: date, type: date, indexed: true, weekday: short }
+  - { id: 3, name: date, type: date, weekday: short }
   - id: 4
     name: duration
     type: single-select
@@ -51,7 +51,7 @@ fields:
       - { value: to_invoice, label: $t:flex.status.to_invoice, color: '#f59e0b' }
       - { value: invoiced, label: $t:flex.status.invoiced, color: '#10b981' }
       - { value: offered, label: $t:flex.status.offered, color: '#8b5cf6' }
-  - { id: 7, name: pennylane_invoice_id, type: single-line-text, indexed: true }
+  - { id: 7, name: pennylane_invoice_id, type: single-line-text }
   - { id: 8, name: created_at, type: created-at }
   # Who wrote the row, stamped by the engine from the session (never from the
   # request): the coworker, or the admin who added a day for them.

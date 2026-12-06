@@ -50,7 +50,12 @@ components:
                   - type: form
                     dataSource: { table: room_bookings, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, autoSaveDebounceMs: 800, showSaveIndicator: true, saveIndicatorPosition: inline }
+                    # No starts_at / ends_at here: on 0.48.2 a page form shows a
+                    # datetime in local time and saves that text back as UTC, so
+                    # every save moved both by the UTC offset (and an auto-saving
+                    # form saved in a loop). The times are set when the booking
+                    # is created; put the two fields back once the engine is fixed.
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
                     action:
                       type: crud
                       operation: update
@@ -58,8 +63,6 @@ components:
                     fields:
                       - { field: title }
                       - { field: room }
-                      - { field: starts_at }
-                      - { field: ends_at }
                       - { field: organization }
                       - { field: booked_by }
                       - { field: mad_type }
