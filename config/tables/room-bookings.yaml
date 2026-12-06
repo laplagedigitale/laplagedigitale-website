@@ -60,6 +60,14 @@ fields:
     resultType: decimal
   - { id: 18, name: notion_page_id, label: Page Notion, type: single-line-text, unique: true }
   - { id: 19, name: created_at, label: Créée le, type: created-at }
+  # How a booking's times are typed (Sovrium issue 1060): on 0.48.2 a form
+  # stores a datetime typed in local time as UTC. A form therefore never holds
+  # starts_at / ends_at: it takes the day and two clock times, and the
+  # automation room-booking-times writes starts_at / ends_at from them, read
+  # in Europe/Paris. Empty on an imported row: its times came from Notion.
+  - { id: 20, name: day, label: Jour, type: date }
+  - { id: 21, name: start_time, label: Heure de début, type: time }
+  - { id: 22, name: end_time, label: Heure de fin, type: time }
 permissions:
   read: [admin]
   create: [admin]

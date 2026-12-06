@@ -381,6 +381,7 @@ automations:
   - $ref: ./config/automations/pennylane-direct-debit.yaml
   # Flex: one row per member per day, then the monthly Pennylane invoice
   - $ref: ./config/automations/flex-check-in.yaml
+  - $ref: ./config/automations/room-booking-times.yaml
   - $ref: ./config/automations/flex-invoicing.yaml
   # Flex: the « Valider » button on a sign-up — Pennylane customer, member
   # link, coworker invitation
