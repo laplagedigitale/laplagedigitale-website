@@ -23,11 +23,11 @@ meta:
     site:
       '@context': https://schema.org
       '@type': WebSite
-      '@id': https://www.laplagedigitale.fr/#site
-      url: https://www.laplagedigitale.fr/
+      '@id': https://laplagedigitale.fr/#site
+      url: https://laplagedigitale.fr/
       name: La Plage Digitale
       inLanguage: [fr, en, de]
-      publisher: { '@id': https://www.laplagedigitale.fr/#lieu }
+      publisher: { '@id': https://laplagedigitale.fr/#lieu }
     fil:
       '@context': https://schema.org
       '@type': BreadcrumbList

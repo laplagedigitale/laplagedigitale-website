@@ -10,7 +10,7 @@ Re-run after editing a public page or its texts:  python3 scripts/make-llms-full
 import json, pathlib, re
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-ORIGIN = "https://www.laplagedigitale.fr"
+ORIGIN = "https://laplagedigitale.fr"
 PAGES = [  # file, French address, English address
     ("home", "/fr/", "/en/"),
     ("formules-et-tarifs", "/fr/formules-et-tarifs", "/en/pricing"),
