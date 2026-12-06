@@ -96,10 +96,10 @@ components:
             props:
               src: "/images/pages/accueil/coworking-1.webp"
               alt: $t:tierslieu.story.imageAlt
-              width: 1600
-              height: 1064
+              width: 1200
+              height: 798
               className: "w-full h-auto aspect-[3/2] object-cover rounded-panel shadow-md"
-              loading: lazy
+              loading: eager
   - type: container
     element: section
     props:
@@ -262,8 +262,8 @@ components:
                     props:
                       src: "/images/pages/nos-cowork/caroline-bosc.webp"
                       alt: $t:coworkers.caroline.alt
-                      width: 1600
-                      height: 1600
+                      width: 800
+                      height: 800
                       className: "w-full aspect-square object-cover"
                       loading: lazy
                   - type: container
@@ -299,8 +299,8 @@ components:
                     props:
                       src: "/images/pages/nos-cowork/frederic-fuchs.webp"
                       alt: $t:coworkers.frederic.alt
-                      width: 1600
-                      height: 1600
+                      width: 800
+                      height: 800
                       className: "w-full aspect-square object-cover"
                       loading: lazy
                   - type: container
@@ -336,8 +336,8 @@ components:
                     props:
                       src: "/images/pages/nos-cowork/bastien-remy.webp"
                       alt: $t:coworkers.bastien.alt
-                      width: 1600
-                      height: 1600
+                      width: 800
+                      height: 800
                       className: "w-full aspect-square object-cover"
                       loading: lazy
                   - type: container
@@ -373,8 +373,8 @@ components:
                     props:
                       src: "/images/pages/nos-cowork/roland-margelidon.webp"
                       alt: $t:coworkers.roland.alt
-                      width: 1600
-                      height: 1600
+                      width: 800
+                      height: 800
                       className: "w-full aspect-square object-cover"
                       loading: lazy
                   - type: container
@@ -410,8 +410,8 @@ components:
                     props:
                       src: "/images/pages/nos-cowork/sylvaine-gross.webp"
                       alt: $t:coworkers.sylvaine.alt
-                      width: 1600
-                      height: 1600
+                      width: 800
+                      height: 800
                       className: "w-full aspect-square object-cover"
                       loading: lazy
                   - type: container
@@ -447,8 +447,8 @@ components:
                     props:
                       src: "/images/pages/nos-cowork/eleonore-greif.webp"
                       alt: $t:coworkers.eleonore.alt
-                      width: 1600
-                      height: 1600
+                      width: 800
+                      height: 800
                       className: "w-full aspect-square object-cover"
                       loading: lazy
                   - type: container

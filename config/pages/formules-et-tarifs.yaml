@@ -611,8 +611,8 @@ components:
                     props:
                       src: "/images/pages/les-formules/salle-crevette.webp"
                       alt: $t:room.crevette.alt
-                      width: 1080
-                      height: 1080
+                      width: 1000
+                      height: 1000
                       className: "w-full aspect-[4/3] object-cover"
                       loading: lazy
                   - type: container
@@ -643,8 +643,8 @@ components:
                     props:
                       src: "/images/pages/les-formules/salle-requin.webp"
                       alt: $t:room.requin.alt
-                      width: 1600
-                      height: 1067
+                      width: 1000
+                      height: 667
                       className: "w-full aspect-[4/3] object-cover"
                       loading: lazy
                   - type: container
@@ -675,8 +675,8 @@ components:
                     props:
                       src: "/images/pages/les-formules/salle-baleine.webp"
                       alt: $t:room.baleine.alt
-                      width: 1600
-                      height: 1067
+                      width: 1000
+                      height: 667
                       className: "w-full aspect-[4/3] object-cover"
                       loading: lazy
                   - type: container
@@ -707,8 +707,8 @@ components:
                     props:
                       src: "/images/pages/les-formules/salle-narval.webp"
                       alt: $t:room.narval.alt
-                      width: 1600
-                      height: 1067
+                      width: 1200
+                      height: 800
                       className: "w-full aspect-[4/3] object-cover"
                       loading: lazy
                   - type: container
