@@ -162,7 +162,7 @@ and the pages read those tables:
 | `flex-invoicing`          | 1st of month 06:00   | creates one Pennylane invoice per linked member for last month's Flex days, marks them `invoiced`, mails the treasurer |
 | `management-reminders`    | daily 09:00          | reminds the Calendrier de gestion's deadlines in Slack (N days before, then on the day), mentioning the owner, and creates the Notion card when asked |
 | `management-deadline-done`| « Marquer comme fait » | moves a deadline to its next occurrence (or switches a one-off off) |
-| `pennylane-treasury-sync` | hourly (:07)         | mirrors the Pennylane bank accounts, categories and transactions (each filed on a budget line, with the accountant's attention flags) and the open invoices as dated items, then recomputes the plan |
+| `pennylane-treasury-sync` | hourly (:07)         | mirrors the Pennylane bank accounts, categories and transactions (each filed on a budget line, with the accountant's attention flags) and the open invoices as dated items — writing only the rows that changed —, then recomputes the plan when a figure moved or once a day |
 | `treasury-forecast`       | « Recalculer le prévisionnel » | runs the forecast engine (`config/actions/treasury-forecast-compute.yaml`) for one scenario or all |
 | `treasury-forecast-on-*`  | a budget cell, an adjustment, a dated item edited | recompute that scenario (debounced by the engine) |
 | `treasury-scenario-init`  | a scenario created   | copies the model's budgets, adjustments and dated items onto it, then computes it |
@@ -629,9 +629,21 @@ are mailed, so set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`,
 mandate email itself is sent by Pennylane, not by this app, to the customer's
 Pennylane e-mails.)
 
-The `formation` pins one **M** container. Do not size it back down — an `S`
-container crashes on deploy: Sovrium compiles the stylesheet at boot, and that
-does not fit in `S`.
+The `formation` pins one **L** container (1 GiB). Do not size it back down.
+An `S` container crashes on deploy: Sovrium compiles the stylesheet at boot,
+and that does not fit. Under 0.48.2 the `M` (512 MiB) sat at 99 % at rest,
+froze for 10–50 s at each Pennylane sync (503s on every route) and was killed
+for memory on 2026-12-07 during `pennylane-treasury-sync`. Two variables keep
+the process under the limit: `BUN_JSC_forceRAMSize` (the size the heap is
+sized against: three quarters of the container, `805306368` on L; change it
+with the size) and `ECO_PAGE_CACHE_MAX_MB=32` (the page cache). Both are in
+the manifest; on the running app set them once:
+
+```bash
+scalingo --app la-plage-digitale env-set BUN_JSC_forceRAMSize=805306368 ECO_PAGE_CACHE_MAX_MB=32
+```
+
+`scalingo --app la-plage-digitale stats` shows the current and highest memory.
 
 > [!IMPORTANT]
 > **The manifest applies at app *creation*, not on every deploy.** Scalingo
@@ -687,7 +699,7 @@ minutes this takes.
 ```bash
 scalingo --app <app> scale web:0        # stop 0.47
 git push scalingo HEAD:refs/heads/master            # build with .sovrium-version = 0.48.2
-scalingo --app <app> scale web:1:M      # start 0.48
+scalingo --app <app> scale web:1:L      # start 0.48
 ```
 
 - The first start builds the indexes the engine now derives from the pages

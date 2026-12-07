@@ -68,6 +68,16 @@
       "value": "Europe/Paris",
       "required": true
     },
+    "BUN_JSC_forceRAMSize": {
+      "description": "The memory size, in bytes, the server's heap is sized against: three quarters of the L container's 1 GiB (805306368), so the collector works before the container limit, not at it. Without it the heap is sized against the whole limit and the database client, the page cache and the code steps' peaks push the process past it (killed for memory on 2026-12-07 under 0.48.2). Move it with the container size.",
+      "value": "805306368",
+      "required": true
+    },
+    "ECO_PAGE_CACHE_MAX_MB": {
+      "description": "Byte budget, in MB, of the in-memory cache of public page HTML (default 64). The public site is four pages plus the blog; 32 holds them with room to spare.",
+      "value": "32",
+      "required": true
+    },
     "MCP_ENABLED": {
       "description": "Mounts the MCP server at /mcp so Claude (or any MCP client) can read the tables marked aiAccess, read-only. Clients authenticate with a per-user API key on the x-api-key header; the key carries its owner's role and row-level rules.",
       "value": "true",
@@ -82,7 +92,7 @@
   "formation": {
     "web": {
       "amount": 1,
-      "size": "M"
+      "size": "L"
     }
   }
 }
