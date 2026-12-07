@@ -32,9 +32,9 @@ children:
                     props:
                       src: "/brand/logo-blanc.svg"
                       alt: "La Plage Digitale"
-                      width: 120
-                      height: 48
-                      className: "h-12 w-auto"
+                      width: 407
+                      height: 200
+                      className: "h-12 w-auto object-contain"
                       loading: lazy
                   - type: text
                     element: p
