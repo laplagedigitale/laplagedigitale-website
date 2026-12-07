@@ -14,9 +14,7 @@
 # carries dates and reminders, this table carries amounts.
 id: 18
 name: planned_items
-aiAccess:
-  description: "Dated cash items of the plan: tax instalments, loan schedule, expected subsidies, open Pennylane invoices, with certainty and status."
-  operations: [read, list]
+description: "Dated cash items of the plan: tax instalments, loan schedule, expected subsidies, open Pennylane invoices, with certainty and status."
 fields:
   - { id: 1, name: item_key, label: Clé, type: single-line-text }
   - id: 2

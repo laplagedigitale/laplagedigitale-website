@@ -6,9 +6,7 @@
 # describing it (an action that belongs to another funder's demande).
 id: 27
 name: grant_actions
-aiAccess:
-  description: "Planned actions and events of a grant application, with description, partners and frequency."
-  operations: [read, list]
+description: "Planned actions and events of a grant application, with description, partners and frequency."
 fields:
   - { id: 1, name: action_key, label: Clé, type: single-line-text }
   - { id: 2, name: application, label: Demande, type: relationship, relatedTable: grant_applications, relationType: many-to-one, displayField: title, onDelete: cascade, required: true }

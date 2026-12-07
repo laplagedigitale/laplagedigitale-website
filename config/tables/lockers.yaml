@@ -7,9 +7,7 @@
 # active contracts, as for the desks — never by hand. Admin only.
 id: 37
 name: lockers
-aiAccess:
-  description: "Lockers (casiers) rented at La Plage Digitale, with their number and, refreshed daily from the active contracts, whether they are occupied and by whom."
-  operations: [read, list]
+description: "Lockers (casiers) rented at La Plage Digitale, with their number and, refreshed daily from the active contracts, whether they are occupied and by whom."
 fields:
   - { id: 1, name: label, label: Casier, type: single-line-text, required: true }
   - { id: 2, name: number, label: Numéro, type: integer }

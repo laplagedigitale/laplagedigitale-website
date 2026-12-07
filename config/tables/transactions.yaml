@@ -18,9 +18,7 @@
 # `archived_at`. Both are left out of the forecast. Admin only.
 id: 12
 name: transactions
-aiAccess:
-  description: "Bank transactions mirrored from Pennylane with their budget line, receipt/allocation flags and the accountant's attention reasons."
-  operations: [read, list]
+description: "Bank transactions mirrored from Pennylane with their budget line, receipt/allocation flags and the accountant's attention reasons."
 fields:
   - { id: 1, name: pennylane_id, label: Id Pennylane, type: single-line-text, required: true, unique: true }
   - { id: 2, name: date, label: Date, type: date, required: true }

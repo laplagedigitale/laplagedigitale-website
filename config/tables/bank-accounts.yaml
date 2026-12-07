@@ -15,9 +15,7 @@
 # balance. Admin only, like the other back-office tables.
 id: 11
 name: bank_accounts
-aiAccess:
-  description: "Bank accounts of the association: the Pennylane accounts (balance synced hourly) and the manual ones such as the Livret A (balance keyed in from the statement)."
-  operations: [read, list]
+description: "Bank accounts of the association: the Pennylane accounts (balance synced hourly) and the manual ones such as the Livret A (balance keyed in from the statement)."
 fields:
   - { id: 1, name: pennylane_id, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: name, label: Compte, type: single-line-text, required: true }

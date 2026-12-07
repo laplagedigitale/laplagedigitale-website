@@ -4,9 +4,7 @@
 # Europe, private).
 id: 24
 name: grant_funders
-aiAccess:
-  description: "Grant funders (Eurométropole, Ville de Strasbourg, Région Grand Est…), their level and portal."
-  operations: [read, list]
+description: "Grant funders (Eurométropole, Ville de Strasbourg, Région Grand Est…), their level and portal."
 fields:
   - { id: 1, name: name, label: Financeur, type: single-line-text, required: true, unique: true }
   - { id: 2, name: short_name, label: Abréviation, type: single-line-text }

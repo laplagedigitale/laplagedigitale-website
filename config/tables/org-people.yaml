@@ -5,9 +5,7 @@
 # person the funder writes to. Edited on /administration/association.
 id: 23
 name: org_people
-aiAccess:
-  description: "Board members, legal representative and staff the grant applications name, with role, profession and contacts."
-  operations: [read, list]
+description: "Board members, legal representative and staff the grant applications name, with role, profession and contacts."
 fields:
   - { id: 1, name: full_name, label: Nom, type: single-line-text, required: true }
   - id: 2

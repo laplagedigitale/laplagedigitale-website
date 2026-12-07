@@ -11,9 +11,7 @@
 # copies for filters and sorting (a filter cannot traverse a relationship).
 id: 16
 name: budget_entries
-aiAccess:
-  description: "Budget grid of each cash-plan scenario: one row per budget line with twelve monthly amounts (TTC)."
-  operations: [read, list]
+description: "Budget grid of each cash-plan scenario: one row per budget line with twelve monthly amounts (TTC)."
 fields:
   - { id: 1, name: entry_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade, required: true }

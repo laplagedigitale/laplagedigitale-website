@@ -13,9 +13,10 @@ When working on `app.yaml` or any Sovrium configuration, **always fetch `https:/
 
 ### Key Concepts
 
+- **Upgrading across 0.49**: `aiAccess` is gone (refused): an AI client connected over MCP does exactly what its account does in the app — tables by `permissions`, manual automations by `requiredRole`. A table's one-line purpose lives in its top-level `description` (shown in the console). The sign-in page is declared (`auth.loginPage: /connexion`): without it 0.49 serves its own at `/login`, and that is where an AI client's OAuth sign-in would land. See « MCP server » below.
 - **Upgrading across 0.48**: the engine decides what config used to (indexes, auto-save delay and indicator, form honeypot, Do Not Track, language persistence, retry delays): `indexed`, `indexes:`, `autoSave.autoSaveDebounceMs` / `showSaveIndicator`, `antiSpam`, `respectDoNotTrack`, `persistSelection`, `retry.delayMs` / `strategy`, a form's `onSuccess.delaySeconds` are refused. On PostgreSQL the 0.47 server must be stopped before 0.48 starts (README › Upgrading to 0.48). **Two 0.48.2 form defects are worked around in config**: an auto-saving page form that holds a multi-select saves in a loop (the member's formules and the demande's publics forms use a save button), and a form stores a typed `datetime` as UTC, then shifts it by the offset on every save (Sovrium issues 1060 and 1061). So **no form holds a `datetime`**: a room booking's forms take `day`, `start_time` and `end_time`, and `room-booking-times` writes `starts_at` / `ends_at` from them in Europe/Paris (an end at or before the start is the next day; a row missing one of the three — every Notion import — is left alone). An auto-saving form holding a `time` field also saves twice a second once edited, so the booking's « date et horaires » form has a save button. Do not put any of it back without testing it.
 - **Config-driven**: The entire app (design system, languages, components, pages, analytics) is declared in YAML — `app.yaml` plus the partials it `$ref`s from `config/`.
-- **Version**: pinned in `.sovrium-version` (currently 0.48.2) — the Scalingo buildpack downloads exactly that release.
+- **Version**: pinned in `.sovrium-version` (currently 0.49.0) — the Scalingo buildpack downloads exactly that release.
 - **49 field types**, **90 component types**, built-in auth, RBAC permissions, i18n.
 - App is started with `sovrium start app.yaml` (CLI only, no TypeScript needed).
 
@@ -135,11 +136,20 @@ Declared in `scalingo.json` — see README.md for why each one:
 
 ### MCP server
 
-`MCP_ENABLED=true` mounts `/mcp`, so Claude can read the app's data. Every table declares `aiAccess` with `operations: [read, list]` — **read-only by design**: the Pennylane tables are mirrors the sync overwrites, and writes stay in the admin and the portal. An admin key also sees the read-only `{app}_auth_*` / `{app}_system_*` tools and the four `{app}_config_*` tools.
+`MCP_ENABLED=true` mounts `/mcp`, so Claude can reach the app's data. Since 0.49 there is no `aiAccess`: **a client does exactly what its account can do in the app** — every table its role may read or change (`permissions`, field and row-level rules applied) and every manual automation it may start (`requiredRole`: twelve are `admin`; `request-mandate`, `verify-mandate` and `update-billing-emails` are `coworker`). A new table's `permissions` are therefore its MCP exposure. An admin key also lists the read-only `{app}_auth_*` / `{app}_system_*` tools and the four `{app}_config_*` tools.
 
-- **Credential**: an API key minted in `/_admin` by the user whose role Claude should inherit, sent on **`x-api-key`** (a key on `Authorization: Bearer` answers 401). Row-level rules apply to the key's owner, so a coworker's key sees only their own rows.
-- **Connect Claude Code**: `claude mcp add --transport http laplage https://la-plage-digitale.osc-fr1.scalingo.io/mcp --header "x-api-key: <key>"`
-- **Check it** by hand: the HTTP route speaks only protocol revision `2026-07-28` (a legacy `initialize` is refused), which needs two headers and a `_meta` envelope. Claude Code handles this itself.
+- **The team's Claude reads only.** Its key is minted **read-only and MCP-only**: it reads what its owner reads, writes nothing and starts no automation (the Pennylane tables are mirrors the sync overwrites; writes stay in the Administration and the portal). Signed in as an admin, in the browser console or with the session cookie:
+
+  ```bash
+  curl -s -b /tmp/sv.jar -H "Origin: $BASE_URL" -H 'Content-Type: application/json' \
+    -d '{"name":"Claude (lecture)","scope":{"access":"read","surfaces":["mcp"]}}' "$BASE_URL/api/auth/api-key/create"
+  ```
+
+  A scope cannot be widened afterwards (mint another key, revoke the old one). A key minted without a scope has its owner's full rights over MCP: on an admin, every write and the admin automations (`grant-seed`, `treasury-seed`, the Notion imports…) — never hand one to an AI client.
+- **Credential header**: `x-api-key` (a key on `Authorization: Bearer` answers 401). Row-level rules apply to the key's owner, so a coworker's key sees only their own rows.
+- **Connect Claude Code**: `claude mcp add --transport http laplage https://la-plage-digitale.osc-fr1.scalingo.io/mcp --header "x-api-key: <read-only key>"`
+- **OAuth** (Claude as a custom connector on `https://laplagedigitale.fr/mcp`): the person signs in on `/connexion` and chooses « Read only » or « Read and change » on the consent screen, within their role. They see and disconnect their clients on `/oauth/connected-apps`; an admin sees every connection on the console's MCP page. A password reset, a ban or turning on two-step verification ends them.
+- **Check it** by hand (Claude Code handles this itself; older protocol revisions with `initialize` are accepted since 0.49):
 
   ```bash
   curl -s -X POST "$BASE_URL/mcp" -H "x-api-key: $KEY" \
@@ -148,7 +158,7 @@ Declared in `scalingo.json` — see README.md for why each one:
     -d '{"jsonrpc":"2.0","id":1,"method":"tools/list","params":{"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"curl","version":"0"}}}}'
   ```
 
-  A `200` with an empty list is eligibility (no `aiAccess`), a `401` is the credential. An admin key also lists `{app}_system_automation_runs_*` and `_run_steps_*` — the way to read why a run failed.
+  The read-only key lists only `…_list` / `…_read` tools and no automation. A `200` with an empty list means the account may use no table; a `401` is the credential. An admin key also lists `{app}_system_automation_runs_*` and `_run_steps_*` — the way to read why a run failed.
 
 ### Automations
 

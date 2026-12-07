@@ -13,9 +13,7 @@
 # association (org_documents). Admin only.
 id: 40
 name: meetings
-aiAccess:
-  description: "Sittings of La Plage Digitale's governing bodies (conseil d'administration, assemblée générale, bureau): date, agenda, minutes and status. Imported from Notion."
-  operations: [read, list]
+description: "Sittings of La Plage Digitale's governing bodies (conseil d'administration, assemblée générale, bureau): date, agenda, minutes and status. Imported from Notion."
 fields:
   - { id: 1, name: title, label: Titre, type: single-line-text, required: true }
   - id: 2

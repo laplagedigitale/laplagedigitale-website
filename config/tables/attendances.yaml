@@ -9,9 +9,7 @@
 # once per sitting; a row added here leaves it empty. Admin only.
 id: 42
 name: attendances
-aiAccess:
-  description: "Attendance of La Plage Digitale's CA and AG sittings: person, present / represented / excused / absent, proxies. Imported from Notion."
-  operations: [read, list]
+description: "Attendance of La Plage Digitale's CA and AG sittings: person, present / represented / excused / absent, proxies. Imported from Notion."
 fields:
   - { id: 1, name: meeting, label: Instance, type: relationship, relatedTable: meetings, relationType: many-to-one, displayField: title, onDelete: cascade, required: true }
   - { id: 2, name: person, label: Membre du CA, type: relationship, relatedTable: org_people, relationType: many-to-one, displayField: full_name, onDelete: set-null }

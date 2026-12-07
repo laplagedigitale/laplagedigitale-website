@@ -10,6 +10,12 @@ strategies:
 # Nobody signs themselves up on a public marketing site — admins create users.
 allowSignUp: false
 
+# The sign-in page is /connexion (config/pages/connexion.yaml). Since 0.49 the
+# engine serves its own sign-in page at loginPage when no page answers there,
+# and an AI client's OAuth sign-in lands on it: without this line it would be
+# the engine's /login, not ours (/login itself still 301s to /connexion).
+loginPage: /connexion
+
 # Least privilege for anyone an admin does create. The seeded administrator
 # comes from AUTH_ADMIN_EMAIL / AUTH_ADMIN_PASSWORD and is unaffected by this.
 defaultRole: viewer

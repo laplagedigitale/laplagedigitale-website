@@ -18,10 +18,7 @@
 # Admin only, like the Administration's other back-office tables.
 id: 10
 name: management_deadlines
-# Read-only over MCP: Claude lists and reads, never writes.
-aiAccess:
-  description: "Calendrier de gestion of the association: recurring management deadlines (activity report, general assembly, safety checks, communication), their next date, owner and reminder state."
-  operations: [read, list]
+description: "Calendrier de gestion of the association: recurring management deadlines (activity report, general assembly, safety checks, communication), their next date, owner and reminder state."
 fields:
   - { id: 1, name: title, label: Échéance, type: single-line-text, required: true }
   - { id: 2, name: due_date, label: Date, type: date, required: true }

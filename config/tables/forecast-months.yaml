@@ -8,9 +8,7 @@
 # and scenario let the pages filter and sort without a relationship.
 id: 19
 name: forecast_months
-aiAccess:
-  description: "Computed cash plan: one row per scenario, budget line and month with actual, projection, planned, adjustments, budget, forecast and variance."
-  operations: [read, list]
+description: "Computed cash plan: one row per scenario, budget line and month with actual, projection, planned, adjustments, budget, forecast and variance."
 fields:
   - { id: 1, name: row_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade }

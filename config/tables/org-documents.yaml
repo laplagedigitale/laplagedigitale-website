@@ -5,9 +5,7 @@
 # `valid_until` tell an out-of-date piece from the current one.
 id: 31
 name: org_documents
-aiAccess:
-  description: "Library of the association's supporting documents for grant applications (statuts, comptes annuels, RIB…), with year and validity."
-  operations: [read, list]
+description: "Library of the association's supporting documents for grant applications (statuts, comptes annuels, RIB…), with year and validity."
 fields:
   - { id: 1, name: title, label: Pièce, type: single-line-text, required: true }
   - id: 2

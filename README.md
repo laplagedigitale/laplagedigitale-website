@@ -690,6 +690,22 @@ Then check it is up:
 curl -fsS https://laplagedigitale.osc-fr1.scalingo.io/ >/dev/null && echo "up"
 ```
 
+### Upgrading to 0.49
+
+0.48 and 0.49 servers can share the PostgreSQL database, so 0.49 deploys
+like any change: push `main` (take a database backup first).
+
+- `aiAccess` is removed: the tables' MCP descriptions moved to their
+  top-level `description`, and an AI client now does exactly what its account
+  can do (tables by `permissions`, manual automations by `requiredRole`).
+- **Re-mint the MCP key right after the deploy**, read-only and MCP-only
+  (CLAUDE.md › MCP server), point the `laplage` connection at it, and revoke
+  the old key in `/_admin`: under 0.49 a key without a scope lets Claude
+  write every table and start the admin automations.
+- `auth.loginPage: /connexion` is now declared, so the engine's built-in
+  sign-in page is not served and AI clients sign in on ours.
+- No new environment variable is needed.
+
 ### Upgrading to 0.48
 
 0.48 cannot be deployed as a rolling update on PostgreSQL: the 0.47 server

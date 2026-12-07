@@ -19,9 +19,7 @@
 # (whose budget is its cost items, not the whole structure's).
 id: 28
 name: grant_cost_items
-aiAccess:
-  description: "Cost basis of a grant application (modalités de calcul): each cost, its commercial share, the subsidised share and the amount asked of the funder."
-  operations: [read, list]
+description: "Cost basis of a grant application (modalités de calcul): each cost, its commercial share, the subsidised share and the amount asked of the funder."
 fields:
   - { id: 1, name: item_key, label: Clé, type: single-line-text }
   - { id: 2, name: application, label: Demande, type: relationship, relatedTable: grant_applications, relationType: many-to-one, displayField: title, onDelete: cascade, required: true }
