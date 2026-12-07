@@ -7,9 +7,7 @@
 # Admin only: it carries the IBAN.
 id: 22
 name: organization_profile
-aiAccess:
-  description: "The association's identity for grant applications: legal name, SIRET, registration, NAF, address, objet social, networks, bank details."
-  operations: [read, list]
+description: "The association's identity for grant applications: legal name, SIRET, registration, NAF, address, objet social, networks, bank details."
 fields:
   - { id: 1, name: profile_key, label: Clé, type: single-line-text, required: true, unique: true, default: lpd }
   - { id: 2, name: legal_name, label: Nom de l'association, type: single-line-text, required: true }

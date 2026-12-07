@@ -19,9 +19,7 @@
 # traverse a relationship).
 id: 25
 name: grant_applications
-aiAccess:
-  description: "Grant applications (demandes de subvention): funder, exercise, type, status, deadline, amounts requested and granted, the human resources and the computed budget totals."
-  operations: [read, list]
+description: "Grant applications (demandes de subvention): funder, exercise, type, status, deadline, amounts requested and granted, the human resources and the computed budget totals."
 fields:
   - { id: 1, name: application_key, label: Clé, type: single-line-text }
   - { id: 2, name: title, label: Demande, type: single-line-text, required: true }

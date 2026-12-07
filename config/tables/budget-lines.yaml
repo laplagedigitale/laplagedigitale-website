@@ -17,9 +17,7 @@
 # `cash_effect` off marks a non-cash charge (68 dotations).
 id: 13
 name: budget_lines
-aiAccess:
-  description: "Lines of the cash plan (plan de trésorerie): code, label, cash group, P&L account, VAT and projection method."
-  operations: [read, list]
+description: "Lines of the cash plan (plan de trésorerie): code, label, cash group, P&L account, VAT and projection method."
 fields:
   - { id: 1, name: code, label: Code, type: single-line-text, required: true, unique: true }
   - { id: 2, name: label, label: Ligne, type: single-line-text, required: true }

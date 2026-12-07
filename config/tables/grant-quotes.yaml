@@ -4,9 +4,7 @@
 # the grant-files bucket).
 id: 30
 name: grant_quotes
-aiAccess:
-  description: "Quotes (devis) of an investment grant application: supplier, item, amounts excluding and including VAT."
-  operations: [read, list]
+description: "Quotes (devis) of an investment grant application: supplier, item, amounts excluding and including VAT."
 fields:
   - { id: 1, name: application, label: Demande, type: relationship, relatedTable: grant_applications, relationType: many-to-one, displayField: title, onDelete: cascade, required: true }
   - { id: 2, name: label, label: Dépense, type: single-line-text, required: true }

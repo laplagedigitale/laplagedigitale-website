@@ -16,9 +16,7 @@
 # on PostgreSQL. Admin only.
 id: 38
 name: space_contracts
-aiAccess:
-  description: "Contracts for La Plage Digitale's spaces: desk, box, locker and domiciliation contracts, with occupant, structure, contact, dates and document links. Active = started (or no start) and not ended (or no end)."
-  operations: [read, list]
+description: "Contracts for La Plage Digitale's spaces: desk, box, locker and domiciliation contracts, with occupant, structure, contact, dates and document links. Active = started (or no start) and not ended (or no end)."
 fields:
   - id: 1
     name: kind

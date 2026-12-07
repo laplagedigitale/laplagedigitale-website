@@ -14,9 +14,7 @@
 # all year) are deleted by computed_at.
 id: 21
 name: forecast_grid
-aiAccess:
-  description: "Computed cash plan in the spreadsheet's layout: one row per poste, group total, section total or balance, with twelve monthly amounts (actual for closed months, forecast after) and the year totals."
-  operations: [read, list]
+description: "Computed cash plan in the spreadsheet's layout: one row per poste, group total, section total or balance, with twelve monthly amounts (actual for closed months, forecast after) and the year totals."
 fields:
   - { id: 1, name: row_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade }

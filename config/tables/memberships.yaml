@@ -15,9 +15,7 @@
 # Admin only.
 id: 34
 name: memberships
-aiAccess:
-  description: "Memberships (adhésions) of La Plage Digitale's association, one row per person or structure per year: kind (bénévole, communauté, association, entreprise), fee, paid or not. Imported from Notion."
-  operations: [read, list]
+description: "Memberships (adhésions) of La Plage Digitale's association, one row per person or structure per year: kind (bénévole, communauté, association, entreprise), fee, paid or not. Imported from Notion."
 fields:
   - { id: 1, name: label, label: Adhérent, type: single-line-text, required: true }
   - { id: 2, name: year, label: Année, type: integer }

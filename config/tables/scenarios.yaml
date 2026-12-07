@@ -12,9 +12,7 @@
 # net| over the past months, 0 when every transaction landed on one line.
 id: 15
 name: scenarios
-aiAccess:
-  description: "Cash-plan scenarios: the baseline and the simulations, their assumptions and the computed year-end cash, low point, runway and gap to the baseline."
-  operations: [read, list]
+description: "Cash-plan scenarios: the baseline and the simulations, their assumptions and the computed year-end cash, low point, runway and gap to the baseline."
 fields:
   - { id: 1, name: scenario_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: name, label: Scénario, type: single-line-text, required: true }

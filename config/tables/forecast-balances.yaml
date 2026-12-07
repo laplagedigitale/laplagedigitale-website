@@ -7,9 +7,7 @@
 # past month; 0 when every transaction landed on exactly one line.
 id: 20
 name: forecast_balances
-aiAccess:
-  description: "Computed monthly cash plan per scenario: income and expense (actual vs forecast), VAT due, net, opening and closing balance, reserve and total treasury."
-  operations: [read, list]
+description: "Computed monthly cash plan per scenario: income and expense (actual vs forecast), VAT due, net, opening and closing balance, reserve and total treasury."
 fields:
   - { id: 1, name: row_key, label: Clé, type: single-line-text, required: true, unique: true }
   - { id: 2, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade }

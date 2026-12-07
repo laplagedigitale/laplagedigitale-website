@@ -20,11 +20,7 @@
 # duration and the amount together, or delete a mistaken check-in.
 id: 8
 name: checkins
-# Read-only over MCP: Claude lists and reads, never writes. Row-level and
-# field rules still apply, as the owner of the API key.
-aiAccess:
-  description: "Flex check-ins: one row per coworker per day (half or full day), with its amount HT and whether it was invoiced in Pennylane, offered, or is still to invoice."
-  operations: [read, list]
+description: "Flex check-ins: one row per coworker per day (half or full day), with its amount HT and whether it was invoiced in Pennylane, offered, or is still to invoice."
 fields:
   - { id: 1, name: member_email, type: email, required: true }
   - { id: 2, name: member, type: relationship, relatedTable: members, relationType: many-to-one, displayField: email }

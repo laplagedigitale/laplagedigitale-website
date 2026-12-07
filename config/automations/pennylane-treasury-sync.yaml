@@ -19,6 +19,10 @@
 #      (`inv:c:<id>` / `inv:s:<id>`) at their due date; an invoice no longer
 #      open is marked done. These rows start no recompute of their own (the
 #      on-planned trigger keeps to manual rows): the engine runs once below.
+#   5. only the rows that changed are written (synced_at / last_seen_at are
+#      the last change), and the engine is skipped when no transaction, dated
+#      item or balance moved and every active scenario was computed today.
+#      The map step's summary logs `written` and `forecast`.
 #
 # On demand, with the admin sign-in of CLAUDE.md « Run it on demand »:
 #   POST /api/automations/pennylane-treasury-sync/trigger
@@ -153,6 +157,15 @@ actions:
         conditions:
           - { field: source, operator: equals, value: pennylane_invoice }
       limit: 5000
+  - name: knownScenarios
+    type: record
+    operator: list
+    props:
+      table: scenarios
+      filter:
+        conditions:
+          - { field: status, operator: equals, value: active }
+      limit: 100
   - name: map
     type: code
     operator: runTypescript
@@ -171,6 +184,7 @@ actions:
         knownAccounts: '{{steps.knownAccounts.records}}'
         existing: '{{steps.existing.records}}'
         knownPlanned: '{{steps.knownPlanned.records}}'
+        knownScenarios: '{{steps.knownScenarios.records}}'
       code: |
         async function execute(context) {
           const inp: any = context.inputData ?? {}
@@ -346,10 +360,48 @@ actions:
           const historical = String(plan.until ?? '') !== '' && String(plan.until) < new Date(Date.parse(today) - 30 * 86400000).toISOString().slice(0, 10)
           if (!historical) for (const p of knownPlanned) if (p.item_key && !openKeys.has(String(p.item_key)) && p.status === 'expected') plannedRows.push({ item_key: String(p.item_key), status: 'done' })
 
-          const summary = { accounts: accountRows.length, categories: mappingRows.length, transactions: rows.length, attention, catchAll: rows.filter((r: any) => r.mapping_source === 'catch_all').length, internal: rows.filter((r: any) => r.is_internal_transfer).length, openInvoices: openKeys.size }
+          // 5. Only what changed is written. Each written row is a write the server
+          // dispatches to record automations and that drops the answers it keeps
+          // between writes; rewriting the 120-day window every hour (every row
+          // carried a fresh synced_at) is what filled the container's memory on
+          // 2026-12-07. synced_at / last_seen_at now say when the row last changed.
+          // A value read back in another shape (a number as text, a date as a
+          // timestamp, a relationship as an object) normalises to the same text;
+          // anything left different is written, so a doubt costs a write, never a
+          // missed change.
+          const norm = (v: unknown): string => {
+            if (v === null || v === undefined || v === '') return ''
+            if (typeof v === 'object' && !Array.isArray(v)) return norm((v as any).id ?? JSON.stringify(v))
+            if (v === true || v === 'true') return 'true'
+            if (v === false || v === 'false') return 'false'
+            const s = String(v).trim()
+            if (/^-?\d+(\.\d+)?$/.test(s)) return String(Math.round(Number(s) * 100) / 100)
+            if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+              const t = Date.parse(s)
+              if (!Number.isNaN(t)) { const iso = new Date(t).toISOString(); return iso.endsWith('T00:00:00.000Z') ? iso.slice(0, 10) : iso }
+            }
+            return s
+          }
+          const volatile = new Set(['synced_at', 'last_seen_at'])
+          const differs = (row: any, prev: any) => !prev || Object.keys(row).some((k) => !volatile.has(k) && norm(row[k]) !== norm(prev[k]))
+          const plannedByKey = new Map<string, any>(knownPlanned.map((p: any) => [String(p.item_key), p]))
+          const txOut = rows.filter((r: any) => differs(r, existingById.get(String(r.pennylane_id))))
+          const plannedOut = plannedRows.filter((r: any) => differs(r, plannedByKey.get(String(r.item_key))))
+          const mappingOut = mappingRows.filter((r: any) => differs(r, mappingByKey.get(String(r.mapping_key))))
+          const hitsOut = mappingHits.filter((r: any) => differs(r, mappingByKey.get(String(r.mapping_key))))
+          const balanceMoved = accountRows.some((r: any) => { const k = knownByKey.get(String(r.pennylane_id)); return !k || norm(r.balance) !== norm(k.balance) })
+          // The plan is recomputed when a figure it reads moved, or once a day
+          // (the current month and the averages follow the date), or for a
+          // scenario never computed. The admin's « Recalculer » stays at hand.
+          const parisDay = (iso: unknown) => (iso !== null && iso !== undefined && iso !== '' && !Number.isNaN(Date.parse(String(iso))) ? new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(String(iso))) : '')
+          const staleScenario = arr(inp.knownScenarios).some((sc: any) => parisDay(sc.computed_at) !== today)
+          const forecast = txOut.length > 0 || plannedOut.length > 0 || balanceMoved || staleScenario
+
+          const summary = { accounts: accountRows.length, categories: mappingRows.length, transactions: rows.length, attention, catchAll: rows.filter((r: any) => r.mapping_source === 'catch_all').length, internal: rows.filter((r: any) => r.is_internal_transfer).length, openInvoices: openKeys.size,
+            written: { transactions: txOut.length, planned: plannedOut.length, categories: mappingOut.length, ruleHits: hitsOut.length }, balanceMoved, forecast }
           context.log.info(JSON.stringify(summary))
-          if (dryRun) return { accounts: [], mappings: [], mappingHits: [], transactions: [], planned: [], summary, dryRun: 'true' }
-          return { accounts: accountRows, mappings: mappingRows, mappingHits, transactions: rows, planned: plannedRows, summary, dryRun: 'false' }
+          if (dryRun) return { accounts: [], mappings: [], mappingHits: [], transactions: [], planned: [], summary, dryRun: 'true', skipForecast: 'false' }
+          return { accounts: accountRows, mappings: mappingOut, mappingHits: hitsOut, transactions: txOut, planned: plannedOut, summary, dryRun: 'false', skipForecast: forecast ? 'false' : 'true' }
         }
   - name: saveAccounts
     type: record
@@ -395,3 +447,4 @@ actions:
     $ref: treasury-forecast-compute
     $vars:
       dryRun: '{{steps.map.dryRun}}'
+      skip: '{{steps.map.skipForecast}}'

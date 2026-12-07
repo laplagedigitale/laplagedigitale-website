@@ -9,9 +9,7 @@
 # `hit_count` so a dead rule shows. Admin only.
 id: 14
 name: category_mappings
-aiAccess:
-  description: "Mapping of Pennylane categories and bank-label patterns to budget lines, with the Pennylane categories seen by the sync."
-  operations: [read, list]
+description: "Mapping of Pennylane categories and bank-label patterns to budget lines, with the Pennylane categories seen by the sync."
 fields:
   - { id: 1, name: mapping_key, label: Clé, type: single-line-text, required: true, unique: true }
   - id: 2

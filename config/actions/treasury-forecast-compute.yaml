@@ -28,7 +28,7 @@
 # Every past month carries check_delta = Pennylane net − lines net, which
 # must read 0: a difference means a transaction on an excluded account, an
 # archived one, or a line that no longer exists. $dryRun logs and writes
-# nothing; $purge first deletes the scenario's computed rows (a line was
+# nothing; $skip (the hourly sync, when nothing moved) returns at once; $purge first deletes the scenario's computed rows (a line was
 # renamed or removed).
 #
 # A scenario for a year still to come (2027 planned in 2026) is all
@@ -45,6 +45,7 @@ variables:
   dryRun: 'false'
   purge: 'false'
   changedAt: ''
+  skip: 'false'
 action:
   type: code
   operator: runTypescript
@@ -55,10 +56,17 @@ action:
       dryRun: '$dryRun'
       purge: '$purge'
       changedAt: '$changedAt'
+      skip: '$skip'
     code: |
       async function execute(context) {
         const TZ = 'Europe/Paris'
         const inp: any = context.inputData ?? {}
+        // The hourly sync passes skip when nothing the plan reads has moved since
+        // today's computation (pennylane-treasury-sync, step map).
+        if (String(inp.skip ?? '').toLowerCase() === 'true') {
+          context.log.info('rien de nouveau depuis le dernier calcul du jour : prévisionnel non recalculé')
+          return { skipped: true }
+        }
         const dryRun = String(inp.dryRun ?? '').toLowerCase() === 'true'
         const purge = String(inp.purge ?? '').toLowerCase() === 'true'
         const onlyId = String(inp.scenarioId ?? '').trim()

@@ -8,9 +8,7 @@
 # Untick `active` to neutralise an adjustment without losing it.
 id: 17
 name: budget_adjustments
-aiAccess:
-  description: "Monthly adjustments of a cash-plan scenario over a range of months: hires, raises, budgets, savings."
-  operations: [read, list]
+description: "Monthly adjustments of a cash-plan scenario over a range of months: hires, raises, budgets, savings."
 fields:
   - { id: 1, name: scenario, label: Scénario, type: relationship, relatedTable: scenarios, relationType: many-to-one, displayField: name, onDelete: cascade, required: true }
   - { id: 2, name: scenario_key, label: Clé du scénario, type: single-line-text }
