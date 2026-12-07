@@ -100,8 +100,8 @@ components:
                     props:
                       src: "/images/pages/accueil/hero.webp"
                       alt: $t:accueil.hero.imageAlt
-                      width: 1392
-                      height: 478
+                      width: 1569
+                      height: 428
                       className: "w-full h-auto rounded-tile"
   - type: container
     element: section
