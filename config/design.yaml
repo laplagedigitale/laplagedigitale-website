@@ -18,7 +18,7 @@ colorScheme: light
 # the name is already written next to it. Coral and sage read on both
 # surfaces, so no srcDark.
 logo:
-  src: /favicon.svg
+  src: /favicon-2026.svg
   alt: La Plage Digitale
 
 colors:
