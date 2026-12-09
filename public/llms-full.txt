@@ -78,7 +78,7 @@ soit 48 € TTC
 
 L'adresse de ton entreprise au 13 rue Jacques Peirotes, et ton courrier reçu sur place.
 
-L'adhésion à l'association est obligatoire avec un bureau fixe et libre avec les autres formules : 5 € par personne, 20 € pour une structure (entreprise, association, collectif), valable jusqu'au 31 décembre.
+L'adhésion à l'association est obligatoire avec un bureau fixe et avec la formule Nomade, et libre avec les autres formules : 5 € par personne, 20 € pour une structure (entreprise, association, collectif), valable jusqu'au 31 décembre.
 
 ### Quatre salles, membre ou non
 
@@ -146,7 +146,7 @@ L'espace Flex 24 h/24 et 7 j/7, avec tes clés
 
 Imprimantes et scanners, en fair use
 
-Les salles de réunion sont facturées en plus. Pas de durée minimale : tu peux arrêter chaque mois, avec un mois de préavis par lettre recommandée.
+L'adhésion à l'association est obligatoire. Les salles de réunion sont facturées en plus. Pas de durée minimale : tu peux arrêter chaque mois, avec un mois de préavis par lettre recommandée.
 
 #### Bureau fixe
 
@@ -188,7 +188,7 @@ Réexpédition du courrier : 10 € HT par mois, ou 20 € HT pour un envoi deux
 
 Contrat de 12 mois minimum, renouvelé tacitement, à résilier 3 mois avant son terme.
 
-L'adhésion à l'association est obligatoire avec un bureau fixe et libre avec les autres formules : 5 € par personne, 20 € pour une structure (entreprise, association, collectif), valable jusqu'au 31 décembre.
+L'adhésion à l'association est obligatoire avec un bureau fixe et avec la formule Nomade, et libre avec les autres formules : 5 € par personne, 20 € pour une structure (entreprise, association, collectif), valable jusqu'au 31 décembre.
 
 ### Flex, Nomade ou bureau fixe ?
 
@@ -216,7 +216,7 @@ Tu organises quelque chose pour une association ou une communauté ? La Plage pe
 
 ### L'adhésion à l'association
 
-Avec un bureau fixe, tu deviens membre de l'association : l'adhésion est ajoutée à ta première facture. En Flex ou en Nomade, elle est facultative : tu adhères si tu veux prendre part à la vie de l'association.
+Avec un bureau fixe ou la formule Nomade, l'adhésion est obligatoire : tu deviens membre de l'association (avec un bureau fixe, elle est ajoutée à ta première facture). En Flex, elle est facultative : tu adhères si tu veux prendre part à la vie de l'association.
 
 5 € si tu adhères seul·e, 20 € pour une structure (entreprise, association, collectif) ; les salariés d'une entreprise adhérente sont couverts par son adhésion. Elle vaut jusqu'au 31 décembre (payée après le 14 décembre, jusqu'à la fin de l'année suivante).
 
@@ -230,7 +230,7 @@ Oui : viens travailler une journée en Flex pour 14 € HT, sans réserver, ou �
 
 #### L'adhésion est obligatoire ?
 
-Seulement avec un bureau fixe : l'association met ses locaux à disposition de ses membres. En Flex ou en Nomade, elle est facultative. Elle coûte 5 € par personne ou 20 € par structure et par an.
+Oui, avec un bureau fixe ou la formule Nomade : l'association met ses locaux à disposition de ses membres. En Flex, elle est facultative. Elle coûte 5 € par personne ou 20 € par structure et par an.
 
 #### Je peux changer de formule ?
 
@@ -302,7 +302,7 @@ La Plage Digitale est soutenue par la Région Grand Est et l'Eurométropole de S
 
 ### Devenir membre
 
-Tu as un bureau fixe à la Plage ? Tu es déjà membre : l'adhésion est comprise dans ta première facture. En Flex ou en Nomade, tu peux adhérer quand tu veux.
+Tu as un bureau fixe à la Plage ? Tu es déjà membre : l'adhésion est comprise dans ta première facture. Avec la formule Nomade, l'adhésion est obligatoire aussi. En Flex, tu peux adhérer quand tu veux.
 
 Tu veux soutenir la Plage sans louer d'espace ? Tu peux adhérer pour soutenir le projet et participer à la vie de l'association.
 
@@ -486,7 +486,7 @@ A desk of your own, just as you left it every morning. A locker, keys, and the m
 
 Your company's registered address at 13 rue Jacques Peirotes, with your mail received here.
 
-Joining the association is required with a fixed desk and optional with the other plans: €5 per person, €20 for an organisation (company, association, collective), valid until 31 December.
+Joining the association is required with a fixed desk and with the Nomade plan, and optional with the other plans: €5 per person, €20 for an organisation (company, association, collective), valid until 31 December.
 
 ### Four rooms, member or not
 
@@ -554,7 +554,7 @@ The Flex area 24/7, with your own keys
 
 Printers and scanners, fair use
 
-Meeting rooms are charged separately. No minimum term: you can stop any month, with one month’s notice by registered letter.
+Joining the association is required. Meeting rooms are charged separately. No minimum term: you can stop any month, with one month’s notice by registered letter.
 
 #### Fixed desk
 
@@ -596,7 +596,7 @@ Mail forwarding: €10 excl. VAT a month, or €20 excl. VAT for twice-monthly f
 
 12-month minimum contract, renewed automatically, cancellable 3 months before it ends.
 
-Joining the association is required with a fixed desk and optional with the other plans: €5 per person, €20 for an organisation (company, association, collective), valid until 31 December.
+Joining the association is required with a fixed desk and with the Nomade plan, and optional with the other plans: €5 per person, €20 for an organisation (company, association, collective), valid until 31 December.
 
 ### Flex, Nomade or fixed desk?
 
@@ -624,7 +624,7 @@ Organising something for an association or a community? The Plage can lend you a
 
 ### Joining the association
 
-With a fixed desk, you become a member of the association: the fee is added to your first invoice. With Flex or Nomade it is optional: join if you want to take part in the life of the association.
+With a fixed desk or the Nomade plan, joining is required: you become a member of the association (with a fixed desk, the fee is added to your first invoice). With Flex it is optional: join if you want to take part in the life of the association.
 
 €5 if you join on your own, €20 for an organisation (company, association, collective); employees of a member company are covered by its membership. It runs until 31 December (paid after 14 December, until the end of the following year).
 
@@ -638,7 +638,7 @@ Yes: come and work a Flex day for €14 excl. VAT, no booking needed, or email u
 
 #### Is membership compulsory?
 
-Only with a fixed desk: the association makes its premises available to its members. With Flex or Nomade it is optional. It costs €5 per person or €20 per organisation per year.
+Yes, with a fixed desk or the Nomade plan: the association makes its premises available to its members. With Flex it is optional. It costs €5 per person or €20 per organisation per year.
 
 #### Can I switch plans?
 
@@ -710,7 +710,7 @@ La Plage Digitale is supported by the Grand Est Region and the Eurométropole de
 
 ### Becoming a member
 
-Have a fixed desk at the Plage? You are already a member: membership comes with your first invoice. With Flex or Nomade, you can join whenever you like.
+Have a fixed desk at the Plage? You are already a member: membership comes with your first invoice. With the Nomade plan, joining is required too. With Flex, you can join whenever you like.
 
 Want to support the Plage without renting a space? You can join to back the project and take part in the life of the association.
 
