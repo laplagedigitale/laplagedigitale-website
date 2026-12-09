@@ -666,8 +666,8 @@ components:
                     props:
                       src: "/images/pages/les-formules/salle-requin.webp"
                       alt: $t:room.requin.alt
-                      width: 1000
-                      height: 667
+                      width: 1200
+                      height: 900
                       className: "w-full aspect-[4/3] object-cover"
                       loading: lazy
                   - type: container
