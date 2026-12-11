@@ -803,7 +803,7 @@ components:
           - type: link
             content: $t:cta.support
             props:
-              href: https://www.helloasso.com/associations/la-plage-digitale/adhesions/adhesion-a-la-plage-digitale-2025
+              href: https://www.helloasso.com/associations/la-plage-digitale/adhesions/adhesion-2027-asso-la-plage-digitale/montant/20413
               className: "font-bold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy inline-block mt-6"
               target: _blank
               rel: "noopener noreferrer"
