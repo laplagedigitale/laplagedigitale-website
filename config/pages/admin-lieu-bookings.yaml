@@ -209,9 +209,11 @@ components:
                     columns:
                       - { field: name, label: Salle, editable: false }
                       - { field: capacity, label: Places, align: right, editable: false }
-                      - { field: booking_key, label: Clé, editable: true }
-                      - { field: member_bookable, label: Réservable, editable: true }
-                      - { field: google_calendar_id, label: Agenda Google, editable: true }
+                      - { field: booking_key, label: Nom pour la réservation, editable: true }
+                      - { field: member_bookable, label: Réservable par les membres, editable: true }
+                      # The calendar's long Google address: kept editable, cut to
+                      # one line (the full value is in the cell's tooltip).
+                      - { field: google_calendar_id, label: Agenda Google lié, editable: true, truncate: true, width: 180 }
                       - { field: synced_at, label: Dernier changement lu, format: datetime, editable: false }
 
           # 2026 en chiffres — one series per chart.

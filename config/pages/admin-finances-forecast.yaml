@@ -95,7 +95,8 @@ components:
                           - { value: 0, color: yellow }
                           - { value: 10000, color: green }
                       - type: kpi
-                        label: Autonomie (mois)
+                        label: Autonomie sans recette (mois)
+                        description: "Mois de dépenses que la trésorerie d'aujourd'hui couvre sans aucune recette (moyenne des sorties des six prochains mois). Le confort du scénario se lit au point bas."
                         icon: hourglass
                         dataSource:
                           table: scenarios
@@ -103,10 +104,9 @@ components:
                             - { field: is_baseline, operator: eq, value: true }
                         kpiAggregate: { function: min, field: runway_months }
                         kpiFormat: { type: number, options: { maximumFractionDigits: '1' } }
-                        thresholds:
-                          - { value: 0, color: red }
-                          - { value: 3, color: yellow }
-                          - { value: 6, color: green }
+                        # No colour: the runway assumes no income at all, so a red 1,7
+                        # beside a « Confortable » scenario contradicted it. The point bas
+                        # carries the comfort rule (red < 0, yellow < TREASURY_COMFORT_THRESHOLD).
 
           # Every scenario, the baseline first. A row opens it.
           - type: container
@@ -134,9 +134,13 @@ components:
                       pagination: { pageSize: 25 }
                     emptyMessage: "Aucun scénario pour le moment : le scénario de référence est créé par la première synchronisation Pennylane."
                     columns:
+                      # Seven columns: the comfort chip is the one coloured
+                      # verdict; the runway and the low point's month are on
+                      # the scenario's page.
                       - { field: name, label: Scénario }
                       - { field: is_baseline, label: Référence, format: check-cross }
-                      - { field: status, label: Statut }
+                      - { field: status, label: Statut, badgeForm: outline }
+                      - { field: comfort, label: Confort }
                       - { field: year_end_cash, label: "Fin d'année", format: currency, align: right }
                       - field: delta_vs_baseline
                         label: Écart vs référence
@@ -146,12 +150,13 @@ components:
                           - { when: { lt: 0 }, tone: error }
                           - { when: { gt: 0 }, tone: success }
                       - { field: lowest_balance, label: Point bas, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: lowest_month, label: Mois du point bas, format: short-date }
-                      - { field: runway_months, label: Autonomie (mois), align: right }
-                      - { field: computed_at, label: Calculé le, format: relative-time }
                       - type: actions
                         actions:
+                          # Only an active scenario is recalculated, and never
+                          # deleted when it is the baseline. A checkbox reaches
+                          # the row as 1/0 on SQLite, true/false on PostgreSQL.
                           - label: Recalculer
+                            visibleWhen: { field: status, eq: active }
                             action:
                               type: automation
                               name: treasury-forecast
@@ -164,8 +169,8 @@ components:
                               onError:
                                 toast: { variant: error, message: "Le prévisionnel n'a pas pu être recalculé." }
                           - label: Supprimer
-                            variant: destructive
-                            visibleWhen: { field: is_baseline, eq: false }
+                            variant: ghost
+                            visibleWhen: { field: is_baseline, in: [false, 0, 'false'] }
                             action:
                               type: crud
                               operation: delete

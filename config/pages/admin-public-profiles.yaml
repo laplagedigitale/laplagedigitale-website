@@ -106,6 +106,7 @@ components:
                   className: 'p-4 sm:p-6'
                 children:
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Profils à valider
@@ -130,6 +131,7 @@ components:
                   className: 'p-4 sm:p-6'
                 children:
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Profils en ligne
@@ -157,6 +159,7 @@ components:
                   className: 'p-4 sm:p-6'
                 children:
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Profils masqués
@@ -200,6 +203,7 @@ components:
                         props: { className: 'sm:ml-auto' }
                         action: { type: fetch, mode: download, url: '/api/tables/public_profiles/export?format=csv', filename: profils-publics.csv }
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Tous les profils

@@ -101,6 +101,26 @@ components:
             props: { className: 'space-y-3' }
             children:
               - { type: text, element: h2, content: Les comptes, props: { className: 'text-xl font-semibold text-navy' } }
+              # When Pennylane last moved: the newest synced_at (written only
+              # when an account changed, so it is the last change read).
+              - type: list
+                dataSource:
+                  table: bank_accounts
+                  filter:
+                    - { field: source, operator: eq, value: pennylane }
+                    - { field: synced_at, operator: isNotEmpty }
+                  sort:
+                    - { field: synced_at, direction: desc }
+                  limit: 1
+                listDisplay:
+                  hideWhenEmpty: true
+                children:
+                  - type: flex
+                    props: { className: 'flex flex-wrap items-baseline gap-x-2 text-sm text-text-muted' }
+                    children:
+                      - { type: text, element: span, content: "Dernier changement lu dans Pennylane :" }
+                      - { type: record-field, format: datetime, props: { field: synced_at, className: 'font-semibold text-navy' } }
+                      - { type: text, element: span, content: "(synchronisation toutes les heures)" }
               - type: list
                 dataSource:
                   table: bank_accounts
@@ -131,9 +151,36 @@ components:
                         children:
                           - { type: text, element: span, content: Solde au }
                           - { type: record-field, format: short-date, props: { field: balance_date } }
-                      - { type: text, element: p, content: "Solde saisi à la main depuis le relevé : à mettre à jour dans la console Sovrium (table bank_accounts).", visibility: { record: { field: source, eq: manual } }, props: { className: 'text-sm text-navy p-2 rounded-panel bg-orange-100' } }
+                      - { type: text, element: p, content: "Solde saisi à la main depuis le relevé : mets-le à jour plus bas, dans « Comptes saisis à la main ».", visibility: { record: { field: source, eq: manual } }, props: { className: 'text-sm text-navy p-2 rounded-panel bg-orange-100' } }
                       - { type: text, element: p, content: "Hors trésorerie : ce compte n'entre pas dans le total.", visibility: { record: { field: include_in_cash, eq: false } }, props: { className: 'text-sm text-text-muted' } }
-                      - { type: record-field, props: { field: notes, className: 'text-sm text-text-muted whitespace-pre-line' } }
+                      - { type: record-field, visibility: { record: { field: notes, isNotEmpty: true } }, props: { field: notes, className: 'text-sm text-text-muted whitespace-pre-line' } }
+
+          # The accounts Pennylane does not see (the Livret A): their balance
+          # and statement date are typed here, straight in the grid.
+          - type: container
+            element: section
+            props: { className: 'space-y-3', id: comptes-manuels }
+            children:
+              - { type: text, element: h3, content: Comptes saisis à la main, props: { className: 'text-base font-semibold text-navy' } }
+              - { type: text, element: p, content: "Recopie le solde et sa date depuis le dernier relevé ; la trésorerie totale et le prévisionnel les reprennent au prochain calcul.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+              - type: card
+                props: { className: 'p-4 sm:p-6' }
+                children:
+                  - type: table
+                    rowHeight: short
+                    props:
+                      aria-label: Comptes saisis à la main
+                    dataSource:
+                      table: bank_accounts
+                      filter:
+                        - { field: source, operator: eq, value: manual }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
+                    emptyMessage: "Aucun compte saisi à la main."
+                    columns:
+                      - { field: name, label: Compte, editable: false }
+                      - { field: balance, label: Solde, format: currency, align: right, editable: true }
+                      - { field: balance_date, label: Solde au, editable: true }
+                      - { field: notes, label: Notes, editable: true, truncate: true }
 
           # The baseline's balance, month by month.
           - type: container
@@ -167,7 +214,7 @@ components:
                       - { field: closing, label: Solde de fin de mois, color: blue }
                       - { field: total_with_reserve, label: Avec la réserve, color: orange }
                     legend: { position: bottom, visible: true }
-                    emptyMessage: "Pas encore de prévisionnel : lancez « Recalculer le prévisionnel » sur le scénario de référence."
+                    emptyMessage: "Pas encore de prévisionnel : lance « Recalculer le prévisionnel » sur le scénario de référence."
 
           # What the accountant asks about, counted, then the latest debits.
           - type: container
@@ -184,45 +231,48 @@ components:
                 props:
                   className: 'grid grid-cols-1 sm:grid-cols-3 gap-4'
                 children:
-                  - type: kpi
-                    label: Débits sans justificatif
-                    icon: file-question
-                    dataSource:
-                      table: transactions
-                      filter:
-                        - { field: needs_attention, operator: eq, value: true }
-                        - { field: attention_reason, operator: eq, value: unjustified_expense }
-                    kpiAggregate: { function: count }
-                    thresholds:
-                      - { value: 1, color: yellow }
-                  - type: kpi
-                    label: Sans catégorie
-                    icon: tags
-                    dataSource:
-                      table: transactions
-                      filter:
-                        - { field: needs_attention, operator: eq, value: true }
-                        - { field: attention_reason, operator: in, value: [uncategorised, catch_all] }
-                    kpiAggregate: { function: count }
-                    thresholds:
-                      - { value: 1, color: yellow }
-                  - type: kpi
-                    label: Encaissements non lettrés
-                    icon: link-2-off
-                    dataSource:
-                      table: transactions
-                      filter:
-                        - { field: needs_attention, operator: eq, value: true }
-                        - { field: attention_reason, operator: eq, value: unallocated_customer_payment }
-                    kpiAggregate: { function: count }
-                    thresholds:
-                      - { value: 1, color: yellow }
-              - type: flex
-                props: { className: 'flex flex-wrap gap-x-6 gap-y-2 text-sm' }
-                children:
-                  - { type: link, content: 'Débits sans justificatif →', props: { href: '/administration/finances/operations?onglet=justificatifs', className: 'font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
-                  - { type: link, content: 'Sans catégorie →', props: { href: '/administration/finances/operations?onglet=categories', className: 'font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
-                  - { type: link, content: 'Encaissements non lettrés →', props: { href: '/administration/finances/operations?onglet=lettrage', className: 'font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
+                  - type: link
+                    props: { href: '/administration/finances/operations?onglet=justificatifs', 'aria-label': 'Débits sans justificatif : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Débits sans justificatif
+                        icon: file-question
+                        dataSource:
+                          table: transactions
+                          filter:
+                            - { field: needs_attention, operator: eq, value: true }
+                            - { field: attention_reason, operator: eq, value: unjustified_expense }
+                        kpiAggregate: { function: count }
+                        thresholds:
+                          - { value: 1, color: yellow }
+                  - type: link
+                    props: { href: '/administration/finances/operations?onglet=categories', 'aria-label': 'Sans catégorie : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Sans catégorie
+                        icon: tags
+                        dataSource:
+                          table: transactions
+                          filter:
+                            - { field: needs_attention, operator: eq, value: true }
+                            - { field: attention_reason, operator: in, value: [uncategorised, catch_all] }
+                        kpiAggregate: { function: count }
+                        thresholds:
+                          - { value: 1, color: yellow }
+                  - type: link
+                    props: { href: '/administration/finances/operations?onglet=lettrage', 'aria-label': 'Encaissements non lettrés : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Encaissements non lettrés
+                        icon: link-2-off
+                        dataSource:
+                          table: transactions
+                          filter:
+                            - { field: needs_attention, operator: eq, value: true }
+                            - { field: attention_reason, operator: eq, value: unallocated_customer_payment }
+                        kpiAggregate: { function: count }
+                        thresholds:
+                          - { value: 1, color: yellow }
               - type: card
                 props:
                   className: 'p-4 sm:p-6 space-y-3'

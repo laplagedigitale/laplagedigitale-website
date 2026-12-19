@@ -198,7 +198,7 @@ components:
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: title }
-                              - { field: status, description: "« En relecture » quand le dossier est prêt pour Simon ; « Envoyée » une fois déposé." }
+                              - { field: status, description: "« En relecture » quand le dossier est prêt à être relu ; « Envoyée » une fois déposé." }
                               - { field: funder }
                               - { field: dispositif }
                               - { field: thematique }
