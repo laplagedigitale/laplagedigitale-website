@@ -53,7 +53,10 @@ components:
               # submission did not in 0.37 — it accepted another email in the
               # hidden field. No date is sent: flex-check-in dates the row in
               # Europe/Paris, then keeps one row for the day.
+              # Flex only, like /pointer: flex-invoicing bills every linked
+              # member's `to_invoice` rows, whatever their formule.
               - type: card
+                visibility: { record: { field: formules, contains: flex } }
                 props:
                   className: 'xl:col-span-2 p-6 space-y-4'
                 children:
@@ -89,6 +92,15 @@ components:
                         options:
                           - { value: full, label: $t:flex.duration.full }
                           - { value: half, label: $t:flex.duration.half }
+
+              - type: card
+                visibility: { data: { table: members, filter: [{ field: email, operator: eq, value: $currentUser.email }, { field: formules, operator: contains, value: flex }], exists: false } }
+                props:
+                  className: 'xl:col-span-2 p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: $t:flex.checkin.title, props: { className: 'text-xl font-semibold text-navy' } }
+                  - { type: text, element: p, content: $t:flex.pointer.notflex, props: { className: 'text-sm text-navy' } }
+                  - { type: link, content: $t:flex.pointer.notflex.cta, props: { href: /espace-membre/formule, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
 
               - type: card
                 props:

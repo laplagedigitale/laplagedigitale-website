@@ -236,7 +236,11 @@ portal.dashboard.paid: Factures réglées
 portal.dashboard.latest: Dernières factures
 portal.dashboard.all: Toutes les factures →
 portal.dashboard.manage: Gérer →
-portal.invoices.intro: "Toutes tes factures La Plage Digitale, issues de Pennylane. Clique sur une facture pour ouvrir son PDF : s'il ne s'ouvre plus, recharge la page (le lien reste valable 30 minutes)."
+portal.dashboard.late.title: "Tu as une facture en retard"
+portal.dashboard.late.text: "Règle-la avec le lien de paiement de l'e-mail Pennylane qui l'accompagne, ou mets en place le prélèvement automatique pour ne plus y penser. Un souci ? Écris-nous à contact@laplagedigitale.fr."
+portal.dashboard.late.due: "Échéance"
+portal.invoices.intro: "Toutes tes factures La Plage Digitale, issues de Pennylane. Clique sur une facture pour ouvrir son PDF dans un nouvel onglet : s'il ne s'ouvre plus, recharge la page (le lien reste valable 30 minutes)."
+portal.invoices.caption: "Clique sur une facture : son PDF s'ouvre dans un nouvel onglet."
 portal.invoices.search: Rechercher une facture…
 portal.invoices.recipients: "Destinataires des factures"
 portal.invoices.recipients.help: "Tes factures sont envoyées par e-mail à ces adresses, une par ligne (cinq au plus). Ton adresse de connexion en fait toujours partie."
@@ -266,15 +270,17 @@ portal.mandate.intro: "Mets en place un mandat de prélèvement SEPA auprès de 
 portal.mandate.none: Aucun mandat de prélèvement pour le moment.
 portal.mandate.since: Depuis le
 portal.mandate.cta: Mettre en place le prélèvement
-portal.mandate.done: Demande traitée
+portal.mandate.done: "Demande transmise : regarde le résultat ci-dessous."
 portal.mandate.error: "La demande n'a pas pu être envoyée. Réessaie dans quelques minutes ou contacte-nous."
 portal.mandate.verify: Vérifier mon mandat
-portal.mandate.verify.done: Mandat vérifié
+portal.mandate.verify.done: "Vérification faite : regarde le statut ci-dessous."
 portal.mandate.verify.error: "Le mandat n'a pas pu être vérifié. Réessaie dans quelques minutes."
 portal.mandate.active: Actif
 portal.mandate.pending: En cours de validation
 portal.mandate.failed: En échec
 portal.mandate.ended: Terminé
+portal.mandate.ok: "Ton prélèvement est en place : tes factures sont réglées automatiquement, rien à faire."
+portal.mandate.waiting: "Ton mandat attend ta signature ou sa validation. Signe-le depuis l'e-mail de Pennylane, puis clique sur « Vérifier mon mandat ». Pas reçu l'e-mail ? Écris-nous à contact@laplagedigitale.fr."
 portal.invoices.title: Mes factures
 portal.invoices.none: Aucune facture pour le moment.
 portal.invoices.number: N°
@@ -478,6 +484,10 @@ flex.pointer.half: "Demi-journée · 7 € HT"
 flex.pointer.help: "Tu restes finalement la journée ? Appuie sur « Journée complète » : elle remplace la demi-journée. Une seule présence par jour."
 flex.pointer.history: "Voir mes présences"
 flex.pointer.quick: "Sur ton téléphone : flashe le QR code de l'accueil ou ouvre laplagedigitale.fr/pointer"
+flex.pointer.lead.half: "C'est noté pour aujourd'hui. Tu restes finalement la journée ? Passe en « Journée complète » : elle remplace la demi-journée."
+flex.pointer.lead.full: "Ta journée complète est notée. Bonne journée à La Plage !"
+flex.pointer.notflex: "Pas besoin de pointer : le pointage sert à la formule Flex, payée à la journée. Ta formule couvre déjà tes venues."
+flex.pointer.notflex.cta: "Voir ma formule"
 flex.presences.title: "Mes présences"
 flex.presences.intro: "Pointe à chaque venue en Flex. Tes présences sont facturées une fois par mois, le 1er, et la facture apparaît dans Factures."
 flex.presences.how: "Bon à savoir"
@@ -612,6 +622,7 @@ member.rooms.book.sent: "Demande traitée : le résultat s'affiche sous le formu
 member.rooms.book.error: "La réservation n'a pas pu être envoyée. Réessaie dans un instant."
 member.rooms.calendar.title: "Qui a quelle salle"
 member.rooms.calendar.lead: "Toutes les réservations des quatre salles, faites ici ou dans Google Agenda, avec leur intitulé et qui a réservé. Mis à jour toutes les cinq minutes."
+member.rooms.legend: "Couleur de chaque salle"
 member.rooms.mine.title: "Mes réservations"
 member.rooms.mine.none: "Aucune réservation à venir."
 member.rooms.col.start: "Début"
@@ -633,6 +644,7 @@ member.rooms.ai.1: "1. Dans Claude, ajoute un connecteur personnalisé à l'adre
 member.rooms.ai.2: "2. Connecte-toi avec ton compte de l'Espace Membre et choisis « Read and change » : réserver est une modification. Il ne peut rien faire de plus que toi."
 member.rooms.ai.3: "3. Demande-lui une salle : il regarde ce qui est libre, te propose un créneau et réserve après ton accord. Tu retires son accès sur /oauth/connected-apps."
 member.rooms.ai.example: "« Réserve-moi la Requin jeudi de 14 h à 16 h pour un rendez-vous client. »"
+member.rooms.other.title: "Autres façons de réserver"
 member.guide.title: "Guide pratique"
 member.guide.intro: "Le Kit du Plagiste : tout ce qu'il faut savoir pour travailler à La Plage au quotidien."
 member.guide.toc: "Sur cette page"

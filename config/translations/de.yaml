@@ -235,7 +235,11 @@ portal.dashboard.paid: Bezahlte Rechnungen
 portal.dashboard.latest: Letzte Rechnungen
 portal.dashboard.all: Alle Rechnungen →
 portal.dashboard.manage: Verwalten →
-portal.invoices.intro: "Alle deine Rechnungen von La Plage Digitale, aus Pennylane. Klick auf eine Rechnung, um das PDF zu öffnen: Öffnet es sich nicht mehr, lad die Seite neu (der Link bleibt 30 Minuten gültig)."
+portal.dashboard.late.title: "Du hast eine überfällige Rechnung"
+portal.dashboard.late.text: "Bezahl sie über den Zahlungslink in der Pennylane-E-Mail, mit der sie kam, oder richte die Lastschrift ein, dann musst du nicht mehr daran denken. Ein Problem? Schreib uns an contact@laplagedigitale.fr."
+portal.dashboard.late.due: "Fällig"
+portal.invoices.intro: "Alle deine Rechnungen von La Plage Digitale, aus Pennylane. Klick auf eine Rechnung, um das PDF in einem neuen Tab zu öffnen: Öffnet es sich nicht mehr, lad die Seite neu (der Link bleibt 30 Minuten gültig)."
+portal.invoices.caption: "Klick auf eine Rechnung: Das PDF öffnet sich in einem neuen Tab."
 portal.invoices.search: Rechnung suchen…
 portal.invoices.recipients: "Rechnungsempfänger"
 portal.invoices.recipients.help: "Deine Rechnungen werden an diese Adressen gesendet, eine pro Zeile (höchstens fünf). Deine Anmeldeadresse ist immer dabei."
@@ -265,15 +269,17 @@ portal.mandate.intro: "Richte ein SEPA-Lastschriftmandat bei La Plage Digitale e
 portal.mandate.none: Noch kein Lastschriftmandat.
 portal.mandate.since: Seit
 portal.mandate.cta: Lastschrift einrichten
-portal.mandate.done: Anfrage bearbeitet
+portal.mandate.done: "Anfrage bearbeitet: Das Ergebnis steht unten."
 portal.mandate.error: "Die Anfrage konnte nicht gesendet werden. Bitte versuch es in einigen Minuten erneut oder kontaktier uns."
 portal.mandate.verify: Mein Mandat prüfen
-portal.mandate.verify.done: Mandat geprüft
+portal.mandate.verify.done: "Prüfung erledigt: Sieh dir den Status unten an."
 portal.mandate.verify.error: "Das Mandat konnte nicht geprüft werden. Bitte versuch es in einigen Minuten erneut."
 portal.mandate.active: Aktiv
 portal.mandate.pending: Wird geprüft
 portal.mandate.failed: Fehlgeschlagen
 portal.mandate.ended: Beendet
+portal.mandate.ok: "Deine Lastschrift ist eingerichtet: Deine Rechnungen werden automatisch bezahlt, du musst nichts tun."
+portal.mandate.waiting: "Dein Mandat wartet auf deine Unterschrift oder seine Freigabe. Unterschreib es über die E-Mail von Pennylane und klick dann auf „Mein Mandat prüfen“. Keine E-Mail bekommen? Schreib uns an contact@laplagedigitale.fr."
 portal.invoices.title: Meine Rechnungen
 portal.invoices.none: Noch keine Rechnungen.
 portal.invoices.number: Nr.
@@ -477,6 +483,10 @@ flex.pointer.half: "Halber Tag · 7 € zzgl. MwSt."
 flex.pointer.help: "Du bleibst doch den ganzen Tag? Tippe auf « Ganzer Tag »: Er ersetzt den halben Tag. Ein Check-in pro Tag."
 flex.pointer.history: "Meine Anwesenheiten ansehen"
 flex.pointer.quick: "Auf dem Handy: Scanne den QR-Code am Empfang oder öffne laplagedigitale.fr/pointer"
+flex.pointer.lead.half: "Du bist für heute eingecheckt. Bleibst du doch den ganzen Tag? Wechsle zu « Ganzer Tag »: Er ersetzt den halben Tag."
+flex.pointer.lead.full: "Dein ganzer Tag ist erfasst. Einen schönen Tag an der Plage!"
+flex.pointer.notflex: "Du musst nicht einchecken: Das Einchecken gilt für den Flex-Tarif, der pro Tag bezahlt wird. Dein Tarif deckt deine Besuche schon ab."
+flex.pointer.notflex.cta: "Meinen Tarif ansehen"
 flex.presences.title: "Meine Anwesenheiten"
 flex.presences.intro: "Check bei jedem Flex-Besuch ein. Deine Tage werden einmal im Monat, am 1., abgerechnet, und die Rechnung erscheint unter Rechnungen."
 flex.presences.how: "Gut zu wissen"
@@ -611,6 +621,7 @@ member.rooms.book.sent: "Anfrage bearbeitet: Das Ergebnis erscheint unter dem Fo
 member.rooms.book.error: "Die Buchung konnte nicht gesendet werden. Versuch es gleich noch einmal."
 member.rooms.calendar.title: "Wer hat welchen Raum"
 member.rooms.calendar.lead: "Alle Buchungen der vier Räume, hier oder im Google Kalender gemacht, mit Titel und wer gebucht hat. Alle fünf Minuten aktualisiert."
+member.rooms.legend: "Farbe jedes Raums"
 member.rooms.mine.title: "Meine Buchungen"
 member.rooms.mine.none: "Keine anstehende Buchung."
 member.rooms.col.start: "Beginn"
@@ -632,6 +643,7 @@ member.rooms.ai.1: "1. Füg in Claude einen eigenen Connector mit der Adresse ht
 member.rooms.ai.2: "2. Melde dich mit deinem Konto des Mitgliederbereichs an und wähl „Read and change“: Buchen ist eine Änderung. Er kann nichts, was du nicht kannst."
 member.rooms.ai.3: "3. Frag ihn nach einem Raum: Er schaut, was frei ist, schlägt einen Termin vor und bucht nach deiner Zustimmung. Den Zugang entziehst du unter /oauth/connected-apps."
 member.rooms.ai.example: "„Buch mir Requin am Donnerstag von 14 bis 16 Uhr für einen Kundentermin.“"
+member.rooms.other.title: "Weitere Buchungswege"
 member.guide.title: "Praktischer Leitfaden"
 member.guide.intro: "Das Strand-Kit: alles, was du für den Alltag bei La Plage wissen musst."
 member.guide.toc: "Auf dieser Seite"

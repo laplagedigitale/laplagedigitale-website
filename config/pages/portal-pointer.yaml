@@ -1,5 +1,7 @@
 # Page: portal-pointer — the « flash » of Partner request 1127: the QR code at
-# the reception desk opens /pointer, which lands here. Two big buttons, one tap.
+# the reception desk opens /pointer, which lands here. Two big buttons, one tap,
+# for Flex members only: any other formule gets a note instead (its days are
+# not billed one by one). Once today is checked in, that is the main block.
 #
 # Signed out, the access rule sends the phone to /connexion with ?redirect= set,
 # and the sign-in form sends it back here — not to /app. A session lasts as long
@@ -40,8 +42,24 @@ components:
             children:
               - { type: text, element: h1, content: $t:flex.pointer.title, props: { className: 'text-3xl font-bold text-navy' } }
 
-              # Today's check-in, once flex-check-in has dated it.
+              # Not on Flex: nothing to check in. flex-invoicing bills every
+              # linked member's `to_invoice` rows, so a Fixe or Nomade member
+              # scanning the desk QR code must not get the buttons. The gate is
+              # on the page only: flex-check-in does not read `formules`, since
+              # flex-signup-validate files the first visit before the sync has
+              # added `flex`.
+              - type: container
+                visibility: { data: { table: members, filter: [{ field: email, operator: eq, value: $currentUser.email }, { field: formules, operator: contains, value: flex }], exists: false } }
+                props: { className: 'rounded-panel bg-blue-100 p-5 space-y-3' }
+                children:
+                  - { type: text, element: p, content: $t:flex.pointer.notflex, props: { className: 'text-navy' } }
+                  - { type: link, content: $t:flex.pointer.notflex.cta, props: { href: /espace-membre/formule, className: 'inline-flex items-center min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
+
+              # Today's check-in, once flex-check-in has dated it: the main
+              # block of the page from then on. The buttons reload the page, so
+              # the gates below are asked again after a tap.
               - type: list
+                visibility: { record: { field: formules, contains: flex } }
                 dataSource:
                   table: checkins
                   filter:
@@ -55,14 +73,21 @@ components:
                 children:
                   - type: container
                     props:
-                      className: 'rounded-2xl bg-blue-100 border border-blue p-5 space-y-1'
+                      className: 'rounded-panel bg-sage/25 border-2 border-sage p-6 space-y-1'
                     children:
-                      - { type: text, element: p, content: $t:flex.pointer.done, props: { className: 'text-lg font-semibold text-navy' } }
-                      - { type: record-field, props: { field: duration, className: 'text-navy' } }
+                      - { type: text, element: p, content: $t:flex.pointer.done, props: { className: 'text-2xl font-bold text-navy' } }
+                      - { type: record-field, props: { field: duration, className: 'text-lg font-semibold text-navy' } }
 
-              - { type: text, element: p, content: $t:flex.pointer.lead, props: { className: 'text-text-muted' } }
+              # The lead says what is left to do today.
+              - { type: text, element: p, content: $t:flex.pointer.lead, visibility: { record: { field: formules, contains: flex }, data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }], exists: false } }, props: { className: 'text-text-muted' } }
+              - { type: text, element: p, content: $t:flex.pointer.lead.half, visibility: { record: { field: formules, contains: flex }, data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }, { field: duration, operator: eq, value: half }] } }, props: { className: 'text-navy' } }
+              - { type: text, element: p, content: $t:flex.pointer.lead.full, visibility: { record: { field: formules, contains: flex }, data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }, { field: duration, operator: eq, value: full }] } }, props: { className: 'text-navy' } }
 
+              # Flex only, and gone once today's full day is recorded (a second
+              # tap would be dropped anyway). While the page hydrates the
+              # buttons are disabled: they pulse instead of fading to 50 %.
               - type: list
+                visibility: { record: { field: formules, contains: flex }, data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }, { field: duration, operator: eq, value: full }], exists: false } }
                 dataSource:
                   table: members
                   filter:
@@ -78,7 +103,7 @@ components:
                       - type: button
                         content: $t:flex.pointer.full
                         props:
-                          className: 'w-full min-h-20 inline-flex items-center justify-center px-6 py-5 rounded-2xl text-xl font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                          className: 'w-full min-h-20 inline-flex items-center justify-center px-6 py-5 rounded-2xl text-xl font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 disabled:opacity-100 motion-safe:disabled:animate-pulse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
                         action:
                           type: fetch
                           method: POST
@@ -89,14 +114,17 @@ components:
                             type: toast
                             variant: success
                             message: $t:flex.checkin.success
+                            reload: true
                           onError:
                             type: toast
                             variant: destructive
                             message: $t:flex.checkin.error
                       - type: button
                         content: $t:flex.pointer.half
+                        # Once today is a half day, only the full day is left.
+                        visibility: { data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }], exists: false } }
                         props:
-                          className: 'w-full min-h-20 inline-flex items-center justify-center px-6 py-5 rounded-2xl text-xl font-bold text-navy hover:text-navy bg-white border-2 border-navy hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                          className: 'w-full min-h-20 inline-flex items-center justify-center px-6 py-5 rounded-2xl text-xl font-bold text-navy hover:text-navy bg-white border-2 border-navy hover:bg-blue-100 disabled:opacity-100 motion-safe:disabled:animate-pulse focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
                         action:
                           type: fetch
                           method: POST
@@ -107,10 +135,11 @@ components:
                             type: toast
                             variant: success
                             message: $t:flex.checkin.success
+                            reload: true
                           onError:
                             type: toast
                             variant: destructive
                             message: $t:flex.checkin.error
 
-              - { type: text, element: p, content: $t:flex.pointer.help, props: { className: 'text-sm text-text-muted' } }
-              - { type: link, content: $t:flex.pointer.history, props: { href: /espace-membre/presences, className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
+              - { type: text, element: p, content: $t:flex.pointer.help, visibility: { record: { field: formules, contains: flex }, data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }], exists: false } }, props: { className: 'text-sm text-text-muted' } }
+              - { type: link, content: $t:flex.pointer.history, visibility: { record: { field: formules, contains: flex } }, props: { href: /espace-membre/presences, className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
