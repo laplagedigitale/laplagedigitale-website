@@ -23,6 +23,11 @@ address:
   addressLocality: Strasbourg
   addressRegion: Grand Est
   addressCountry: FR
+geo:
+  # OpenStreetMap's point for the building (« La Plage Digitale », 13 rue Jacques Peirotes).
+  '@type': GeoCoordinates
+  latitude: 48.57656
+  longitude: 7.75511
 hasMap: https://www.google.com/maps/search/?api=1&query=13+rue+Jacques+Peirotes+67000+Strasbourg
 openingHoursSpecification:
   - '@type': OpeningHoursSpecification

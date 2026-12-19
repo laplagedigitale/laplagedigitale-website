@@ -18,6 +18,8 @@ meta:
   description: $t:events.meta.description
   openGraph:
     type: website
+    # The canonical address in each language (the engine writes it in full).
+    url: $t:og.url.evenements
     siteName: La Plage Digitale
     image: "/images/og/tiers-lieu.jpg"
     imageAlt: $t:og.tierslieu.alt

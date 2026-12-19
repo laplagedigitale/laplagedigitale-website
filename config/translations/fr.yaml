@@ -386,7 +386,7 @@ admin.member.invoices: Factures
 
 # Flex — /flex, the check-in (/espace-membre/presences) and the admins' Flex desk
 flex.meta.title: "Flex — un bureau à la journée | La Plage Digitale"
-flex.meta.description: "Viens travailler à La Plage Digitale à la journée ou à la demi-journée, sans réservation : 14 € HT la journée, 7 € HT la demi-journée, une facture par mois. Inscription en ligne."
+flex.meta.description: "Travaille à La Plage Digitale à la journée (14 € HT) ou à la demi-journée (7 € HT), sans réservation, une facture par mois. Inscription en ligne."
 flex.eyebrow: "Formule Flex"
 flex.title: "Un bureau à la journée, sans réservation"
 flex.lead: "Viens quand tu veux, du lundi au vendredi de 9h à 17h : tu pointes ton arrivée depuis ton Espace Membre, et nous t'envoyons une seule facture par mois."
@@ -1019,7 +1019,7 @@ href.events: "/fr/evenements"
 href.lexicon: "/fr/tiers-lieu#lexique"
 schema.url.events: "https://laplagedigitale.fr/fr/evenements"
 events.meta.title: "Événements à La Plage Digitale, Strasbourg | Meetups, Fail Club, ateliers"
-events.meta.description: "L'agenda du tiers-lieu : Fail Club, conférences « Regards », meetups, ateliers et cercles de parole, au 13 rue Jacques Peirotes à Strasbourg. Le plus souvent gratuit, sur inscription."
+events.meta.description: "L'agenda du tiers-lieu à Strasbourg : Fail Club, conférences « Regards », meetups, ateliers et cercles de parole. Le plus souvent gratuit, sur inscription."
 events.hero.eyebrow: "Agenda"
 events.hero.title: "Les événements de la Plage"
 events.hero.lead: "Des soirées et des midis ouverts à toutes et tous : Fail Club, conférences « Regards », meetups des communautés que la Plage accueille, ateliers d'associations. La plupart sont gratuits, sur inscription."
@@ -1132,3 +1132,14 @@ directory.own: "Compléter mon profil →"
 directory.search: "Rechercher un membre"
 directory.search.placeholder: "Un nom, un métier, une structure…"
 directory.empty: "Aucun membre ne correspond à ta recherche."
+
+# og:url of the public pages: the canonical address of each, in this language,
+# written in full: 0.50 prints a path in openGraph.url as is (og:image is made
+# absolute, og:url is not), and a relative og:url is ignored by the scrapers.
+og.url.home: "https://laplagedigitale.fr/fr/"
+og.url.tarifs: "https://laplagedigitale.fr/fr/formules-et-tarifs"
+og.url.tierslieu: "https://laplagedigitale.fr/fr/tiers-lieu"
+og.url.infos: "https://laplagedigitale.fr/fr/infos-pratiques"
+og.url.flex: "https://laplagedigitale.fr/fr/flex"
+og.url.evenements: "https://laplagedigitale.fr/fr/evenements"
+og.url.communaute: "https://laplagedigitale.fr/fr/communaute"

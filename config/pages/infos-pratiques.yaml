@@ -16,6 +16,8 @@ meta:
   description: $t:infos.meta.description
   openGraph:
     type: website
+    # The canonical address in each language (the engine writes it in full).
+    url: $t:og.url.infos
     siteName: La Plage Digitale
     image: "/images/og/accueil.jpg"
     imageAlt: $t:og.accueil.alt

@@ -20,6 +20,8 @@ meta:
   description: $t:flex.meta.description
   openGraph:
     type: website
+    # The canonical address in each language (the engine writes it in full).
+    url: $t:og.url.flex
     siteName: La Plage Digitale
     image: "/images/og/tarifs.jpg"
     imageAlt: $t:og.tarifs.alt

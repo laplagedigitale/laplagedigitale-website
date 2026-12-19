@@ -3,6 +3,8 @@
 # (Espace Membre, Soutenir l'association, the language switcher) · Nous suivre;
 # then the legal line. « association loi 1908 » is right: Alsace-Moselle local
 # law, not a typo for 1901.
+# The column titles are paragraphs styled as overlines, not h2: they label
+# link lists, and as headings they cluttered every page's outline.
 name: site-footer
 type: container
 children:
@@ -61,7 +63,7 @@ children:
                   className: ""
                 children:
                   - type: text
-                    element: h2
+                    element: p
                     content: $t:footer.site
                     props:
                       className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-white mb-4"
@@ -109,7 +111,7 @@ children:
                   className: ""
                 children:
                   - type: text
-                    element: h2
+                    element: p
                     content: $t:footer.members
                     props:
                       className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-white mb-4"
@@ -141,7 +143,7 @@ children:
                   className: ""
                 children:
                   - type: text
-                    element: h2
+                    element: p
                     content: $t:footer.follow
                     props:
                       className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-white mb-4"
