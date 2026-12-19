@@ -26,9 +26,10 @@
 # `message` (in that language, shown as is), `details` and the same as JSON
 # text in `detailsJson`. A member's request never fails the step: an error is
 # logged and answered as a message (`failed: true`), so the member is not left
-# waiting. A sync failure fails the run. What the engine stores or sends to
-# Google (« Occupé », « [Annulée] », the event's text) stays French: every
-# member and the team read it.
+# waiting. A sync failure fails the run. What the engine stores (« Occupé »,
+# « [Annulée] », the event's title) stays French: every member and the team
+# read it; the event's description and place, mailed to the booker alone by
+# Google, are in their language.
 #
 # Times are wall-clock Europe/Paris (« 14:30 ») on a day (« 2026-12-17 »), as
 # a page form has no datetime that survives 0.48 (#1060).
@@ -176,6 +177,8 @@ action:
             dryCancel: (w: string) => `La réservation ${w} serait annulée (essai, rien n’est écrit).`,
             cancelled: (w: string) => `C'est annulé : ${w}. La salle est libérée.`,
             unknownOp: (o: string) => `Opération inconnue : « ${o} ».`,
+            eventText: (who: string, email: string) => `Réservé par ${who} (${email}) depuis l’Espace Membre de La Plage Digitale.\nPour annuler : Espace Membre › Salles de réunion › Mes réservations.`,
+            eventPlace: (r: string) => `La Plage Digitale — salle ${r}`,
           },
           en: {
             noRooms: `No room is open for booking at the moment. Write to ${CONTACT}.`,
@@ -213,6 +216,8 @@ action:
             dryCancel: (w: string) => `The booking ${w} would be cancelled (test run, nothing written).`,
             cancelled: (w: string) => `Cancelled: ${w}. The room is free again.`,
             unknownOp: (o: string) => `Unknown operation: “${o}”.`,
+            eventText: (who: string, email: string) => `Booked by ${who} (${email}) from the La Plage Digitale Member Area.\nTo cancel: Member Area › Meeting rooms › My bookings.`,
+            eventPlace: (r: string) => `La Plage Digitale — ${r} room`,
           },
           de: {
             noRooms: `Gerade ist kein Raum zur Buchung freigegeben. Schreib an ${CONTACT}.`,
@@ -250,6 +255,8 @@ action:
             dryCancel: (w: string) => `Die Buchung ${w} würde storniert (Testlauf, nichts gespeichert).`,
             cancelled: (w: string) => `Storniert: ${w}. Der Raum ist wieder frei.`,
             unknownOp: (o: string) => `Unbekannter Vorgang: „${o}“.`,
+            eventText: (who: string, email: string) => `Gebucht von ${who} (${email}) über den Mitgliederbereich von La Plage Digitale.\nZum Stornieren: Mitgliederbereich › Besprechungsräume › Meine Buchungen.`,
+            eventPlace: (r: string) => `La Plage Digitale — Raum ${r}`,
           },
         }
         const M = MSG[LANG]
@@ -645,8 +652,9 @@ action:
               calendarId: 'primary',
               sendUpdates: 'all',
               summary: `${title} — ${memberName}`,
-              description: `Réservé par ${memberName} (${me.email}) depuis l’Espace Membre de La Plage Digitale.\nPour annuler : Espace Membre › Salles de réunion › Mes réservations.`,
-              location: `La Plage Digitale — salle ${room.name}`,
+              // The member is the only person invited: the event's text is in their language.
+              description: M.eventText(memberName, me.email),
+              location: M.eventPlace(room.name),
               start: { dateTime: iso(start), timeZone: TZ },
               end: { dateTime: iso(end), timeZone: TZ },
               attendees: [{ email: room.calendarId, resource: true }, { email: me.email, displayName: memberName }],

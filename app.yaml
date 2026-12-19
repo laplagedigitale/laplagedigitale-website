@@ -4,6 +4,9 @@
 # $refs resolve before validation, so errors are still reported per file.
 
 name: la-plage-digitale
+# What people read where the engine names the app: the sign-in mails ({app}),
+# the sign-in card, the console.
+displayName: La Plage Digitale
 version: 2.0.0
 description: La Plage Digitale — Tiers-lieu et coworking à Strasbourg
 # No « Built with Sovrium » badge on the site.

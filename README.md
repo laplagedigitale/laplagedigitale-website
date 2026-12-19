@@ -113,6 +113,17 @@ stays French: the Google events, « Occupé » and « [Annulée] » in the room 
 and Pennylane's own mails. The Administration is not translated: the setting
 is offered on the member Compte page only.
 
+The sign-in mails (password reset, change of address, invitation,
+verification) are the engine's, sent in the account's saved language. The
+engine writes them in French and English only, so their German wording, and
+their French in « tu », are ours: the `sovrium.email.*` keys at the end of
+`config/translations/de.yaml` and `fr.yaml`. `displayName: La Plage Digitale`
+(`app.yaml`) is the name they print. A first invitation goes out in French: the
+account has no language until its owner saves one. The Google invitation for a
+room booked from the app has its description in the booker's language; its
+title (« what — who ») stays as typed. Pennylane's mails (invoices, the mandate
+request) are Pennylane's, in French.
+
 Locally, two `sovrium dev` servers on `localhost` share their cookies (cookies
 ignore the port), so signing in to one signs you out of the other. Open the
 second one as `http://<name>.localhost:<port>` instead.
