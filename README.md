@@ -645,6 +645,26 @@ scalingo --app la-plage-digitale env-set BUN_JSC_forceRAMSize=805306368 ECO_PAGE
 
 `scalingo --app la-plage-digitale stats` shows the current and highest memory.
 
+Since 0.50 the server also reports its own memory at `/api/metrics`
+(Prometheus text): `process_memory_rss` (what the container limit counts),
+`runtime_heap_size`, `runtime_heap_capacity` and `runtime_eventloop_delay`
+(how late the server got back to waiting work — the freezes). The address
+answers only when `SOVRIUM_METRICS_TOKEN` is set (32 characters or more, no
+space) and the request carries it as a bearer token; otherwise it is a 404.
+It is optional and not in the manifest:
+
+```bash
+scalingo --app la-plage-digitale env-set SOVRIUM_METRICS_TOKEN="$(openssl rand -hex 32)"
+curl -s -H "Authorization: Bearer $SOVRIUM_METRICS_TOKEN" https://laplagedigitale.fr/api/metrics | grep -E '^(process_memory|runtime_)'
+```
+
+To see *what* fills the heap, `sovrium heap-snapshot` writes a snapshot of a
+running server (open it in the browser developer tools, Memory tab). It
+holds everything in memory, secrets included: treat it as one, and delete it
+after. Locally, against `sovrium dev`:
+`SOVRIUM_DATA_DIR=.sovrium/dev sovrium heap-snapshot`. On Scalingo it cannot
+reach the web container (`scalingo run` starts a separate one).
+
 > [!IMPORTANT]
 > **The manifest applies at app *creation*, not on every deploy.** Scalingo
 > reads `scalingo.json` when it creates an app — a review app, or a one-click
@@ -689,6 +709,14 @@ Then check it is up:
 ```bash
 curl -fsS https://laplagedigitale.osc-fr1.scalingo.io/ >/dev/null && echo "up"
 ```
+
+### Upgrading to 0.50
+
+0.49 and 0.50 share the database: push `main` like any change (take a
+database backup first). Nothing in the config changes and no variable is
+required. 0.50 stops writes spinning the processor when the server falls
+behind, caps the log-ingest runs waiting for a slot, and adds the memory
+metrics and `sovrium heap-snapshot` (see the L container note above).
 
 ### Upgrading to 0.49
 
