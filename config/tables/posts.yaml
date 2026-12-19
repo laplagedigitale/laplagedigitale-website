@@ -1,6 +1,7 @@
 # Table: posts — the blog ("Actualités").
 #
-# Seeded from the WordPress archive (archive/posts.yaml; `sovrium dev` loads the 5 most recent from seed/posts.yaml) and edited afterwards by
+# Written by the `editor` role and by publication-publish (`sovrium dev` loads 5 old WordPress posts
+# from seed/posts.yaml as samples), edited by
 # the `editor` role from the Administration (/administration/contenu). Public pages only ever list
 # rows whose status is `published`, and so does the records API: the row rule
 # below keeps drafts from visitors (editors exempt, an admin sees all anyway),
@@ -32,8 +33,9 @@ fields:
     bucket: blog-images
     allowedFileTypes: [image/jpeg, image/png, image/webp]
     maxFileSize: 5242880
-  # Covers migrated from WordPress live in /public/images/blog and are
-  # referenced by path; new posts upload into `cover` instead.
+  # An image address: the demo posts' covers in /public/images/blog,
+  # blog-retro-seed's and publication-publish's absolute URLs. A post written
+  # in the Administration uploads into `cover` instead.
   - { id: 6, name: legacy_cover, label: Image (archive), type: url }
   - id: 7
     name: status

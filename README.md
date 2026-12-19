@@ -54,7 +54,6 @@ config/
   connections/sovrium-admin.yaml
 library/connection/            # pennylane, notion, slack — written by `sovrium library add`
 seed/                          # demo data `sovrium dev` loads (generated, see below)
-archive/posts.yaml             # the 208 WordPress posts, for the production load
 scripts/make-demo-seed.py      # generates seed/
 templates/                     # the grant dossier (.docx) and budget (.xlsx) templates
 public/                        # static files, served as is
@@ -156,10 +155,10 @@ and the pages read those tables:
 | `request-mandate`         | the mandate button   | asks Pennylane to email the coworker the link to sign a Compte Pro SEPA mandate |
 | `update-billing-emails`   | the recipients form on Factures | writes the addresses a coworker's invoices go to into their Pennylane customer (`emails`), then `members.billing_emails` |
 | `member-email-sync`       | e-mail confirmed, sign-in | when a coworker confirmed a new sign-in address, moves their `members` row, every `member_email` copy and their Pennylane recipients to it (followed by `members.user_id`) |
-| `pennylane-direct-debit`  | daily 05:45          | moves every monthly subscription (any amount) whose customer has an active Compte Pro mandate to Compte Pro direct debit (`pro_account_sepa_core`), and mails the treasurer what changed |
+| `pennylane-direct-debit`  | daily 05:52          | moves every monthly subscription (any amount) whose customer has an active Compte Pro mandate to Compte Pro direct debit (`pro_account_sepa_core`), and mails the treasurer what changed |
 | `flex-check-in`           | a Flex check-in      | dates the new `checkins` row, keeps one row per member per day (a full day replaces the half day) and stamps its amount HT |
 | `flex-signup-validate`    | « Valider » on a sign-up | finds or creates the Pennylane customer, links the member to it, invites them as a coworker |
-| `flex-invoicing`          | 1st of month 06:00   | creates one Pennylane invoice per linked member for last month's Flex days, marks them `invoiced`, mails the treasurer |
+| `flex-invoicing`          | 1st of month 06:22   | creates one Pennylane invoice per linked member for last month's Flex days, marks them `invoiced`, mails the treasurer |
 | `management-reminders`    | daily 09:00          | reminds the Calendrier de gestion's deadlines in Slack (N days before, then on the day), mentioning the owner, and creates the Notion card when asked |
 | `management-deadline-done`| « Marquer comme fait » | moves a deadline to its next occurrence (or switches a one-off off) |
 | `pennylane-treasury-sync` | hourly (:07)         | mirrors the Pennylane bank accounts, categories and transactions (each filed on a budget line, with the accountant's attention flags) and the open invoices as dated items — writing only the rows that changed —, then recomputes the plan when a figure moved or once a day |
@@ -240,7 +239,7 @@ Notion page and an Airtable form. It now runs here:
    and picks half day or full day. The day is set by `flex-check-in`; checking in
    again as a full day replaces the morning's half day. A billing-details change
    goes through contact+flex@ (no per-check-in override).
-3. **Invoicing** — on the 1st at 06:00, `flex-invoicing` bills every check-in
+3. **Invoicing** — on the 1st at 06:22, `flex-invoicing` bills every check-in
    still `to_invoice` dated before the 1st: one finalized Pennylane invoice per
    member, dated that day, due 15 days later, then `pennylane-sync` mirrors it
    into the member's Factures. An association member's first full day of the
@@ -433,7 +432,7 @@ tools appear, and only what their account may do.
 
 ## Payment matching
 
-`pennylane-auto-match` runs every morning at 06:30 (Europe/Paris), before
+`pennylane-auto-match` runs every morning at 06:37 (Europe/Paris), before
 Pennylane's dunning emails go out, so a client who has paid is not reminded.
 It reads the bank transactions still to allocate (`outstanding_balance` not
 zero — a transaction already matched is never reused) and matches them on two
@@ -520,12 +519,11 @@ apex; `BASE_URL` is set to it) and, since 2026-12-06, the seven public pages
 4. **Search engines.** Add the property in Google Search Console and Bing
    Webmaster Tools (Bing also feeds ChatGPT search) and submit
    `https://laplagedigitale.fr/sitemap.xml` in both.
-5. **Blog, later.** The 208 WordPress posts are in `archive/posts.yaml` but were
-   never loaded in production, so `/blog` stays `noindex` and about 870 old
-   article addresses redirect to posts that answer 404 until they are loaded
-   (`sovrium seed --dir archive --table posts --mode upsert` against the
-   production database — never from `seed/posts.yaml`, which holds 5). Then
-   remove `noindex` from `blog` and `blog-post` and add `/blog` to `llms.txt`.
+5. **Blog.** The old WordPress posts were never loaded in production and the
+   archive was dropped (2026-12): the ~870 old article addresses redirect to
+   `/blog`. `/blog` and its posts stay `noindex` until the blog carries enough
+   new posts (Publications, `blog-retro-seed`); then remove `noindex` from
+   `blog` and `blog-post` and add `/blog` to `llms.txt`.
 
 ### What search engines and AI assistants read
 

@@ -1,7 +1,7 @@
-# Demo subset for `sovrium dev`: the 5 most recent WordPress posts.
-# The full archive (208 posts) is archive/posts.yaml — load it in production with
-# `sovrium seed --dir archive --table posts --mode upsert`. Rebuild this file from it:
-# keep the last 5 records (the archive is in publication order).
+# Demo posts for `sovrium dev`: 5 posts of the old WordPress blog, kept as
+# sample content (their covers are the only files left in public/images/blog).
+# The rest of the archive was dropped in 2026-12: production never loaded it.
+# Never load this file into production.
 mergeOn: [slug]
 records:
   - key: "avril-2024"
