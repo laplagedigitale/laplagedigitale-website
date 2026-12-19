@@ -32,6 +32,10 @@ meta:
   title: "Scénario — Administration"
   description: "Un scénario du prévisionnel de trésorerie."
   noindex: true
+query:
+  onglet:
+    default: synthese
+    enum: [synthese, plan, postes, hypotheses]
 dataSource: { table: scenarios, mode: single, param: id }
 components:
   - type: flex
@@ -61,10 +65,10 @@ components:
                       - { type: text, element: span, content: Scénario de référence, visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold uppercase tracking-wide text-navy-700 bg-orange' } }
                       - { type: record-field, props: { field: status } }
                       - { type: record-field, props: { field: comfort } }
-                      - { type: text, element: span, content: 'Calculé' }
-                      - { type: record-field, format: relative-time, props: { field: computed_at } }
-                  - { type: text, element: p, content: "Le scénario de référence suit le réalisé Pennylane : ses budgets se lisent mais ne se modifient pas, et il ne prend pas d'ajustement. Pour simuler une décision, créez un scénario à partir de lui.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
-                  - { type: text, element: p, content: "Cette page se met à jour toute seule : après une modification (budget, ajustement, élément daté) ou un « Recalculer », les chiffres et les graphiques changent dès que le calcul est fini, les tableaux dans les quinze secondes.", props: { className: 'text-sm text-text-muted mt-1 max-w-3xl' } }
+                      - { type: text, element: span, content: 'Calculé le' }
+                      - { type: record-field, format: datetime, props: { field: computed_at } }
+                  - { type: text, element: p, content: "Le scénario de référence suit le réalisé Pennylane : ses budgets se lisent mais ne se modifient pas, et il ne prend pas d'ajustement. Pour simuler une décision, crée un scénario à partir de lui.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-prose' } }
+                  - { type: text, element: p, content: "Cette page se met à jour toute seule : après une modification (budget, ajustement, élément daté) ou un « Recalculer », les chiffres et les graphiques changent dès que le calcul est fini, les tableaux dans les quinze secondes.", props: { className: 'text-sm text-text-muted mt-1 max-w-prose' } }
               - type: flex
                 props:
                   className: 'flex flex-wrap gap-3'
@@ -100,550 +104,596 @@ components:
                         click:
                           modal: new-planned-item
 
-          # The scenario's own figures, read from its row.
-          - type: grid
-            props:
-              className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'
-            children:
-              - type: kpi
-                label: Trésorerie fin d'année
-                icon: flag
-                dataSource:
-                  table: scenarios
-                  filter:
-                    - { field: id, operator: eq, value: $param.id }
-                kpiAggregate: { function: sum, field: year_end_cash }
-                kpiFormat: { type: currency, options: { currency: EUR } }
-                thresholds:
-                  - { value: -100000000, color: red }
-                  - { value: 0, color: yellow }
-                  - { value: 10000, color: green }
-              - type: kpi
-                label: Écart vs référence
-                icon: git-compare-arrows
-                dataSource:
-                  table: scenarios
-                  filter:
-                    - { field: id, operator: eq, value: $param.id }
-                kpiAggregate: { function: sum, field: delta_vs_baseline }
-                kpiFormat: { type: currency, options: { currency: EUR } }
-                thresholds:
-                  - { value: -100000000, color: red }
-                  - { value: 0, color: gray }
-                  - { value: 1, color: green }
-              - type: kpi
-                label: Point bas de l'année
-                icon: trending-down
-                dataSource:
-                  table: scenarios
-                  filter:
-                    - { field: id, operator: eq, value: $param.id }
-                kpiAggregate: { function: min, field: lowest_balance }
-                kpiFormat: { type: currency, options: { currency: EUR } }
-                thresholds:
-                  - { value: -100000000, color: red }
-                  - { value: 0, color: yellow }
-                  - { value: 10000, color: green }
-              - type: kpi
-                label: Autonomie (mois)
-                icon: hourglass
-                dataSource:
-                  table: scenarios
-                  filter:
-                    - { field: id, operator: eq, value: $param.id }
-                kpiAggregate: { function: min, field: runway_months }
-                kpiFormat: { type: number, options: { maximumFractionDigits: '1' } }
-                thresholds:
-                  - { value: 0, color: red }
-                  - { value: 3, color: yellow }
-                  - { value: 6, color: green }
 
-          # The year in two charts: the flows, then the balance.
-          - type: grid
-            props:
-              className: 'grid grid-cols-1 xl:grid-cols-2 gap-6'
+          # Four tabs (?onglet=), so the page is read one question at a time:
+          # Synthèse (figures, charts, the demandes that use it), Plan de
+          # trésorerie (the spreadsheet grid, then the soldes), Postes (every
+          # line, every month), Hypothèses (budgets, adjustments, dated items,
+          # the settings).
+          - type: tabs
+            tabsVariant: line
+            defaultTab: $query.onglet
+            panels:
+              - { id: synthese, label: Synthèse }
+              - { id: plan, label: Plan de trésorerie }
+              - { id: postes, label: Postes }
+              - { id: hypotheses, label: Hypothèses }
             children:
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6 space-y-3'
-                children:
-                  - { type: text, element: h2, content: Encaissements et décaissements, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: "Par mois, ce qui entre et ce qui sort. En bleu le réalisé, en orange le prévu.", props: { className: 'text-sm text-text-muted' } }
-                  - type: chart
-                    chartType: bar
-                    props:
-                      aria-label: Encaissements et décaissements par mois, réalisés et prévus
-                    dataSource:
-                      table: forecast_balances
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: month, direction: asc }
-                      limit: 12
-                    xAxis: { field: month, label: Mois, format: date }
-                    yAxis: { field: income_actual, label: Montant, format: currency, gridLines: true }
-                    series:
-                      - { field: income_actual, label: Encaissements réalisés, color: blue, stack: in }
-                      - { field: income_forecast, label: Encaissements prévus, color: orange, stack: in }
-                      - { field: expense_actual, label: Décaissements réalisés, color: navy, stack: out }
-                      - { field: expense_forecast, label: Décaissements prévus, color: orange-300, stack: out }
-                    legend: { position: bottom, visible: true }
-                    emptyMessage: "Pas encore de prévisionnel : lancez « Recalculer le prévisionnel »."
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6 space-y-3'
-                children:
-                  - { type: text, element: h2, content: Solde de trésorerie, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: "Le solde bancaire à la fin de chaque mois. En bleu le solde Pennylane, en orange la trésorerie totale avec la réserve du Livret A.", props: { className: 'text-sm text-text-muted' } }
-                  - type: chart
-                    chartType: line
-                    props:
-                      aria-label: Solde de trésorerie prévu par mois
-                    dataSource:
-                      table: forecast_balances
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: month, direction: asc }
-                      limit: 12
-                    xAxis: { field: month, label: Mois, format: date }
-                    yAxis: { field: closing, label: Solde, format: currency, gridLines: true }
-                    series:
-                      - { field: closing, label: Solde de fin de mois, color: blue }
-                      - { field: total_with_reserve, label: Avec la réserve, color: orange }
-                    legend: { position: bottom, visible: true }
-                    emptyMessage: "Pas encore de prévisionnel : lancez « Recalculer le prévisionnel »."
-
-          # The cash plan: twelve rows, one per month.
-          # The plan de trésorerie as the spreadsheet laid it out: one row per
-          # poste, one column per month (actual for a closed month, forecast
-          # after), group and section totals, then the soldes. A table cannot
-          # pivot, so the engine writes these rows into forecast_grid.
-          - type: container
-            element: section
-            props: { className: 'space-y-3' }
-            children:
-              - { type: text, element: h2, content: Soldes mois par mois, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: record-field, props: { field: period_label, className: 'inline-flex px-3 py-1 rounded-full text-sm font-semibold text-navy bg-blue-100' } }
-              - { type: text, element: p, content: "Les recettes et les charges poste par poste, mois par mois, comme dans l'ancien tableau : un mois clos reprend les opérations Pennylane, un mois à venir le prévu (projection, budgets, ajustements, éléments datés). « dont réalisé » et « dont prévu » partagent le total de l'année ; « Budget » et « Écart » comparent au budget voté. « Exporter » donne le tableau en CSV.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6'
-                children:
-                  - type: container
-                    element: div
-                    props:
-                      role: toolbar
-                      aria-label: Outils du tableau
-                      className: 'mb-4 flex flex-wrap items-center gap-2'
-                    children:
-                      - type: button
-                        label: Exporter en CSV
-                        variant: outline
-                        size: sm
-                        props: { className: 'sm:ml-auto' }
-                        action: { type: fetch, mode: download, url: '/api/tables/forecast_grid/export?format=csv&filterField=scenario&filterValue=$param.id', filename: forecast_grid.csv }
-                  - type: table
-                    readOnly: true
-                    rowHeight: short
-                    props:
-                      aria-label: Plan de trésorerie, poste par poste et mois par mois
-                    dataSource:
-                      table: forecast_grid
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: sort_order, direction: asc }
-                      limit: 100
-                    emptyMessage: "Pas encore de plan : lancez « Recalculer le prévisionnel »."
-                    columns:
-                      - { field: row_type, label: '', width: 110 }
-                      - { field: label, label: Poste, frozen: true, width: 300 }
-                      - { field: m01, label: Janv., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m02, label: Févr., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m03, label: Mars, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m04, label: Avr., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m05, label: Mai, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m06, label: Juin, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m07, label: Juil., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m08, label: Août, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m09, label: Sept., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m10, label: Oct., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m11, label: Nov., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: m12, label: Déc., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: total, label: Total, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: total_actual, label: dont réalisé, format: currency, align: right }
-                      - { field: total_forecast, label: dont prévu, format: currency, align: right }
-                      - { field: budget_total, label: Budget, format: currency, align: right }
-                      - { field: variance, label: Écart, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }, { when: { gt: 0 }, tone: success }] }
-
-          - type: container
-            element: section
-            props: { className: 'space-y-3' }
-            children:
-              - { type: text, element: h2, content: Plan de trésorerie, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Un mois « réalisé » reprend les opérations Pennylane ; un mois « prévu » ajoute la projection, les budgets, les ajustements et les éléments datés. L'écart de contrôle compare le net Pennylane à la somme des lignes : il doit rester à zéro sur les mois réalisés.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6'
-                children:
-                  - type: table
-                    readOnly: true
-                    rowHeight: short
-                    props:
-                      aria-label: Plan de trésorerie, mois par mois
-                    dataSource:
-                      table: forecast_balances
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: month, direction: asc }
-                      limit: 12
-                    emptyMessage: "Pas encore de prévisionnel : lancez « Recalculer le prévisionnel »."
-                    columns:
-                      - { field: month, label: Mois, format: short-date, frozen: true }
-                      - { field: status, label: Statut }
-                      - { field: opening, label: Solde de début, format: currency, align: right }
-                      - { field: income_actual, label: Encaissements réalisés, format: currency, align: right }
-                      - { field: income_forecast, label: Encaissements prévus, format: currency, align: right }
-                      - { field: expense_actual, label: Décaissements réalisés, format: currency, align: right }
-                      - { field: expense_forecast, label: Décaissements prévus, format: currency, align: right }
-                      - { field: vat_due, label: TVA à payer, format: currency, align: right }
-                      - { field: net, label: Net du mois, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: closing, label: Solde de fin, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
-                      - { field: total_with_reserve, label: Avec la réserve, format: currency, align: right }
-                      - { field: check_delta, label: Écart de contrôle, format: currency, align: right }
-                    summary:
-                      - { field: income_actual, function: sum, label: Encaissements réalisés }
-                      - { field: income_forecast, function: sum, label: Encaissements prévus }
-                      - { field: expense_actual, function: sum, label: Décaissements réalisés }
-                      - { field: expense_forecast, function: sum, label: Décaissements prévus }
-                      - { field: vat_due, function: sum, label: TVA }
-                      - { field: net, function: sum, label: Net de l'année }
-
-          # The budgets: one row per budget line, one column per month.
-          - type: container
-            element: section
-            props: { className: 'space-y-3' }
-            children:
-              - { type: text, element: h2, content: Budgets du scénario, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Un montant TTC par ligne et par mois ; une case vide laisse la projection automatique de la ligne. Tapez dans une case, puis tirez sa poignée vers la droite pour remplir l'année. Chaque case enregistrée recalcule le scénario.", visibility: { record: { field: is_baseline, eq: false } }, props: { className: 'text-sm text-text-muted max-w-3xl' } }
-              - { type: text, element: p, content: "Les budgets du scénario de référence, en lecture seule : ils servent de point de départ aux autres scénarios.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-text-muted max-w-3xl' } }
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6'
-                children:
-                  # Editable on a simulation…
-                  - type: table
-                    visibility: { record: { field: is_baseline, eq: false } }
-                    rowHeight: short
-                    props:
-                      aria-label: Budgets du scénario, par ligne et par mois
-                    dataSource:
-                      table: budget_entries
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: line_order, direction: asc }
-                      pagination: { pageSize: 100 }
-                    autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
-                    emptyMessage: "Aucune ligne de budget : le scénario est en cours d'initialisation, ou le plan de lignes est vide."
-                    columns:
-                      - { field: cash_group, label: Groupe, editable: false }
-                      - { field: line_label, label: Poste, editable: false, frozen: true }
-                      - { field: m01, label: Janv., format: currency, align: right, editable: true }
-                      - { field: m02, label: Févr., format: currency, align: right, editable: true }
-                      - { field: m03, label: Mars, format: currency, align: right, editable: true }
-                      - { field: m04, label: Avr., format: currency, align: right, editable: true }
-                      - { field: m05, label: Mai, format: currency, align: right, editable: true }
-                      - { field: m06, label: Juin, format: currency, align: right, editable: true }
-                      - { field: m07, label: Juil., format: currency, align: right, editable: true }
-                      - { field: m08, label: Août, format: currency, align: right, editable: true }
-                      - { field: m09, label: Sept., format: currency, align: right, editable: true }
-                      - { field: m10, label: Oct., format: currency, align: right, editable: true }
-                      - { field: m11, label: Nov., format: currency, align: right, editable: true }
-                      - { field: m12, label: Déc., format: currency, align: right, editable: true }
-                  # …read-only on the baseline.
-                  - type: table
-                    visibility: { record: { field: is_baseline, eq: true } }
-                    readOnly: true
-                    rowHeight: short
-                    props:
-                      aria-label: Budgets du scénario de référence, par ligne et par mois
-                    dataSource:
-                      table: budget_entries
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: line_order, direction: asc }
-                      pagination: { pageSize: 100 }
-                    emptyMessage: "Aucune ligne de budget : la synchronisation Pennylane les crée à son premier passage."
-                    columns:
-                      - { field: cash_group, label: Groupe }
-                      - { field: line_label, label: Poste, frozen: true }
-                      - { field: m01, label: Janv., format: currency, align: right }
-                      - { field: m02, label: Févr., format: currency, align: right }
-                      - { field: m03, label: Mars, format: currency, align: right }
-                      - { field: m04, label: Avr., format: currency, align: right }
-                      - { field: m05, label: Mai, format: currency, align: right }
-                      - { field: m06, label: Juin, format: currency, align: right }
-                      - { field: m07, label: Juil., format: currency, align: right }
-                      - { field: m08, label: Août, format: currency, align: right }
-                      - { field: m09, label: Sept., format: currency, align: right }
-                      - { field: m10, label: Oct., format: currency, align: right }
-                      - { field: m11, label: Nov., format: currency, align: right }
-                      - { field: m12, label: Déc., format: currency, align: right }
-
-          # The adjustments (simulations only) and the dated items.
-          - type: grid
-            props:
-              className: 'grid grid-cols-1 2xl:grid-cols-2 gap-6 items-start'
-            children:
+              # Synthèse
               - type: container
-                element: section
-                visibility: { record: { field: is_baseline, eq: false } }
-                props: { className: 'space-y-3' }
+                props: { className: 'space-y-8 pt-2' }
                 children:
-                  - type: flex
-                    props: { className: 'flex items-center justify-between gap-4' }
-                    children:
-                      - { type: text, element: h2, content: Ajustements, props: { className: 'text-xl font-semibold text-navy' } }
-                      - type: button
-                        content: '+ Ajustement'
-                        props:
-                          className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
-                          interactions:
-                            click:
-                              modal: new-adjustment
-                  - { type: text, element: p, content: "Un montant par mois ajouté à une ligne, du mois de départ au mois de fin : une embauche, une augmentation, un budget en plus ou une économie. Décochez « Actif » pour le mettre de côté sans le supprimer.", props: { className: 'text-sm text-text-muted' } }
-                  - type: card
+                  # The scenario's own figures, read from its row.
+                  - type: grid
                     props:
-                      className: 'p-4 sm:p-6'
+                      className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'
                     children:
-                      - type: table
-                        rowHeight: short
-                        props:
-                          aria-label: Ajustements du scénario
+                      - type: kpi
+                        label: Trésorerie fin d'année
+                        icon: flag
                         dataSource:
-                          table: budget_adjustments
+                          table: scenarios
                           filter:
-                            - { field: scenario, operator: eq, value: $param.id }
-                          sort:
-                            - { field: from_month, direction: asc }
-                          pagination: { pageSize: 50 }
-                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
-                        emptyMessage: "Aucun ajustement : ajoutez le premier avec « Ajouter un ajustement »."
-                        columns:
-                          - { field: label, label: Libellé }
-                          - { field: budget_line, label: Ligne }
-                          - { field: kind, label: Nature }
-                          - { field: monthly_amount, label: Par mois, format: currency, align: right }
-                          - { field: from_month, label: Du, format: short-date }
-                          - { field: to_month, label: Au, format: short-date }
-                          - { field: employer_multiplier, label: Coeff. charges, align: right }
-                          - { field: active, label: Actif }
-                          - type: actions
-                            actions:
-                              - label: Supprimer
-                                variant: destructive
-                                action:
-                                  type: crud
-                                  operation: delete
+                            - { field: id, operator: eq, value: $param.id }
+                        kpiAggregate: { function: sum, field: year_end_cash }
+                        kpiFormat: { type: currency, options: { currency: EUR } }
+                        thresholds:
+                          - { value: -100000000, color: red }
+                          - { value: 0, color: yellow }
+                          - { value: 10000, color: green }
+                      - type: kpi
+                        label: Écart vs référence
+                        icon: git-compare-arrows
+                        dataSource:
+                          table: scenarios
+                          filter:
+                            - { field: id, operator: eq, value: $param.id }
+                        kpiAggregate: { function: sum, field: delta_vs_baseline }
+                        kpiFormat: { type: currency, options: { currency: EUR } }
+                        thresholds:
+                          - { value: -100000000, color: red }
+                          - { value: 0, color: gray }
+                          - { value: 1, color: green }
+                      - type: kpi
+                        label: Point bas de l'année
+                        icon: trending-down
+                        dataSource:
+                          table: scenarios
+                          filter:
+                            - { field: id, operator: eq, value: $param.id }
+                        kpiAggregate: { function: min, field: lowest_balance }
+                        kpiFormat: { type: currency, options: { currency: EUR } }
+                        thresholds:
+                          - { value: -100000000, color: red }
+                          - { value: 0, color: yellow }
+                          - { value: 10000, color: green }
+                      - type: kpi
+                        label: Autonomie sans recette (mois)
+                        description: "Mois de dépenses que la trésorerie d'aujourd'hui couvre sans aucune recette (moyenne des sorties des six prochains mois). Le confort du scénario se lit au point bas."
+                        icon: hourglass
+                        dataSource:
+                          table: scenarios
+                          filter:
+                            - { field: id, operator: eq, value: $param.id }
+                        kpiAggregate: { function: min, field: runway_months }
+                        kpiFormat: { type: number, options: { maximumFractionDigits: '1' } }
+                        # No colour: the runway assumes no income at all, so a red 1,7
+                        # beside a « Confortable » scenario contradicted it. The point bas
+                        # carries the comfort rule (red < 0, yellow < TREASURY_COMFORT_THRESHOLD).
+
+                  # The year in two charts: the flows, then the balance.
+                  - type: grid
+                    props:
+                      className: 'grid grid-cols-1 xl:grid-cols-2 gap-6'
+                    children:
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6 space-y-3'
+                        children:
+                          - { type: text, element: h2, content: Encaissements et décaissements, props: { className: 'text-xl font-semibold text-navy' } }
+                          - { type: text, element: p, content: "Par mois, ce qui entre et ce qui sort. En bleu le réalisé, en orange le prévu.", props: { className: 'text-sm text-text-muted' } }
+                          - type: chart
+                            chartType: bar
+                            props:
+                              aria-label: Encaissements et décaissements par mois, réalisés et prévus
+                            dataSource:
+                              table: forecast_balances
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: month, direction: asc }
+                              limit: 12
+                            xAxis: { field: month, label: Mois, format: date }
+                            yAxis: { field: income_actual, label: Montant, format: currency, gridLines: true }
+                            series:
+                              - { field: income_actual, label: Encaissements réalisés, color: blue, stack: in }
+                              - { field: income_forecast, label: Encaissements prévus, color: orange, stack: in }
+                              - { field: expense_actual, label: Décaissements réalisés, color: navy, stack: out }
+                              - { field: expense_forecast, label: Décaissements prévus, color: orange-300, stack: out }
+                            legend: { position: bottom, visible: true }
+                            emptyMessage: "Pas encore de prévisionnel : lance « Recalculer le prévisionnel »."
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6 space-y-3'
+                        children:
+                          - { type: text, element: h2, content: Solde de trésorerie, props: { className: 'text-xl font-semibold text-navy' } }
+                          - { type: text, element: p, content: "Le solde bancaire à la fin de chaque mois. En bleu le solde Pennylane, en orange la trésorerie totale avec la réserve du Livret A.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                          - type: chart
+                            chartType: line
+                            props:
+                              aria-label: Solde de trésorerie prévu par mois
+                            dataSource:
+                              table: forecast_balances
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: month, direction: asc }
+                              limit: 12
+                            xAxis: { field: month, label: Mois, format: date }
+                            yAxis: { field: closing, label: Solde, format: currency, gridLines: true }
+                            series:
+                              - { field: closing, label: Solde de fin de mois, color: blue }
+                              - { field: total_with_reserve, label: Avec la réserve, color: orange }
+                            legend: { position: bottom, visible: true }
+                            emptyMessage: "Pas encore de prévisionnel : lance « Recalculer le prévisionnel »."
+
+                  # The demandes de subvention whose CERFA budget is this scenario's year.
+                  - type: container
+                    element: section
+                    props: { className: 'space-y-3' }
+                    children:
+                      - { type: text, element: h2, content: Demandes de subvention, props: { className: 'text-xl font-semibold text-navy' } }
+                      - { type: text, element: p, content: "Les demandes dont le budget CERFA est construit sur ce scénario : chaque modification du scénario se retrouve dans leur budget au prochain « Recalculer » de la demande.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - type: card
+                        props: { className: 'p-4 sm:p-6' }
+                        children:
+                          - type: table
+                            readOnly: true
+                            rowHeight: short
+                            props: { aria-label: Demandes de subvention construites sur ce scénario }
+                            dataSource:
+                              table: grant_applications
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: deadline, direction: asc }
+                              limit: 50
+                            onRowClick: { type: navigate, path: '/administration/subventions/$record.id?onglet=budget' }
+                            emptyMessage: "Aucune demande ne s'appuie sur ce scénario. Une demande le choisit dans son onglet « Budget CERFA »."
+                            columns:
+                              - { field: title, label: Demande, frozen: true, cellStyle: [{ when: { isNotEmpty: true }, className: 'font-medium text-navy underline underline-offset-2 cursor-pointer' }] }
+                              - { field: status, label: Statut }
+                              - { field: exercise_year, label: Exercice }
+                              - { field: amount_requested, label: Sollicité, format: currency, align: right }
+                              - { field: budget_total_charges, label: Charges, format: currency, align: right }
+                              - { field: budget_gap, label: Écart, format: currency, align: right, cellStyle: [{ when: { lt: -0.5 }, tone: error }, { when: { gt: 0.5 }, tone: error }] }
+
+              # Plan de trésorerie
+              - type: container
+                props: { className: 'space-y-8 pt-2' }
+                children:
+                  # The cash plan: twelve rows, one per month.
+                  # The plan de trésorerie as the spreadsheet laid it out: one row per
+                  # poste, one column per month (actual for a closed month, forecast
+                  # after), group and section totals, then the soldes. A table cannot
+                  # pivot, so the engine writes these rows into forecast_grid.
+                  - type: container
+                    element: section
+                    props: { className: 'space-y-3' }
+                    children:
+                      - { type: text, element: h2, content: Plan de trésorerie, props: { className: 'text-xl font-semibold text-navy' } }
+                      - { type: record-field, props: { field: period_label, className: 'inline-flex px-3 py-1 rounded-full text-sm font-semibold text-navy bg-blue-100' } }
+                      - { type: text, element: p, content: "Les recettes et les charges poste par poste, mois par mois, comme dans l'ancien tableau : un mois clos reprend les opérations Pennylane, un mois à venir le prévu (projection, budgets, ajustements, éléments datés). « dont réalisé » et « dont prévu » partagent le total de l'année ; « Budget » et « Écart » comparent au budget voté. « Exporter » donne le tableau en CSV.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6'
+                        children:
+                          - type: container
+                            element: div
+                            props:
+                              role: toolbar
+                              aria-label: Outils du tableau
+                              className: 'mb-4 flex flex-wrap items-center gap-2'
+                            children:
+                              - type: button
+                                label: Exporter en CSV
+                                variant: outline
+                                size: sm
+                                props: { className: 'sm:ml-auto' }
+                                action: { type: fetch, mode: download, url: '/api/tables/forecast_grid/export?format=csv&filterField=scenario&filterValue=$param.id', filename: forecast_grid.csv }
+                          - type: table
+                            readOnly: true
+                            rowHeight: short
+                            props:
+                              aria-label: Plan de trésorerie, poste par poste et mois par mois
+                            dataSource:
+                              table: forecast_grid
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: sort_order, direction: asc }
+                              # Every row on one page: a total never sits on page 2.
+                              pagination: { pageSize: 100 }
+                            emptyMessage: "Pas encore de plan : lance « Recalculer le prévisionnel »."
+                            columns:
+                              # No type chip: a row says what it is by its weight. Sections in
+                              # capitals, totals in bold, postes (« · ») plain. The column stays
+                              # frozen while the months scroll.
+                              - field: label
+                                label: Poste
+                                frozen: true
+                                width: 300
+                                cellStyle:
+                                  - { when: { in: [RECETTES, DÉPENSES, SOLDES] }, className: 'font-bold uppercase tracking-wide text-navy' }
+                                  - { when: { in: [TOTAL RECETTES, TOTAL DÉPENSES] }, className: 'font-bold text-navy' }
+                                  - { when: { contains: 'Total ' }, className: 'font-semibold text-navy' }
+                                  - { when: { contains: 'Solde de fin' }, className: 'font-semibold text-navy' }
+                              - { field: m01, label: Janv., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m02, label: Févr., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m03, label: Mars, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m04, label: Avr., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m05, label: Mai, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m06, label: Juin, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m07, label: Juil., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m08, label: Août, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m09, label: Sept., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m10, label: Oct., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m11, label: Nov., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: m12, label: Déc., format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: total, label: Total, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: total_actual, label: dont réalisé, format: currency, align: right }
+                              - { field: total_forecast, label: dont prévu, format: currency, align: right }
+                              - { field: budget_total, label: Budget, format: currency, align: right }
+                              - { field: variance, label: Écart, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }, { when: { gt: 0 }, tone: success }] }
+
+                  - type: container
+                    element: section
+                    props: { className: 'space-y-3' }
+                    children:
+                      - { type: text, element: h2, content: Soldes mois par mois, props: { className: 'text-xl font-semibold text-navy' } }
+                      - { type: text, element: p, content: "Un mois « réalisé » reprend les opérations Pennylane ; un mois « prévu » ajoute la projection, les budgets, les ajustements et les éléments datés. L'écart de contrôle compare le net Pennylane à la somme des lignes : il doit rester à zéro sur les mois réalisés.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6'
+                        children:
+                          - type: table
+                            readOnly: true
+                            rowHeight: short
+                            props:
+                              aria-label: Plan de trésorerie, mois par mois
+                            dataSource:
+                              table: forecast_balances
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: month, direction: asc }
+                              limit: 12
+                            emptyMessage: "Pas encore de prévisionnel : lance « Recalculer le prévisionnel »."
+                            columns:
+                              - { field: month, label: Mois, format: short-date, frozen: true }
+                              - { field: status, label: Statut }
+                              - { field: opening, label: Solde de début, format: currency, align: right }
+                              - { field: income_actual, label: Encaissements réalisés, format: currency, align: right }
+                              - { field: income_forecast, label: Encaissements prévus, format: currency, align: right }
+                              - { field: expense_actual, label: Décaissements réalisés, format: currency, align: right }
+                              - { field: expense_forecast, label: Décaissements prévus, format: currency, align: right }
+                              - { field: vat_due, label: TVA à payer, format: currency, align: right }
+                              - { field: net, label: Net du mois, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: closing, label: Solde de fin, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+                              - { field: total_with_reserve, label: Avec la réserve, format: currency, align: right }
+                              - { field: check_delta, label: Écart de contrôle, format: currency, align: right }
+                            summary:
+                              - { field: income_actual, function: sum, label: Encaissements réalisés }
+                              - { field: income_forecast, function: sum, label: Encaissements prévus }
+                              - { field: expense_actual, function: sum, label: Décaissements réalisés }
+                              - { field: expense_forecast, function: sum, label: Décaissements prévus }
+                              - { field: vat_due, function: sum, label: TVA }
+                              - { field: net, function: sum, label: Net de l'année }
+
+              # Postes
+              - type: container
+                props: { className: 'space-y-8 pt-2' }
+                children:
+                  # Every line, every month.
+                  - type: container
+                    element: section
+                    props: { className: 'space-y-3' }
+                    children:
+                      - { type: text, element: h2, content: Détail par ligne, props: { className: 'text-xl font-semibold text-navy' } }
+                      - { type: text, element: p, content: "Chaque ligne du prévisionnel, mois par mois : le réalisé Pennylane, le prévu (projection, budget, ajustements et éléments datés) et l'écart entre les deux. Cherche une ligne ou un mois, filtre, exporte.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6'
+                        children:
+                          - type: container
+                            element: div
+                            props:
+                              role: toolbar
+                              aria-label: Outils du tableau
+                              className: 'mb-4 flex flex-wrap items-center gap-2'
+                            children:
+                              - type: search-input
+                                placeholder: Rechercher…
+                                props: { aria-label: Rechercher, className: 'h-9 w-full sm:w-72' }
+                                publishes: { bindTo: admin-finances-scenario-2, param: q }
+                              - type: filter-bar
+                                publishes: { bindTo: admin-finances-scenario-2 }
+                                fieldsFrom: { table: forecast_months }
+                              - type: button
+                                label: Exporter en CSV
+                                variant: outline
+                                size: sm
+                                props: { className: 'sm:ml-auto' }
+                                action: { type: fetch, mode: download, url: '/api/tables/forecast_months/export?format=csv&filterField=scenario&filterValue=$param.id', filename: forecast_months.csv }
+                          - type: table
+                            readOnly: true
+                            rowHeight: short
+                            props:
+                              aria-label: Détail du prévisionnel par ligne et par mois
+                            dataSource:
+                              bindTo: admin-finances-scenario-2
+                              sharedFilter: {}
+                              table: forecast_months
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: line_order, direction: asc }
+                                - { field: month, direction: asc }
+                              pagination: { pageSize: 100, style: numbered }
+                            emptyMessage: "Pas encore de détail : lance « Recalculer le prévisionnel »."
+                            columns:
+                              - { field: cash_group, label: Groupe }
+                              - { field: line_label, label: Poste, frozen: true }
+                              - { field: month, label: Mois, format: short-date }
+                              - { field: status, label: Statut }
+                              - { field: is_dated, label: Datée, format: check-cross }
+                              - { field: actual, label: Réalisé, format: currency, align: right }
+                              - { field: projection, label: Projection, format: currency, align: right }
+                              - { field: budget, label: Budget, format: currency, align: right }
+                              - { field: adjustments, label: Ajustements, format: currency, align: right }
+                              - { field: planned, label: Éléments datés, format: currency, align: right }
+                              - { field: forecast, label: Prévu, format: currency, align: right }
+                              - { field: variance, label: Écart, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }, { when: { gt: 0 }, tone: success }] }
+                            summary:
+                              - { field: actual, function: sum, label: Réalisé }
+                              - { field: forecast, function: sum, label: Prévu }
+                              - { field: budget, function: sum, label: Budget }
+
+              # Hypothèses
+              - type: container
+                props: { className: 'space-y-8 pt-2' }
+                children:
+                  # The budgets: one row per budget line, one column per month.
+                  - type: container
+                    element: section
+                    props: { className: 'space-y-3' }
+                    children:
+                      - { type: text, element: h2, content: Budgets du scénario, props: { className: 'text-xl font-semibold text-navy' } }
+                      - { type: text, element: p, content: "Un montant TTC par ligne et par mois ; une case vide laisse la projection automatique de la ligne. Tape dans une case, puis tire sa poignée vers la droite pour remplir l'année. Chaque case enregistrée recalcule le scénario.", visibility: { record: { field: is_baseline, eq: false } }, props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - { type: text, element: p, content: "Les budgets du scénario de référence, en lecture seule : ils servent de point de départ aux autres scénarios.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6'
+                        children:
+                          # Editable on a simulation…
+                          - type: table
+                            visibility: { record: { field: is_baseline, eq: false } }
+                            rowHeight: short
+                            props:
+                              aria-label: Budgets du scénario, par ligne et par mois
+                            dataSource:
+                              table: budget_entries
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: line_order, direction: asc }
+                              pagination: { pageSize: 100 }
+                            autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
+                            emptyMessage: "Aucune ligne de budget : le scénario est en cours d'initialisation, ou le plan de lignes est vide."
+                            columns:
+                              - { field: cash_group, label: Groupe, editable: false }
+                              - { field: line_label, label: Poste, editable: false, frozen: true }
+                              - { field: m01, label: Janv., format: currency, align: right, editable: true }
+                              - { field: m02, label: Févr., format: currency, align: right, editable: true }
+                              - { field: m03, label: Mars, format: currency, align: right, editable: true }
+                              - { field: m04, label: Avr., format: currency, align: right, editable: true }
+                              - { field: m05, label: Mai, format: currency, align: right, editable: true }
+                              - { field: m06, label: Juin, format: currency, align: right, editable: true }
+                              - { field: m07, label: Juil., format: currency, align: right, editable: true }
+                              - { field: m08, label: Août, format: currency, align: right, editable: true }
+                              - { field: m09, label: Sept., format: currency, align: right, editable: true }
+                              - { field: m10, label: Oct., format: currency, align: right, editable: true }
+                              - { field: m11, label: Nov., format: currency, align: right, editable: true }
+                              - { field: m12, label: Déc., format: currency, align: right, editable: true }
+                          # …read-only on the baseline.
+                          - type: table
+                            visibility: { record: { field: is_baseline, eq: true } }
+                            readOnly: true
+                            rowHeight: short
+                            props:
+                              aria-label: Budgets du scénario de référence, par ligne et par mois
+                            dataSource:
+                              table: budget_entries
+                              filter:
+                                - { field: scenario, operator: eq, value: $param.id }
+                              sort:
+                                - { field: line_order, direction: asc }
+                              pagination: { pageSize: 100 }
+                            emptyMessage: "Aucune ligne de budget : la synchronisation Pennylane les crée à son premier passage."
+                            columns:
+                              - { field: cash_group, label: Groupe }
+                              - { field: line_label, label: Poste, frozen: true }
+                              - { field: m01, label: Janv., format: currency, align: right }
+                              - { field: m02, label: Févr., format: currency, align: right }
+                              - { field: m03, label: Mars, format: currency, align: right }
+                              - { field: m04, label: Avr., format: currency, align: right }
+                              - { field: m05, label: Mai, format: currency, align: right }
+                              - { field: m06, label: Juin, format: currency, align: right }
+                              - { field: m07, label: Juil., format: currency, align: right }
+                              - { field: m08, label: Août, format: currency, align: right }
+                              - { field: m09, label: Sept., format: currency, align: right }
+                              - { field: m10, label: Oct., format: currency, align: right }
+                              - { field: m11, label: Nov., format: currency, align: right }
+                              - { field: m12, label: Déc., format: currency, align: right }
+
+                  # The adjustments (simulations only) and the dated items.
+                  - type: grid
+                    props:
+                      className: 'grid grid-cols-1 2xl:grid-cols-2 gap-6 items-start'
+                    children:
+                      - type: container
+                        element: section
+                        visibility: { record: { field: is_baseline, eq: false } }
+                        props: { className: 'space-y-3' }
+                        children:
+                          - type: flex
+                            props: { className: 'flex items-center justify-between gap-4' }
+                            children:
+                              - { type: text, element: h2, content: Ajustements, props: { className: 'text-xl font-semibold text-navy' } }
+                              - type: button
+                                content: '+ Ajustement'
+                                props:
+                                  className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
+                                  interactions:
+                                    click:
+                                      modal: new-adjustment
+                          - { type: text, element: p, content: "Un montant par mois ajouté à une ligne, du mois de départ au mois de fin : une embauche, une augmentation, un budget en plus ou une économie. Décoche « Actif » pour le mettre de côté sans le supprimer.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                          - type: card
+                            props:
+                              className: 'p-4 sm:p-6'
+                            children:
+                              - type: table
+                                rowHeight: short
+                                props:
+                                  aria-label: Ajustements du scénario
+                                dataSource:
                                   table: budget_adjustments
-                                  confirm: true
-                                  confirmMessage: "Supprimer cet ajustement ? Le scénario est recalculé sans lui."
+                                  filter:
+                                    - { field: scenario, operator: eq, value: $param.id }
+                                  sort:
+                                    - { field: from_month, direction: asc }
+                                  pagination: { pageSize: 50 }
+                                autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
+                                emptyMessage: "Aucun ajustement : ajoute le premier avec « Ajouter un ajustement »."
+                                columns:
+                                  - { field: label, label: Libellé }
+                                  - { field: budget_line, label: Ligne }
+                                  - { field: kind, label: Nature }
+                                  - { field: monthly_amount, label: Par mois, format: currency, align: right }
+                                  - { field: from_month, label: Du, format: short-date }
+                                  - { field: to_month, label: Au, format: short-date }
+                                  - { field: employer_multiplier, label: Coeff. charges, align: right }
+                                  - { field: active, label: Actif }
+                                  - type: actions
+                                    actions:
+                                      - label: Supprimer
+                                        # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                        # confirm dialog keeps the red button.
+                                        variant: ghost
+                                        action:
+                                          type: crud
+                                          operation: delete
+                                          table: budget_adjustments
+                                          confirm: true
+                                          confirmMessage: "Supprimer cet ajustement ? Le scénario est recalculé sans lui."
 
-              - type: container
-                element: section
-                props: { className: 'space-y-3' }
-                children:
-                  - type: flex
-                    props: { className: 'flex items-center justify-between gap-4' }
-                    children:
-                      - { type: text, element: h2, content: Éléments datés, props: { className: 'text-xl font-semibold text-navy' } }
-                      - type: button
-                        content: '+ Élément daté'
-                        props:
-                          className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
-                          interactions:
-                            click:
-                              modal: new-planned-item
-                  - { type: text, element: p, content: "Une entrée ou une sortie attendue à une date : une subvention, un acompte d'impôt, une échéance d'emprunt. Passez-la « Reçu / payé » quand l'opération est en banque, ou « Écarté » si elle ne viendra pas.", props: { className: 'text-sm text-text-muted' } }
-                  - type: card
-                    props:
-                      className: 'p-4 sm:p-6'
-                    children:
-                      - type: table
-                        rowHeight: short
-                        props:
-                          aria-label: Éléments datés du scénario
-                        dataSource:
-                          table: planned_items
-                          filter:
-                            - { field: scenario, operator: eq, value: $param.id }
-                          sort:
-                            - { field: date, direction: asc }
-                          pagination: { pageSize: 50 }
-                        autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
-                        emptyMessage: "Aucun élément daté : ajoutez le premier avec « Ajouter un élément daté »."
-                        columns:
-                          - { field: date, label: Date, format: short-date }
-                          - { field: label, label: Libellé }
-                          - { field: budget_line, label: Ligne }
-                          - { field: direction, label: Sens }
-                          - { field: amount, label: Montant, format: currency, align: right }
-                          - { field: recurrence, label: Récurrence }
-                          - { field: until, label: "Jusqu'au", format: short-date }
-                          - { field: certainty, label: Certitude }
-                          - { field: status, label: Statut }
-                          - { field: counterparty, label: Tiers }
-                          - type: actions
-                            actions:
-                              - label: Supprimer
-                                variant: destructive
-                                action:
-                                  type: crud
-                                  operation: delete
+                      - type: container
+                        element: section
+                        props: { className: 'space-y-3' }
+                        children:
+                          - type: flex
+                            props: { className: 'flex items-center justify-between gap-4' }
+                            children:
+                              - { type: text, element: h2, content: Éléments datés, props: { className: 'text-xl font-semibold text-navy' } }
+                              - type: button
+                                content: '+ Élément daté'
+                                props:
+                                  className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
+                                  interactions:
+                                    click:
+                                      modal: new-planned-item
+                          - { type: text, element: p, content: "Une entrée ou une sortie attendue à une date : une subvention, un acompte d'impôt, une échéance d'emprunt. Passe-la « Reçu / payé » quand l'opération est en banque, ou « Écarté » si elle ne viendra pas.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                          - type: card
+                            props:
+                              className: 'p-4 sm:p-6'
+                            children:
+                              - type: table
+                                rowHeight: short
+                                props:
+                                  aria-label: Éléments datés du scénario
+                                dataSource:
                                   table: planned_items
-                                  confirm: true
-                                  confirmMessage: "Supprimer cet élément ? Le scénario est recalculé sans lui. Pour le garder sans le compter, passez-le « Écarté »."
+                                  filter:
+                                    - { field: scenario, operator: eq, value: $param.id }
+                                  sort:
+                                    - { field: date, direction: asc }
+                                  pagination: { pageSize: 50 }
+                                autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
+                                emptyMessage: "Aucun élément daté : ajoute le premier avec « Ajouter un élément daté »."
+                                columns:
+                                  - { field: date, label: Date, format: short-date }
+                                  - { field: label, label: Libellé }
+                                  - { field: budget_line, label: Ligne }
+                                  - { field: direction, label: Sens }
+                                  - { field: amount, label: Montant, format: currency, align: right }
+                                  - { field: recurrence, label: Récurrence }
+                                  - { field: until, label: "Jusqu'au", format: short-date }
+                                  - { field: certainty, label: Certitude }
+                                  - { field: status, label: Statut }
+                                  - { field: counterparty, label: Tiers }
+                                  - type: actions
+                                    actions:
+                                      - label: Supprimer
+                                        # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                        # confirm dialog keeps the red button.
+                                        variant: ghost
+                                        action:
+                                          type: crud
+                                          operation: delete
+                                          table: planned_items
+                                          confirm: true
+                                          confirmMessage: "Supprimer cet élément ? Le scénario est recalculé sans lui. Pour le garder sans le compter, passe-le « Écarté »."
 
-          # Every line, every month.
-          - type: container
-            element: section
-            props: { className: 'space-y-3' }
-            children:
-              - { type: text, element: h2, content: Détail par ligne, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Chaque ligne du prévisionnel, mois par mois : le réalisé Pennylane, le prévu (projection, budget, ajustements et éléments datés) et l'écart entre les deux. Cherchez une ligne ou un mois, filtrez, exportez.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6'
-                children:
+                  # The scenario itself: name, hypotheses and the projection settings.
                   - type: container
-                    element: div
-                    props:
-                      role: toolbar
-                      aria-label: Outils du tableau
-                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    element: section
+                    props: { className: 'space-y-3' }
                     children:
-                      - type: search-input
-                        placeholder: Rechercher…
-                        props: { aria-label: Rechercher, className: 'h-9 w-full sm:w-72' }
-                        publishes: { bindTo: admin-finances-scenario-2, param: q }
-                      - type: filter-bar
-                        publishes: { bindTo: admin-finances-scenario-2 }
-                        fieldsFrom: { table: forecast_months }
-                      - type: button
-                        label: Exporter en CSV
-                        variant: outline
-                        size: sm
-                        props: { className: 'sm:ml-auto' }
-                        action: { type: fetch, mode: download, url: '/api/tables/forecast_months/export?format=csv&filterField=scenario&filterValue=$param.id', filename: forecast_months.csv }
-                  - type: table
-                    readOnly: true
-                    rowHeight: short
-                    props:
-                      aria-label: Détail du prévisionnel par ligne et par mois
-                    dataSource:
-                      bindTo: admin-finances-scenario-2
-                      sharedFilter: {}
-                      table: forecast_months
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: line_order, direction: asc }
-                        - { field: month, direction: asc }
-                      pagination: { pageSize: 100, style: numbered }
-                    emptyMessage: "Pas encore de détail : lancez « Recalculer le prévisionnel »."
-                    columns:
-                      - { field: cash_group, label: Groupe }
-                      - { field: line_label, label: Poste, frozen: true }
-                      - { field: month, label: Mois, format: short-date }
-                      - { field: status, label: Statut }
-                      - { field: is_dated, label: Datée, format: check-cross }
-                      - { field: actual, label: Réalisé, format: currency, align: right }
-                      - { field: projection, label: Projection, format: currency, align: right }
-                      - { field: budget, label: Budget, format: currency, align: right }
-                      - { field: adjustments, label: Ajustements, format: currency, align: right }
-                      - { field: planned, label: Éléments datés, format: currency, align: right }
-                      - { field: forecast, label: Prévu, format: currency, align: right }
-                      - { field: variance, label: Écart, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }, { when: { gt: 0 }, tone: success }] }
-                    summary:
-                      - { field: actual, function: sum, label: Réalisé }
-                      - { field: forecast, function: sum, label: Prévu }
-                      - { field: budget, function: sum, label: Budget }
-
-          # The demandes de subvention whose CERFA budget is this scenario's year.
-          - type: container
-            element: section
-            props: { className: 'space-y-3' }
-            children:
-              - { type: text, element: h2, content: Demandes de subvention, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Les demandes dont le budget CERFA est construit sur ce scénario : chaque modification du scénario se retrouve dans leur budget au prochain « Recalculer » de la demande.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
-              - type: card
-                props: { className: 'p-4 sm:p-6' }
-                children:
-                  - type: table
-                    readOnly: true
-                    rowHeight: short
-                    props: { aria-label: Demandes de subvention construites sur ce scénario }
-                    dataSource:
-                      table: grant_applications
-                      filter:
-                        - { field: scenario, operator: eq, value: $param.id }
-                      sort:
-                        - { field: deadline, direction: asc }
-                      limit: 50
-                    onRowClick: { type: navigate, path: '/administration/subventions/$record.id?onglet=budget' }
-                    emptyMessage: "Aucune demande ne s'appuie sur ce scénario. Une demande le choisit dans son onglet « Budget CERFA »."
-                    columns:
-                      - { field: title, label: Demande, frozen: true, cellStyle: [{ when: { isNotEmpty: true }, className: 'font-medium text-navy underline underline-offset-2 cursor-pointer' }] }
-                      - { field: status, label: Statut }
-                      - { field: exercise_year, label: Exercice }
-                      - { field: amount_requested, label: Sollicité, format: currency, align: right }
-                      - { field: budget_total_charges, label: Charges, format: currency, align: right }
-                      - { field: budget_gap, label: Écart, format: currency, align: right, cellStyle: [{ when: { lt: -0.5 }, tone: error }, { when: { gt: 0.5 }, tone: error }] }
-
-          # The scenario itself: name, hypotheses and the projection settings.
-          - type: container
-            element: section
-            props: { className: 'space-y-3' }
-            children:
-              - { type: text, element: h2, content: Le scénario, props: { className: 'text-xl font-semibold text-navy' } }
-              - type: card
-                props:
-                  className: 'p-4 sm:p-6 max-w-3xl'
-                children:
-                  # A simulation: everything, saved field by field.
-                  - type: form
-                    visibility: { record: { field: is_baseline, eq: false } }
-                    dataSource: { table: scenarios, mode: single, param: id }
-                    showHeader: false
-                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
-                    action:
-                      type: crud
-                      operation: update
-                      table: scenarios
-                    fields:
-                      - { field: name }
-                      - { field: notes, control: textarea, description: "Ce que ce scénario suppose, pour s'en souvenir dans six mois." }
-                      - { field: status, description: "Un scénario archivé reste consultable mais ne compte plus parmi les scénarios actifs." }
-                      - { field: weight_recent, description: "Part de l'année en cours dans la projection « mixte » d'une ligne (le reste vient des douze derniers mois). 0,33 par défaut." }
-                      - { field: income_haircut_pct, description: "Décote appliquée aux produits projetés, en pourcentage : 10 retire 10 % des recettes prévues, par prudence." }
-                      - { field: include_probable_income, description: "Compte aussi les éléments datés « probables » et « possibles » ; sinon seuls les « certains » entrent dans le prévisionnel." }
-                  # The baseline: its name and notes only.
-                  - type: form
-                    visibility: { record: { field: is_baseline, eq: true } }
-                    dataSource: { table: scenarios, mode: single, param: id }
-                    showHeader: false
-                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
-                    action:
-                      type: crud
-                      operation: update
-                      table: scenarios
-                    fields:
-                      - { field: name }
-                      - { field: notes, control: textarea, description: "Les hypothèses du scénario de référence : ce qu'il faut savoir pour lire ses chiffres." }
+                      - { type: text, element: h2, content: Le scénario, props: { className: 'text-xl font-semibold text-navy' } }
+                      - type: card
+                        props:
+                          className: 'p-4 sm:p-6 max-w-3xl'
+                        children:
+                          # A simulation: everything, saved field by field.
+                          - type: form
+                            visibility: { record: { field: is_baseline, eq: false } }
+                            dataSource: { table: scenarios, mode: single, param: id }
+                            showHeader: false
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                            action:
+                              type: crud
+                              operation: update
+                              table: scenarios
+                            fields:
+                              - { field: name }
+                              - { field: notes, control: textarea, description: "Ce que ce scénario suppose, pour s'en souvenir dans six mois." }
+                              - { field: status, description: "Un scénario archivé reste consultable mais ne compte plus parmi les scénarios actifs." }
+                              - { field: weight_recent, description: "Part de l'année en cours dans la projection « mixte » d'une ligne (le reste vient des douze derniers mois). 0,33 par défaut." }
+                              - { field: income_haircut_pct, description: "Décote appliquée aux produits projetés, en pourcentage : 10 retire 10 % des recettes prévues, par prudence." }
+                              - { field: include_probable_income, description: "Compte aussi les éléments datés « probables » et « possibles » ; sinon seuls les « certains » entrent dans le prévisionnel." }
+                          # The baseline: its name and notes only.
+                          - type: form
+                            visibility: { record: { field: is_baseline, eq: true } }
+                            dataSource: { table: scenarios, mode: single, param: id }
+                            showHeader: false
+                            autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                            action:
+                              type: crud
+                              operation: update
+                              table: scenarios
+                            fields:
+                              - { field: name }
+                              - { field: notes, control: textarea, description: "Les hypothèses du scénario de référence : ce qu'il faut savoir pour lire ses chiffres." }
 
   # The two dialogs: a declared form each, the scenario prefilled and locked.
   - type: dialog

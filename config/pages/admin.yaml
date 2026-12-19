@@ -48,7 +48,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: "Bonjour[, $session.name]", props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Ce qui attend quelqu'un aujourd'hui, puis les échéances et les chiffres de l'association.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Ce qui attend quelqu'un aujourd'hui, puis les échéances et les chiffres de l'association.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: list
                 dataSource:
                   table: members
@@ -222,7 +222,7 @@ components:
                 props: { className: 'flex items-center justify-between gap-4' }
                 children:
                   - { type: text, element: h2, content: Chiffres, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: link, content: 'Voir les finances →', props: { href: /administration/finances, className: 'inline-flex items-center min-h-11 text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
+                  - { type: link, content: 'Voir la trésorerie →', props: { href: /administration/finances/tresorerie, className: 'inline-flex items-center min-h-11 text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
               - type: grid
                 props:
                   className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'
@@ -273,8 +273,8 @@ components:
                       emptyMessage: "Autonomie : le prévisionnel n'est pas encore calculé. Ouvre Prévisionnel et lance « Recalculer »."
                     children:
                       - type: kpi
-                        label: Autonomie (mois)
-                        description: Scénario de référence
+                        label: Autonomie sans recette (mois)
+                        description: "Scénario de référence. Mois de dépenses que la trésorerie d'aujourd'hui couvre sans aucune recette (moyenne des sorties des six prochains mois). Le confort du scénario se lit au point bas."
                         icon: hourglass
                         dataSource:
                           table: scenarios
@@ -282,7 +282,6 @@ components:
                             - { field: is_baseline, operator: eq, value: true }
                         kpiAggregate: { function: min, field: runway_months }
                         kpiFormat: { type: number, options: { maximumFractionDigits: '1' } }
-                        thresholds:
-                          - { value: 0, color: red }
-                          - { value: 3, color: yellow }
-                          - { value: 6, color: green }
+                        # No colour: the runway assumes no income at all, so a red 1,7
+                        # beside a « Confortable » scenario contradicted it. The point bas
+                        # carries the comfort rule (red < 0, yellow < TREASURY_COMFORT_THRESHOLD).

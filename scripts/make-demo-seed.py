@@ -677,7 +677,7 @@ def build_deadlines():
     for key, title, due, rec_, notice, cat, owner, last, sent in rows:
         rec("management_deadlines", key, title=title, due_date=due, recurrence=rec_, notice_days=notice, category=cat,
             owner_email=owner, create_notion_card=cat in ("finances", "gouvernance"), active=True,
-            procedure="1. Vérifier les éléments dans Pennylane.\n2. Préparer le document.\n3. Cocher « Marquer comme fait »." if cat == "finances" else None,
+            procedure="1. Vérifier les éléments dans Pennylane.\n2. Préparer le document.\n3. Appuyer sur « Marquer comme fait »." if cat == "finances" else None,
             last_done_on=last, notice_sent_for=due if sent else None, created_at=ts("2026-02-01"))
     rec("management_deadlines", "dl-old", title="Déménagement du serveur de fichiers", due_date="2026-04-30", recurrence="once",
         notice_days=14, category="autre", active=False, last_done_on="2026-04-28", created_at=ts("2026-02-01"))

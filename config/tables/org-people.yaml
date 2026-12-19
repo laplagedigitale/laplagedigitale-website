@@ -2,7 +2,7 @@
 # representative, the bureau (président, secrétaire, trésorier), the director,
 # the CA members, each with the profession, address and contacts the Portail
 # des aides asks for. `is_legal_rep` marks the signatory, `is_contact` the
-# person the funder writes to. Edited on /administration/association.
+# person the funder writes to. Edited on /administration/subventions/association.
 id: 23
 name: org_people
 description: "Board members, legal representative and staff the grant applications name, with role, profession and contacts."

@@ -349,7 +349,6 @@ pages:
   - $ref: ./config/pages/admin-lieu-booking-new.yaml
   - $ref: ./config/pages/admin-lieu-booking.yaml
   - $ref: ./config/pages/admin-demandes.yaml
-  - $ref: ./config/pages/admin-finances.yaml
   - $ref: ./config/pages/admin-finances-invoices.yaml
   - $ref: ./config/pages/admin-finances-flex.yaml
   - $ref: ./config/pages/admin-finances-direct-debit.yaml
@@ -361,13 +360,14 @@ pages:
   - $ref: ./config/pages/admin-finances-forecast-new.yaml
   - $ref: ./config/pages/admin-finances-scenario.yaml
   - $ref: ./config/pages/admin-finances-transactions.yaml
-  # Subventions: the demandes, a new one (before :id), one demande, its
-  # récapitulatif for the funder's portal, and the Fiche association.
+  # Subventions: the demandes, a new one and the Fiche association (both
+  # before :id, which would read them as ids), one demande, its récapitulatif
+  # for the funder's portal.
   - $ref: ./config/pages/admin-grants.yaml
   - $ref: ./config/pages/admin-grants-new.yaml
+  - $ref: ./config/pages/admin-association.yaml
   - $ref: ./config/pages/admin-grant.yaml
   - $ref: ./config/pages/admin-grant-portal.yaml
-  - $ref: ./config/pages/admin-association.yaml
   # Gouvernance: the sittings, then every fixed address under
   # /administration/gouvernance (a new sitting, the decisions, a new decision,
   # one decision) before the sitting's :id page, which would read them as ids.
@@ -377,10 +377,7 @@ pages:
   - $ref: ./config/pages/admin-decision-new.yaml
   - $ref: ./config/pages/admin-decision.yaml
   - $ref: ./config/pages/admin-meeting.yaml
-  - $ref: ./config/pages/admin-content.yaml
   - $ref: ./config/pages/admin-posts.yaml
-  - $ref: ./config/pages/admin-posts-drafts.yaml
-  - $ref: ./config/pages/admin-posts-published.yaml
   - $ref: ./config/pages/admin-post-new.yaml
   - $ref: ./config/pages/admin-post-edit.yaml
   # Contenu › Événements: the list, a new event (before :id), one event.

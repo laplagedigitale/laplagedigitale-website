@@ -79,8 +79,11 @@ components:
                 children:
                   - type: button
                     content: Générer le dossier
+                    # Magenta: the one action that produces this workspace's
+                    # deliverable (DESIGN.md › Buttons). White on magenta is
+                    # 5.3:1; hover darkens rather than lightening under AA.
                     props:
-                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-magenta hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition'
                     action:
                       type: automation
                       name: grant-export
@@ -91,7 +94,7 @@ components:
                       onSuccess:
                         toast: { variant: success, message: "Dossier Word et budget Excel générés : ils sont dans l'onglet « Pièces & export »." }
                       onError:
-                        toast: { variant: error, message: "Le dossier n'a pas pu être généré. Relancez « Recalculer », puis réessayez." }
+                        toast: { variant: error, message: "Le dossier n'a pas pu être généré. Relance « Recalculer », puis réessaie." }
                   - type: button
                     content: Recalculer
                     props:
@@ -198,7 +201,7 @@ components:
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: title }
-                              - { field: status, description: "« En relecture » quand le dossier est prêt pour Simon ; « Envoyée » une fois déposé." }
+                              - { field: status, description: "« En relecture » quand le dossier est prêt à être relu ; « Envoyée » une fois déposé." }
                               - { field: funder }
                               - { field: dispositif }
                               - { field: thematique }
@@ -236,7 +239,7 @@ components:
                         props: { className: 'p-4 sm:p-6 space-y-4' }
                         children:
                           - { type: text, element: h2, content: Moyens humains, props: { className: 'text-xl font-semibold text-navy' } }
-                          - { type: text, element: p, content: "Les personnes et les ETPT (équivalents temps plein travaillés) de l'exercice. Les heures de bénévolat, valorisées à l'heure, remplissent les lignes 864 et 870 du budget.", props: { className: 'text-sm text-text-muted' } }
+                          - { type: text, element: p, content: "Les personnes et les ETPT (équivalents temps plein travaillés) de l'exercice. Les heures de bénévolat, valorisées à l'heure, remplissent les lignes 864 et 870 du budget.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
@@ -284,7 +287,7 @@ components:
                               interactions:
                                 click:
                                   modal: new-section
-                      - { type: text, element: p, content: "Le texte du dossier, partie par partie, dans l'ordre où il s'imprime. Cliquez sur une section pour l'écrire. Pas de mise en forme : une ligne vide entre deux paragraphes, « - » en début de ligne pour une puce ; le modèle Word fait la mise en page.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Le texte du dossier, partie par partie, dans l'ordre où il s'imprime. Clique sur une section pour l'écrire. Pas de mise en forme : une ligne vide entre deux paragraphes, « - » en début de ligne pour une puce ; le modèle Word fait la mise en page.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props: { className: 'p-4 sm:p-6' }
                         children:
@@ -300,7 +303,7 @@ components:
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 50 }
                             onRowClick: { action: openSheet, component: section-sheet }
-                            emptyMessage: "Aucune section : « + Section » ajoute la première, ou recréez la demande en reprenant celle de l'an dernier."
+                            emptyMessage: "Aucune section : « + Section » ajoute la première, ou recrée la demande en reprenant celle de l'an dernier."
                             columns:
                               - { field: part, label: Partie }
                               - { field: title, label: Titre, frozen: true, cellStyle: [{ when: { isNotEmpty: true }, className: 'font-medium text-navy underline underline-offset-2 cursor-pointer' }] }
@@ -322,7 +325,7 @@ components:
                               interactions:
                                 click:
                                   modal: new-action
-                      - { type: text, element: p, content: "« Nous prévoyons ainsi les actions suivantes » : la liste s'imprime sous l'objet de la demande, puis chaque action décrite avec sa fréquence. Une action sans description n'apparaît que dans la liste.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "« Nous prévoyons ainsi les actions suivantes » : la liste s'imprime sous l'objet de la demande, puis chaque action décrite avec sa fréquence. Une action sans description n'apparaît que dans la liste.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props: { className: 'p-4 sm:p-6' }
                         children:
@@ -350,7 +353,9 @@ components:
                                   - label: Écrire
                                     action: { action: openSheet, component: action-sheet }
                                   - label: Supprimer
-                                    variant: destructive
+                                    # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                    # confirm dialog keeps the red button.
+                                    variant: ghost
                                     action:
                                       type: crud
                                       operation: delete
@@ -369,8 +374,8 @@ components:
                         props: { className: 'p-4 sm:p-6 space-y-3 xl:col-span-2' }
                         children:
                           - { type: text, element: h2, content: Comment se calcule le montant, props: { className: 'text-xl font-semibold text-navy' } }
-                          - { type: text, element: p, content: "La subvention ne peut pas financer la location des bureaux. Chaque coût porte donc la part qui sert l'activité commerciale ; le reste est la part subventionnable, dont on demande au financeur la part de la demande (ou celle du coût, quand elle diffère). La somme fait le montant calculé.", props: { className: 'text-sm text-navy max-w-3xl' } }
-                          - { type: text, element: p, content: "Un coût se modifie dans le tableau ; les colonnes « Coût », « Part subventionnable » et « Montant demandé » se recalculent seules.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                          - { type: text, element: p, content: "La subvention ne peut pas financer la location des bureaux. Chaque coût porte donc la part qui sert l'activité commerciale ; le reste est la part subventionnable, dont on demande au financeur la part de la demande (ou celle du coût, quand elle diffère). La somme fait le montant calculé.", props: { className: 'text-sm text-navy max-w-prose' } }
+                          - { type: text, element: p, content: "Un coût se modifie dans le tableau ; les colonnes « Coût », « Part subventionnable » et « Montant demandé » se recalculent seules.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props: { className: 'p-4 sm:p-6 space-y-3' }
                         children:
@@ -381,7 +386,7 @@ components:
                             action: { type: crud, operation: update, table: grant_applications }
                             fields:
                               - { field: eligible_share_pct, description: "La part des dépenses subventionnables demandée à ce financeur : 75 % quand les trois quarts des événements relèvent de son domaine." }
-                              - { field: amount_requested_override, description: "Laissez vide pour demander le montant calculé." }
+                              - { field: amount_requested_override, description: "Laisse vide pour demander le montant calculé." }
                           - type: flex
                             props: { className: 'flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm' }
                             children:
@@ -434,7 +439,9 @@ components:
                               - type: actions
                                 actions:
                                   - label: Supprimer
-                                    variant: destructive
+                                    # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                    # confirm dialog keeps the red button.
+                                    variant: ghost
                                     action:
                                       type: crud
                                       operation: delete
@@ -462,7 +469,7 @@ components:
                               interactions:
                                 click:
                                   modal: new-quote
-                      - { type: text, element: p, content: "Les dépenses du plan de financement, au montant HT quand il est connu. L'autofinancement équilibre le plan après les subventions.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Les dépenses du plan de financement, au montant HT quand il est connu. L'autofinancement équilibre le plan après les subventions.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props: { className: 'p-4 sm:p-6' }
                         children:
@@ -489,7 +496,9 @@ components:
                               - type: actions
                                 actions:
                                   - label: Supprimer
-                                    variant: destructive
+                                    # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                    # confirm dialog keeps the red button.
+                                    variant: ghost
                                     action:
                                       type: crud
                                       operation: delete
@@ -514,7 +523,7 @@ components:
                             props: { className: 'space-y-1 max-w-3xl' }
                             children:
                               - { type: text, element: h2, content: Budget prévisionnel de l'exercice, props: { className: 'text-xl font-semibold text-navy' } }
-                              - { type: text, element: p, content: "Calculé depuis le scénario du prévisionnel (montants HT, rangés par ligne CERFA), les subventions demandées pour l'exercice et le bénévolat. Tapez un montant dans « Montant saisi » quand celui à déposer diffère du calcul ; videz la case pour revenir au calcul.", props: { className: 'text-sm text-text-muted' } }
+                              - { type: text, element: p, content: "Calculé depuis le scénario du prévisionnel (montants HT, rangés par ligne CERFA), les subventions demandées pour l'exercice et le bénévolat. Tape un montant dans « Montant saisi » quand celui à déposer diffère du calcul ; vide la case pour revenir au calcul.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
@@ -533,15 +542,15 @@ components:
                   - type: container
                     visibility: { record: { field: scenario, isEmpty: true } }
                     children:
-                      - { type: text, element: p, content: "Aucun scénario choisi : le budget ne reprend que les subventions et le bénévolat. Choisissez le scénario de l'exercice ci-dessus, ou créez-le dans Prévisionnel (« Nouveau scénario », exercice à venir).", visibility: { record: { field: aid_type, eq: fonctionnement } }, props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-3xl' } }
+                      - { type: text, element: p, content: "Aucun scénario choisi : le budget ne reprend que les subventions et le bénévolat. Choisis le scénario de l'exercice ci-dessus, ou crée-le dans Prévisionnel (« Nouveau scénario », exercice à venir).", visibility: { record: { field: aid_type, eq: fonctionnement } }, props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-prose' } }
                   - type: container
                     visibility: { record: { field: budget_gap, gt: 0.5 } }
                     children:
-                      - { type: text, element: p, content: "Le budget ne s'équilibre pas : les charges dépassent les produits de $record.budget_gap. Ajustez une ligne de produits (ventes, subventions attendues) ou une charge, jusqu'à un écart nul.", props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-3xl' } }
+                      - { type: text, element: p, content: "Le budget ne s'équilibre pas : les charges dépassent les produits de $record.budget_gap. Ajuste une ligne de produits (ventes, subventions attendues) ou une charge, jusqu'à un écart nul.", props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-prose' } }
                   - type: container
                     visibility: { record: { field: budget_gap, lt: -0.5 } }
                     children:
-                      - { type: text, element: p, content: "Le budget ne s'équilibre pas : les produits dépassent les charges, écart de $record.budget_gap à ramener à 0. Réduisez un produit ou complétez une charge — pour un investissement, ajoutez les devis dans « Modalités de calcul ».", props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-3xl' } }
+                      - { type: text, element: p, content: "Le budget ne s'équilibre pas : les produits dépassent les charges, écart de $record.budget_gap à ramener à 0. Réduis un produit ou complète une charge — pour un investissement, ajoute les devis dans « Modalités de calcul ».", props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-prose' } }
 
                   - type: grid
                     props: { className: 'grid grid-cols-1 gap-6 items-start' }
@@ -567,7 +576,7 @@ components:
                                     - { field: sort_order, direction: asc }
                                   pagination: { pageSize: 100 }
                                 autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
-                                emptyMessage: "Pas encore de budget : lancez « Recalculer »."
+                                emptyMessage: "Pas encore de budget : lance « Recalculer »."
                                 columns:
                                   - { field: label, label: Poste, editable: false, frozen: true, width: 280 }
                                   - { field: amount, label: Retenu, format: currency, align: right, editable: false, cellStyle: [{ when: { gt: 0 }, className: 'font-semibold text-navy' }] }
@@ -597,7 +606,7 @@ components:
                                     - { field: sort_order, direction: asc }
                                   pagination: { pageSize: 100 }
                                 autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
-                                emptyMessage: "Pas encore de budget : lancez « Recalculer »."
+                                emptyMessage: "Pas encore de budget : lance « Recalculer »."
                                 columns:
                                   - { field: label, label: Poste, editable: false, frozen: true, width: 280 }
                                   - { field: amount, label: Retenu, format: currency, align: right, editable: false, cellStyle: [{ when: { gt: 0 }, className: 'font-semibold text-navy' }] }
@@ -613,7 +622,7 @@ components:
                     props: { className: 'space-y-3' }
                     children:
                       - { type: text, element: h3, content: Chapitres et totaux, props: { className: 'text-lg font-semibold text-navy' } }
-                      - { type: text, element: p, content: "Les totaux du CERFA laissent de côté les contributions volontaires en nature (86 et 87), comme le portail ; les deux dernières lignes les ajoutent.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Les totaux du CERFA laissent de côté les contributions volontaires en nature (86 et 87), comme le portail ; les deux dernières lignes les ajoutent.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props: { className: 'p-4 sm:p-6' }
                         children:
@@ -643,7 +652,7 @@ components:
                                 - { field: side, direction: asc }
                                 - { field: sort_order, direction: asc }
                               pagination: { pageSize: 100 }
-                            emptyMessage: "Pas encore de budget : lancez « Recalculer »."
+                            emptyMessage: "Pas encore de budget : lance « Recalculer »."
                             columns:
                               - { field: side, label: Côté }
                               - { field: level, label: Niveau }
@@ -661,7 +670,7 @@ components:
                         props: { className: 'p-4 sm:p-6 space-y-4' }
                         children:
                           - { type: text, element: h2, content: Le dossier exporté, props: { className: 'text-xl font-semibold text-navy' } }
-                          - { type: text, element: p, content: "« Générer le dossier » remplit le modèle Word avec les textes, les actions, les modalités de calcul et le budget, et le classeur Excel avec le budget CERFA et la base de calcul. Ouvrez le .docx dans LibreOffice pour l'enregistrer en ODT ou en PDF. Lancez « Recalculer » avant, si vous venez de modifier un chiffre.", props: { className: 'text-sm text-text-muted' } }
+                          - { type: text, element: p, content: "« Générer le dossier » remplit le modèle Word avec les textes, les actions, les modalités de calcul et le budget, et le classeur Excel avec le budget CERFA et la base de calcul. Ouvre le .docx dans LibreOffice pour l'enregistrer en ODT ou en PDF. Lance « Recalculer » avant, si tu viens de modifier un chiffre.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: container
                             props: { className: 'space-y-3 rounded-panel bg-background p-4' }
                             children:
@@ -694,12 +703,12 @@ components:
                               onSuccess:
                                 reload: true
                               onError:
-                                toast: { variant: error, message: "Le dossier n'a pas pu être généré. Relancez « Recalculer », puis réessayez." }
+                                toast: { variant: error, message: "Le dossier n'a pas pu être généré. Relance « Recalculer », puis réessaie." }
                       - type: card
                         props: { className: 'p-4 sm:p-6 space-y-4' }
                         children:
                           - { type: text, element: h2, content: Pièces jointes, props: { className: 'text-xl font-semibold text-navy' } }
-                          - { type: text, element: p, content: "Les pièces que cette demande envoie, choisies dans la bibliothèque de la Fiche association, où chaque fichier se dépose une fois pour toutes. Elles sont listées à la fin du dossier Word.", props: { className: 'text-sm text-text-muted' } }
+                          - { type: text, element: p, content: "Les pièces que cette demande envoie, choisies dans la bibliothèque de la Fiche association, où chaque fichier se dépose une fois pour toutes. Elles sont listées à la fin du dossier Word.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: form
                             dataSource: { table: grant_applications, mode: single, param: id }
                             showHeader: false
@@ -710,7 +719,7 @@ components:
                           - type: link
                             content: Déposer ou mettre à jour une pièce →
                             props:
-                              href: /administration/association?onglet=pieces
+                              href: /administration/subventions/association?onglet=pieces
                               className: 'inline-flex text-sm font-semibold text-navy underline underline-offset-2 hover:text-magenta'
                   - type: card
                     props: { className: 'p-4 sm:p-6 space-y-3' }
@@ -726,7 +735,7 @@ components:
                             - { field: kind, direction: asc }
                             - { field: year, direction: desc }
                           pagination: { pageSize: 50 }
-                        emptyMessage: "Aucune pièce : déposez-les sur la Fiche association."
+                        emptyMessage: "Aucune pièce : dépose-les sur la Fiche association."
                         columns:
                           - { field: title, label: Pièce, frozen: true, width: 280 }
                           - { field: kind, label: Type }

@@ -35,7 +35,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Bureaux, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Les bureaux fixes et Flex des espaces partagés. Un bureau est occupé tant qu'un contrat en cours le nomme : pour le libérer ou l'attribuer, modifie le contrat. Clique sur une ligne pour voir sa fiche.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Les bureaux fixes et Flex des espaces partagés. Un bureau est occupé tant qu'un contrat en cours le nomme : pour le libérer ou l'attribuer, modifie le contrat. Clique sur une ligne pour voir sa fiche.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
           # Sub-navigation of Occupation: these pills say which of its three pages is open.
           - type: container

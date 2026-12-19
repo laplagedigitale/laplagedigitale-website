@@ -32,7 +32,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Prélèvements, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Les mandats de prélèvement des membres sur le Compte Pro Pennylane, recopiés de Pennylane, et les demandes envoyées depuis l'Espace Membre. Les abonnements mensuels dont le mandat est actif passent automatiquement en prélèvement, quel que soit leur montant. Cliquez sur un mandat signé pour ouvrir son PDF.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Les mandats de prélèvement des membres sur le Compte Pro Pennylane, recopiés de Pennylane, et les demandes envoyées depuis l'Espace Membre. Les abonnements mensuels dont le mandat est actif passent automatiquement en prélèvement, quel que soit leur montant. Clique sur un mandat signé pour ouvrir son PDF.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
 
           # Sub-navigation of Facturation: the sidebar marks « Facturation », these pills say which page.
@@ -123,7 +123,7 @@ components:
             props: { className: 'space-y-3' }
             children:
               - { type: text, element: h2, content: Demandes de prélèvement, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Chaque demande envoyée par un coworker depuis l'Espace Membre : Pennylane lui a envoyé par e-mail le lien de signature du mandat.", props: { className: 'text-sm text-text-muted max-w-2xl' } }
+              - { type: text, element: p, content: "Chaque demande envoyée par un coworker depuis l'Espace Membre : Pennylane lui a envoyé par e-mail le lien de signature du mandat.", props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: card
                 props:
                   className: 'p-4 sm:p-6'

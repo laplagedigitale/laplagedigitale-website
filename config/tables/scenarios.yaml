@@ -31,7 +31,7 @@ fields:
   - { id: 8, name: weight_recent, label: "Poids de l'année en cours", type: decimal, precision: 2, default: 0.33 }
   - { id: 9, name: income_haircut_pct, label: "Décote sur les produits projetés (%)", type: decimal, precision: 1, default: 0 }
   - { id: 10, name: include_probable_income, label: Compter les recettes probables, type: checkbox, default: false }
-  - { id: 11, name: computed_at, label: Calculé le, type: datetime }
+  - { id: 11, name: computed_at, label: Calculé le, type: datetime, timeZone: Europe/Paris }
   - { id: 12, name: opening_cash, label: "Trésorerie au 1er janvier", type: currency, currency: EUR, precision: 2 }
   - { id: 13, name: current_cash, label: "Trésorerie bancaire (Pennylane)", type: currency, currency: EUR, precision: 2 }
   - { id: 14, name: reserve, label: Réserve (Livret A), type: currency, currency: EUR, precision: 2 }

@@ -35,7 +35,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: $t:admin.flex.title, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: $t:admin.flex.intro, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: $t:admin.flex.intro, props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
 
           # Sub-navigation of Facturation: the sidebar marks « Facturation », these pills say which page.
@@ -77,7 +77,7 @@ components:
               className: 'space-y-3'
             children:
               - { type: text, element: h2, content: $t:admin.flex.checkins, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: $t:admin.flex.checkins.intro, props: { className: 'text-sm text-text-muted max-w-2xl' } }
+              - { type: text, element: p, content: $t:admin.flex.checkins.intro, props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: card
                 props:
                   className: 'p-4 sm:p-6'

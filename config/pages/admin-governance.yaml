@@ -44,12 +44,22 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Instances, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les conseils d'administration, les assemblées générales et les réunions de bureau : leur ordre du jour, leur compte-rendu, les décisions votées et qui était là. Clique sur une ligne pour ouvrir la séance.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les conseils d'administration, les assemblées générales et les réunions de bureau : leur ordre du jour, leur compte-rendu, les décisions votées et qui était là. Clique sur une ligne pour ouvrir la séance.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle instance'
                 props:
                   href: /administration/gouvernance/nouvelle
                   className: 'self-start sm:self-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+
+          # Sub-navigation of Gouvernance: the sidebar marks « Gouvernance », these pills say which page.
+          - type: container
+            element: nav
+            props:
+              aria-label: Gouvernance
+              className: 'flex flex-wrap gap-2 -mt-4'
+            children:
+              - { type: link, content: Instances, props: { href: /administration/gouvernance, 'aria-current': page, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-white hover:text-white bg-navy' } }
+              - { type: link, content: Décisions, props: { href: /administration/gouvernance/decisions, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100' } }
 
           - type: grid
             props: { className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4' }
@@ -80,7 +90,7 @@ components:
                           - { type: record-field, format: short-date, props: { field: held_on, className: 'block text-2xl font-bold text-navy' } }
                           - { type: record-field, props: { field: title, className: 'block text-sm text-text-muted' } }
               - type: link
-                props: { href: '/administration/decisions', 'aria-label': 'Décisions des douze derniers mois : ouvrir les décisions', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                props: { href: '/administration/gouvernance/decisions', 'aria-label': 'Décisions des douze derniers mois : ouvrir les décisions', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
                 children:
                   - type: kpi
                     label: Décisions sur 12 mois

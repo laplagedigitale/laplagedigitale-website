@@ -59,7 +59,7 @@ components:
                   target: _blank
                   className: 'self-start inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
 
-          - { type: text, element: p, content: "Séance tenue, compte-rendu à rédiger : écris-le ci-dessous (ou colle le lien Drive), puis passe le statut à « CR rédigé ».", visibility: { record: { field: status, eq: tenue } }, props: { className: 'text-sm text-navy p-3 rounded-panel bg-blue-100 max-w-2xl' } }
+          - { type: text, element: p, content: "Séance tenue, compte-rendu à rédiger : écris-le ci-dessous (ou colle le lien Drive), puis passe le statut à « CR rédigé ».", visibility: { record: { field: status, eq: tenue } }, props: { className: 'text-sm text-navy p-3 rounded-panel bg-blue-100 max-w-prose' } }
 
           - type: grid
             props:
@@ -119,7 +119,7 @@ components:
                             - { field: title, direction: asc }
                           pagination: { pageSize: 30 }
                         emptyMessage: "Aucune décision : « + Décision » enregistre une résolution votée à cette séance."
-                        onRowClick: { type: navigate, path: /administration/decisions/$record.id }
+                        onRowClick: { type: navigate, path: /administration/gouvernance/decisions/$record.id }
                         columns:
                           - { field: title, label: Décision, truncate: true }
                           - { field: outcome, label: Résultat }
@@ -158,7 +158,9 @@ components:
                           - type: actions
                             actions:
                               - label: Retirer
-                                variant: destructive
+                                # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                # confirm dialog keeps the red button.
+                                variant: ghost
                                 action:
                                   type: crud
                                   operation: delete

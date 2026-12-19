@@ -76,7 +76,7 @@ components:
             fields: &editor-fields
               # The page: title, then the body.
               - { field: title, label: Titre, placeholder: "Titre de l'article" }
-              - { field: body, label: Contenu, placeholder: 'Commencez à écrire…' }
+              - { field: body, label: Contenu, placeholder: 'Commence à écrire…' }
               # The details, beside it.
               - { field: status, region: aside }
               - { field: published_at, region: aside }

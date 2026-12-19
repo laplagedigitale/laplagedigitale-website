@@ -44,7 +44,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Profils publics, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Chaque membre écrit son profil dans son Espace Membre et choisit de l'afficher sur la page Communauté. Rien ne paraît avant que l'équipe l'ait validé ; elle pose aussi les rôles, peut masquer un profil ou changer l'ordre d'affichage.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Chaque membre écrit son profil dans son Espace Membre et choisit de l'afficher sur la page Communauté. Rien ne paraît avant que l'équipe l'ait validé ; elle pose aussi les rôles, peut masquer un profil ou changer l'ordre d'affichage.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: 'Voir la page Communauté ↗'
                 props:
@@ -106,6 +106,7 @@ components:
                   className: 'p-4 sm:p-6'
                 children:
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Profils à valider
@@ -130,6 +131,7 @@ components:
                   className: 'p-4 sm:p-6'
                 children:
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Profils en ligne
@@ -157,6 +159,7 @@ components:
                   className: 'p-4 sm:p-6'
                 children:
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Profils masqués
@@ -200,6 +203,7 @@ components:
                         props: { className: 'sm:ml-auto' }
                         action: { type: fetch, mode: download, url: '/api/tables/public_profiles/export?format=csv', filename: profils-publics.csv }
                   - type: table
+                    viewSwitcher: false
                     readOnly: true
                     props:
                       aria-label: Tous les profils

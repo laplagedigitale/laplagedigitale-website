@@ -41,7 +41,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: $t:admin.members.title, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: $t:admin.members.intro, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: $t:admin.members.intro, props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: button
                 content: $t:admin.members.invite
                 visibility: { capability: administer-accounts }
@@ -93,6 +93,9 @@ components:
                   - { field: email, label: $t:admin.members.email }
                   - field: match_status
                     label: $t:admin.members.status
+                    # One coloured column per table: the formules. The link
+                    # status is an outlined chip.
+                    badgeForm: outline
                     valueLabels:
                       pending: $t:admin.match.pending
                       matched: $t:admin.match.matched
@@ -115,7 +118,7 @@ components:
               className: 'space-y-3'
             children:
               - { type: text, element: h2, content: $t:admin.members.pending, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: $t:admin.members.pending.intro, props: { className: 'text-sm text-text-muted max-w-2xl' } }
+              - { type: text, element: p, content: $t:admin.members.pending.intro, props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: card
                 props:
                   className: 'p-4 sm:p-6'

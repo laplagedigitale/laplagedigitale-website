@@ -39,7 +39,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Occupation du lieu, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Qui occupe quel bureau et quel casier aujourd'hui, ce qui est libre et les contrats qui se terminent bientôt. L'occupation se recalcule chaque matin d'après les contrats en cours.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Qui occupe quel bureau et quel casier aujourd'hui, ce qui est libre et les contrats qui se terminent bientôt. L'occupation se recalcule chaque matin d'après les contrats en cours.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: 'Plan des bureaux ↗'
                 props:
@@ -72,7 +72,7 @@ components:
                     props: { href: '/administration/lieu/bureaux?onglet=occupes', 'aria-label': 'Bureaux occupés : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
                     children:
                       - type: kpi
-                        label: Bureaux occupés (%)
+                        label: Bureaux occupés
                         icon: armchair
                         dataSource: { table: desks }
                         kpiAggregate:
@@ -80,7 +80,7 @@ components:
                           numerator: { filter: [{ field: occupied, operator: eq, value: true }] }
                           denominator: { filter: [{ field: label, operator: isNotEmpty }] }
                           caption: '{numerator} sur {denominator} bureaux'
-                        kpiFormat: { type: number, options: { maximumFractionDigits: '0' } }
+                        kpiFormat: { type: percentage, options: { maximumFractionDigits: '0' } }
                   - type: link
                     props: { href: '/administration/lieu/bureaux?onglet=libres', 'aria-label': 'Bureaux libres : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
                     children:

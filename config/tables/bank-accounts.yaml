@@ -43,7 +43,7 @@ fields:
   - { id: 8, name: include_in_cash, label: Compte dans la trésorerie, type: checkbox, default: true }
   - { id: 9, name: is_reserve, label: Réserve (hors Pennylane), type: checkbox, default: false }
   - { id: 10, name: notes, label: Notes, type: long-text }
-  - { id: 11, name: synced_at, label: Synchronisé le, type: datetime }
+  - { id: 11, name: synced_at, label: Synchronisé le, type: datetime, timeZone: Europe/Paris }
   - { id: 12, name: active, label: Actif, type: checkbox, default: true }
 permissions:
   read: [admin]

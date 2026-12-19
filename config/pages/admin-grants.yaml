@@ -39,20 +39,22 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Demandes de subvention, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Chaque demande se prépare ici : les textes du dossier, la base de calcul du montant, le budget CERFA tiré du prévisionnel et les pièces. Une fois prête, elle s'exporte en Word et en Excel, et sa page « Récapitulatif » se recopie champ par champ sur le portail du financeur.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
-              - type: flex
-                props: { className: 'flex flex-wrap gap-3' }
-                children:
-                  - type: link
-                    content: Fiche association
-                    props:
-                      href: /administration/association
-                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-border hover:bg-sand transition-colors'
-                  - type: link
-                    content: '+ Nouvelle demande'
-                    props:
-                      href: /administration/subventions/nouvelle
-                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                  - { type: text, element: p, content: "Chaque demande se prépare ici : les textes du dossier, la base de calcul du montant, le budget CERFA tiré du prévisionnel et les pièces. Une fois prête, elle s'exporte en Word et en Excel, et sa page « Récapitulatif » se recopie champ par champ sur le portail du financeur.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
+              - type: link
+                content: '+ Nouvelle demande'
+                props:
+                  href: /administration/subventions/nouvelle
+                  className: 'self-start sm:self-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+
+          # Sub-navigation of Subventions: the sidebar marks « Subventions », these pills say which page.
+          - type: container
+            element: nav
+            props:
+              aria-label: Subventions
+              className: 'flex flex-wrap gap-2 -mt-4'
+            children:
+              - { type: link, content: Demandes, props: { href: /administration/subventions, 'aria-current': page, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-white hover:text-white bg-navy' } }
+              - { type: link, content: Fiche association, props: { href: /administration/subventions/association, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100' } }
 
           - type: grid
             props:
@@ -182,7 +184,7 @@ components:
                         - { field: deadline, direction: desc }
                       pagination: { pageSize: 50, style: numbered }
                     onRowClick: { type: navigate, path: '/administration/subventions/$record.id' }
-                    emptyMessage: "Aucune demande. Lancez l'initialisation (grant-seed) pour reprendre le suivi Notion."
+                    emptyMessage: "Aucune demande. Lance l'initialisation (grant-seed) pour reprendre le suivi Notion."
                     columns:
                       - { field: title, label: Demande, frozen: true, cellStyle: [{ when: { isNotEmpty: true }, className: 'font-medium text-navy underline underline-offset-2 cursor-pointer' }] }
                       - { field: exercise_year, label: Exercice }

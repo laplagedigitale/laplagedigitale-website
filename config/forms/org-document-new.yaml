@@ -1,5 +1,5 @@
 # Form: org-document-new — upload a pièce to the association's library, in a
-# dialog on /administration/association. Each demande then links the pièces
+# dialog on /administration/subventions/association. Each demande then links the pièces
 # it sends (tab « Pièces & export »).
 id: 15
 name: org-document-new

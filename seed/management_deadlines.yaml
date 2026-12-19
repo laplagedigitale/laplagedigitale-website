@@ -13,7 +13,7 @@ records:
     procedure: |-
       1. Vérifier les éléments dans Pennylane.
       2. Préparer le document.
-      3. Cocher « Marquer comme fait ».
+      3. Appuyer sur « Marquer comme fait ».
     last_done_on: '2026-10-24'
     notice_sent_for: '2026-11-24'
     created_at: '2026-02-01T09:00:00Z'
@@ -30,7 +30,7 @@ records:
     procedure: |-
       1. Vérifier les éléments dans Pennylane.
       2. Préparer le document.
-      3. Cocher « Marquer comme fait ».
+      3. Appuyer sur « Marquer comme fait ».
     last_done_on: '2026-11-05'
     notice_sent_for: '2026-12-05'
     created_at: '2026-02-01T09:00:00Z'
@@ -47,7 +47,7 @@ records:
     procedure: |-
       1. Vérifier les éléments dans Pennylane.
       2. Préparer le document.
-      3. Cocher « Marquer comme fait ».
+      3. Appuyer sur « Marquer comme fait ».
     last_done_on: '2026-09-15'
     notice_sent_for: '2026-12-15'
     created_at: '2026-02-01T09:00:00Z'
@@ -64,7 +64,7 @@ records:
     procedure: |-
       1. Vérifier les éléments dans Pennylane.
       2. Préparer le document.
-      3. Cocher « Marquer comme fait ».
+      3. Appuyer sur « Marquer comme fait ».
     last_done_on: '2025-12-12'
     notice_sent_for: '2026-12-15'
     created_at: '2026-02-01T09:00:00Z'
@@ -106,7 +106,7 @@ records:
     procedure: |-
       1. Vérifier les éléments dans Pennylane.
       2. Préparer le document.
-      3. Cocher « Marquer comme fait ».
+      3. Appuyer sur « Marquer comme fait ».
     last_done_on: '2026-01-29'
     created_at: '2026-02-01T09:00:00Z'
 - key: dl-assurance
@@ -157,7 +157,7 @@ records:
     procedure: |-
       1. Vérifier les éléments dans Pennylane.
       2. Préparer le document.
-      3. Cocher « Marquer comme fait ».
+      3. Appuyer sur « Marquer comme fait ».
     last_done_on: '2026-03-27'
     created_at: '2026-02-01T09:00:00Z'
 - key: dl-ag
