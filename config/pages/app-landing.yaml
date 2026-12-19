@@ -5,7 +5,7 @@
 # - coworker → the Espace Membre (/espace-membre);
 # - admin → the Administration de l'association (/administration), whose
 #   sidebar links to their own Espace Membre when they are a coworker too;
-# - editor → the Administration's « Contenu » section (/administration/contenu).
+# - editor → the Administration's « Contenu » section (/administration/contenu/articles).
 # A viewer, or a member, is given none and reads spaces.none.
 name: app-landing
 path: /app
@@ -52,7 +52,7 @@ components:
                   - { type: text, element: p, content: $t:spaces.admin.desc, props: { className: 'text-sm text-text-muted mt-1' } }
               - type: link
                 visibility: { roles: [editor] }
-                props: { href: /administration/contenu, data-space: editor, className: 'block rounded-panel border border-border bg-surface p-6 hover:border-magenta hover:shadow-md transition' }
+                props: { href: /administration/contenu/articles, data-space: editor, className: 'block rounded-panel border border-border bg-surface p-6 hover:border-magenta hover:shadow-md transition' }
                 children:
                   - { type: text, element: p, content: $t:spaces.editor, props: { className: 'text-xl font-bold text-navy' } }
                   - { type: text, element: p, content: $t:spaces.editor.desc, props: { className: 'text-sm text-text-muted mt-1' } }

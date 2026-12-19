@@ -92,6 +92,13 @@ components:
                           domiciliation: $t:contact.form.subject.domiciliation
                           evenement: $t:contact.form.subject.evenement
                           autre: $t:contact.form.subject.autre
+                      - { field: visit_day, label: Visite souhaitée, format: short-date }
+                      - field: visit_slot
+                        label: Moment
+                        valueLabels:
+                          matin: $t:contact.form.visitSlot.matin
+                          apres-midi: $t:contact.form.visitSlot.apresMidi
+                          indifferent: $t:contact.form.visitSlot.indifferent
                       - { field: message, label: Message, truncate: true }
                       - field: status
                         label: Suivi
@@ -167,6 +174,13 @@ components:
                           domiciliation: $t:contact.form.subject.domiciliation
                           evenement: $t:contact.form.subject.evenement
                           autre: $t:contact.form.subject.autre
+                      - { field: visit_day, label: Visite souhaitée, format: short-date }
+                      - field: visit_slot
+                        label: Moment
+                        valueLabels:
+                          matin: $t:contact.form.visitSlot.matin
+                          apres-midi: $t:contact.form.visitSlot.apresMidi
+                          indifferent: $t:contact.form.visitSlot.indifferent
                       - { field: message, label: Message, truncate: true }
                       - field: status
                         label: Suivi

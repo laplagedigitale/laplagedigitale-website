@@ -64,7 +64,10 @@ colors:
   popover-foreground: '#273a61'
   muted: '#f4ede4'
   muted-foreground: '#5d6a88'
-  destructive: '#e83d3b'
+  # Destructive: a darker coral than the charte's coral-red (4.07:1 on white,
+  # 3.6:1 as text on its own 10 % tint). #c22e2c is 5.6:1 and 4.8:1, so the
+  # engine's « Supprimer » label and the confirm dialog's button pass AA.
+  destructive: '#c22e2c'
   # Field borders: navy-300 (5.3:1 on white). navy-200 was 2.8:1, under the
   # 3:1 a control's edge needs (WCAG 1.4.11), on all three surfaces.
   input: '#5d6a88'
