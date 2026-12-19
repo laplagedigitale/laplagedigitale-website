@@ -399,6 +399,7 @@ pages:
   - $ref: ./config/pages/portal-salles.yaml
   - $ref: ./config/pages/portal-guide.yaml
   - $ref: ./config/pages/portal-communaute.yaml
+  - $ref: ./config/pages/portal-annuaire.yaml
   - $ref: ./config/pages/portal-public-profile.yaml
   - $ref: ./config/pages/portal-documents.yaml
   - $ref: ./config/pages/portal-partenaires.yaml

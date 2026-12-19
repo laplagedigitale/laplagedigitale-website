@@ -57,6 +57,7 @@ children:
         items:
           - { label: $t:member.nav.guide, href: /espace-membre/guide, icon: book-open, activeMatch: prefix }
           - { label: $t:member.nav.community, href: /espace-membre/communaute, icon: users-round, activeMatch: prefix }
+          - { label: $t:directory.nav, href: /espace-membre/annuaire, icon: contact, activeMatch: prefix }
           - { label: $t:profile.nav, href: /espace-membre/profil-public, icon: id-card, activeMatch: prefix }
           - { label: $t:member.nav.docs, href: /espace-membre/documents, icon: file-text, activeMatch: prefix }
           - { label: $t:member.nav.partners, href: /espace-membre/partenaires, icon: handshake, activeMatch: prefix }
