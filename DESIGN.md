@@ -206,7 +206,7 @@ A warm, sunny charte anchored in a deep ink navy: three bright brand colours, ea
 ### Palette secondaire
 - **Forest** (`forest`) and **Sage** (`sage`): the green pair. Sage marks success (paid, active mandate).
 - **Amber** (`amber`): warnings and attention, as a border or fill, never text.
-- **Coral Red** (`coral-red`): errors and destructive actions.
+- **Coral Red** (`coral-red`): errors and destructive actions. The engine's `destructive` token is a darker coral (`#c22e2c`, 5.6:1 on white, 4.8:1 as text on its own tint), because `coral-red` itself is 4.07:1 and fails as a label.
 
 ### Neutral
 - **Paper** (`paper`): the page ground.
