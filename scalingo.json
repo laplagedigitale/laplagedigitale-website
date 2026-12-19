@@ -74,14 +74,44 @@
       "required": true
     },
     "ECO_PAGE_CACHE_MAX_MB": {
-      "description": "Byte budget, in MB, of the in-memory cache of public page HTML (default 64). The public site is four pages plus the blog; 32 holds them with room to spare.",
-      "value": "32",
+      "description": "Byte budget, in MB, of the in-memory cache of public page HTML (default 64). Nine public pages × three languages plus the events and the blog: 48 holds them inside the L container's heap budget (BUN_JSC_forceRAMSize). Set it on the running app with scalingo env-set as well: the manifest applies at app creation only.",
+      "value": "48",
       "required": true
     },
     "MCP_ENABLED": {
       "description": "Mounts the MCP server at /mcp. Since Sovrium 0.49 a client does exactly what its account can do in the app (table permissions, field and row rules, manual automations by requiredRole). The team's Claude uses an API key minted read-only and MCP-only (scope access: read, surfaces: [mcp]) on the x-api-key header; people may also connect through OAuth and choose read only or read and change.",
       "value": "true",
       "required": true
+    },
+    "AUTOMATCH_APPLY": {
+      "description": "'false' makes pennylane-auto-match (customer side) a dry run. Declared here for review apps only: the manifest applies when Scalingo creates an app, never on a push, so production keeps its own value (unset = 'true'). A review app inherits the parent's Pennylane, Notion and Slack tokens unless overridden, and its crons would act on the real company.",
+      "value": "false",
+      "required": false
+    },
+    "AUTOMATCH_SUPPLIER_APPLY": {
+      "description": "'false' makes pennylane-auto-match (supplier side) a dry run. Declared here for review apps only: the manifest applies when Scalingo creates an app, never on a push, so production keeps its own value (unset = 'true'). A review app inherits the parent's Pennylane, Notion and Slack tokens unless overridden, and its crons would act on the real company.",
+      "value": "false",
+      "required": false
+    },
+    "DIRECT_DEBIT_APPLY": {
+      "description": "'false' makes pennylane-direct-debit a dry run. Declared here for review apps only: the manifest applies when Scalingo creates an app, never on a push, so production keeps its own value (unset = 'true'). A review app inherits the parent's Pennylane, Notion and Slack tokens unless overridden, and its crons would act on the real company.",
+      "value": "false",
+      "required": false
+    },
+    "FLEX_INVOICING_APPLY": {
+      "description": "'false' makes the monthly Flex invoicing a dry run. Declared here for review apps only: the manifest applies when Scalingo creates an app, never on a push, so production keeps its own value (unset = 'true'). A review app inherits the parent's Pennylane, Notion and Slack tokens unless overridden, and its crons would act on the real company.",
+      "value": "false",
+      "required": false
+    },
+    "DEADLINES_APPLY": {
+      "description": "'false' makes management-reminders (Slack and Notion) a dry run. Declared here for review apps only: the manifest applies when Scalingo creates an app, never on a push, so production keeps its own value (unset = 'true'). A review app inherits the parent's Pennylane, Notion and Slack tokens unless overridden, and its crons would act on the real company.",
+      "value": "false",
+      "required": false
+    },
+    "FLEX_SIGNUP_APPLY": {
+      "description": "'false' makes « Valider » on a Flex sign-up a dry run. Declared here for review apps only: the manifest applies when Scalingo creates an app, never on a push, so production keeps its own value (unset = 'true'). A review app inherits the parent's Pennylane, Notion and Slack tokens unless overridden, and its crons would act on the real company.",
+      "value": "false",
+      "required": false
     }
   },
   "addons": [

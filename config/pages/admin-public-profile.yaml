@@ -1,10 +1,12 @@
 # Page: admin-public-profile — one member's public profile as the team sees
 # it: what the member wrote (read-only here — it is theirs to change, on
-# /espace-membre/profil-public) and the two moderation fields the team owns:
-# « Masqué par l'équipe » (off the public page whatever the member chose) and
-# « Ordre » (inside its rank, lower first).
+# /espace-membre/profil-public) and the moderation fields the team owns:
+# « Validé » (nothing reaches the public page before it), « Rôles » (Bureau,
+# CA, salarié·e rank first), « Masqué par l'équipe » (off the public page
+# whatever the member chose) and « Ordre » (inside its rank, lower first).
 #
-# The moderation form auto-saves: it holds two plain fields, no multi-select.
+# A save button: the form holds a multi-select (`roles`), which saves in a loop
+# on 0.48.2 when auto-saved.
 name: admin-public-profile
 path: /administration/profils-publics/:id
 sitemap: false
@@ -33,6 +35,7 @@ components:
             children:
               - { type: text, element: h1, content: $record.display_name, props: { className: 'text-3xl font-bold text-navy' } }
               - { type: text, element: p, content: $record.member_email, props: { className: 'text-text-muted mt-1' } }
+              - { type: text, element: p, content: "À valider : le membre affiche son profil, il attend ton accord pour paraître sur la page Communauté.", visibility: { record: { field: approved, eq: false } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
               - { type: text, element: p, content: "Masqué par l'équipe : ce profil n'apparaît pas sur la page Communauté, même si le membre l'affiche.", visibility: { record: { field: hidden_by_admin, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-orange-100 max-w-2xl' } }
               - { type: text, element: p, content: "Privé : le membre n'a pas choisi d'afficher son profil.", visibility: { record: { field: visible, eq: false } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
 
@@ -75,8 +78,10 @@ components:
                   - type: form
                     dataSource: { table: public_profiles, mode: single, param: id }
                     showHeader: false
-                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    autoSave: { saveMode: manual }
                     action: { type: crud, operation: update, table: public_profiles }
                     fields:
+                      - { field: approved, control: switch, label: "Validé par l'équipe", description: "Le profil paraît sur la page Communauté dès que le membre l'affiche. Relis la photo, le site et le témoignage avant." }
+                      - { field: roles, label: Rôles, description: "Bureau, CA et salarié·es passent en tête de la page. Les formules, pour situer chacun." }
                       - { field: hidden_by_admin, control: switch, label: "Masqué par l'équipe", description: "Retire le profil de la page Communauté, quoi que le membre ait choisi. Préviens-le : il voit le message dans son Espace Membre." }
                       - { field: sort_order, label: Ordre, description: "Dans son rang (bureau, CA, salarié·es, puis tout le monde), le plus petit d'abord. 100 par défaut." }

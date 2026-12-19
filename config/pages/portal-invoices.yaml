@@ -79,7 +79,8 @@ components:
 
           # Who receives the invoices: the Pennylane customer's emails, through
           # update-billing-emails (the caller's own customer, never an id from
-          # the browser). The run's message lands in #billing-emails-status: a
+          # the browser; the hidden `email` is the page's member row, which the
+          # run's read filters on). The run's message lands in #billing-emails-status: a
           # refusal still answers 200, so the outcome is told there.
           - type: card
             props:
@@ -99,6 +100,8 @@ components:
                   onError: { type: toast, variant: destructive, message: $t:portal.invoices.recipients.error }
                 fields:
                   - { field: emails, control: textarea, label: $t:portal.invoices.recipients.label, defaultValue: $record.billing_emails }
+                  # The page's own member row: the run filters its read on it.
+                  - { field: email, control: email, hidden: true, defaultValue: $record.email }
               - type: text
                 element: p
                 props:

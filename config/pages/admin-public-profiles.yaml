@@ -8,15 +8,16 @@
 # the public page whatever the member chose, and « Ordre » orders the page
 # inside each rank (Bureau, CA, salarié·es, everyone).
 #
-# Three tabs (?onglet=en-ligne|masques|tous): what visitors see now, what the
-# team hid, every row (with the private ones). readOnly: rows are filed by the
+# Four tabs (?onglet=a-valider|en-ligne|masques|tous): what members switched
+# on and the team has not approved yet, what visitors see now, what the team
+# hid, every row (with the private ones). readOnly: rows are filed by the
 # automations (public-profile-on-member, public-profiles-import).
 name: admin-public-profiles
 path: /administration/profils-publics
 query:
   onglet:
-    default: en-ligne
-    enum: [en-ligne, masques, tous]
+    default: a-valider
+    enum: [a-valider, en-ligne, masques, tous]
 access: { require: [admin], redirectTo: /connexion }
 meta:
   favicons:
@@ -43,7 +44,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Profils publics, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Chaque membre écrit son profil dans son Espace Membre et choisit de l'afficher sur la page Communauté. Ici, l'équipe peut seulement masquer un profil ou changer l'ordre d'affichage.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Chaque membre écrit son profil dans son Espace Membre et choisit de l'afficher sur la page Communauté. Rien ne paraît avant que l'équipe l'ait validé ; elle pose aussi les rôles, peut masquer un profil ou changer l'ordre d'affichage.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
               - type: link
                 content: 'Voir la page Communauté ↗'
                 props:
@@ -54,8 +55,17 @@ components:
 
           - type: grid
             props:
-              className: 'grid grid-cols-1 sm:grid-cols-3 gap-4'
+              className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'
             children:
+              - type: kpi
+                label: À valider
+                dataSource:
+                  table: public_profiles
+                  filter:
+                    - { field: visible, operator: eq, value: true }
+                    - { field: approved, operator: eq, value: false }
+                    - { field: hidden_by_admin, operator: eq, value: false }
+                kpiAggregate: { function: count }
               - type: kpi
                 label: En ligne
                 icon: eye
@@ -63,6 +73,7 @@ components:
                   table: public_profiles
                   filter:
                     - { field: visible, operator: eq, value: true }
+                    - { field: approved, operator: eq, value: true }
                     - { field: hidden_by_admin, operator: eq, value: false }
                 kpiAggregate: { function: count }
               - type: kpi
@@ -85,10 +96,35 @@ components:
           - type: tabs
             defaultTab: $query.onglet
             panels:
+              - { id: a-valider, label: À valider }
               - { id: en-ligne, label: En ligne }
               - { id: masques, label: Masqués par l'équipe }
               - { id: tous, label: Tous }
             children:
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Profils à valider
+                    dataSource:
+                      table: public_profiles
+                      filter:
+                        - { field: visible, operator: eq, value: true }
+                        - { field: approved, operator: eq, value: false }
+                        - { field: hidden_by_admin, operator: eq, value: false }
+                      sort:
+                        - { field: updated_at, direction: asc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Rien à valider : aucun membre n'attend ton accord."
+                    onRowClick: { type: navigate, path: '/administration/profils-publics/$record.id' }
+                    columns:
+                      - { field: display_name, label: Nom }
+                      - { field: member_email, label: E-mail }
+                      - { field: title, label: Activité, truncate: true }
+                      - { field: updated_at, label: Modifié, format: short-date }
               - type: card
                 props:
                   className: 'p-4 sm:p-6'
@@ -101,6 +137,7 @@ components:
                       table: public_profiles
                       filter:
                         - { field: visible, operator: eq, value: true }
+                        - { field: approved, operator: eq, value: true }
                         - { field: hidden_by_admin, operator: eq, value: false }
                       sort:
                         - { field: role_rank, direction: asc }

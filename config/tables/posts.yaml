@@ -2,8 +2,9 @@
 #
 # Seeded from the WordPress archive (archive/posts.yaml; `sovrium dev` loads the 5 most recent from seed/posts.yaml) and edited afterwards by
 # the `editor` role from the Administration (/administration/contenu). Public pages only ever list
-# rows whose status is `published`; the permission block below is about who
-# may *write*, not who may see a draft.
+# rows whose status is `published`, and so does the records API: the row rule
+# below keeps drafts from visitors (editors exempt, an admin sees all anyway),
+# and the authorship fields are kept to the editorial team.
 id: 1
 name: posts
 description: "Blog posts (Actualités) of La Plage Digitale, drafts included. Use this for questions about published or draft articles."
@@ -66,3 +67,10 @@ permissions:
   create: [admin, editor]
   update: [admin, editor]
   delete: [admin, editor]
+  fields:
+    - { field: author, read: [admin, editor], write: [admin, editor] }
+    - { field: created_by, read: [admin, editor] }
+    - { field: updated_by, read: [admin, editor] }
+    - { field: legacy_path, read: [admin, editor], write: [admin, editor] }
+rowLevelPermissions:
+  read: { when: { field: status, operator: eq, value: published }, exemptRoles: [editor] }

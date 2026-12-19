@@ -179,7 +179,7 @@ privacy.meta.description: "How La Plage Digitale handles your data: contact form
 privacy.eyebrow: "Your data"
 privacy.title: "Privacy policy"
 privacy.lead: "We collect only what we need, we sell nothing and we use no advertising trackers. Here, in plain terms, is what laplagedigitale.fr does with your data."
-privacy.updated: "Last updated: October 2026"
+privacy.updated: "Last updated: December 2026"
 privacy.controller.title: "Data controller"
 privacy.controller.p1: "The data controller is the La Plage Digitale association, 13 rue Jacques Peirotes, 67000 Strasbourg, France, represented by its President, Simon THIERRY."
 privacy.controller.p2: "For any question about your data: contact@laplagedigitale.fr."
@@ -191,8 +191,13 @@ privacy.analytics.title: "Analytics, with your agreement"
 privacy.analytics.p1: "To understand which pages are read, we use the analytics tool built into our platform, which runs on our own server. It sets no cookies, uses no fingerprinting techniques and sends no data to any third party: no Google Analytics, no advertising pixels. It only starts once you agree, which we ask on your first visit."
 privacy.analytics.p2: "It records page views, the referring page, campaign parameters (UTM) and device type. Visits are grouped using a pseudonymous identifier calculated on the server from the date, IP address and browser, which changes every day; the IP address is not stored."
 privacy.analytics.p3: "Without your agreement, no visit is measured. If your browser sends a “Global Privacy Control” or “Do Not Track” signal, nothing is measured either, even after you agree. Your choice is kept in your browser for 180 days, then we ask again. Statistics are deleted automatically after 365 days, and the Legal notice and Privacy pages are not measured."
-privacy.accounts.title: "Editorial team accounts"
-privacy.accounts.p1: "Only members of the La Plage Digitale team have an account, created by an administrator, to publish blog news: the website offers no public sign-up. For these accounts we store the name, email address, an irreversibly hashed password and the session information needed to sign in."
+privacy.accounts.title: "Accounts, Member Area and administration"
+privacy.accounts.p1: "The website offers no public sign-up: every account is opened by an administrator, by invitation, for the association’s team (administration, editorial) and for coworkers (Member Area). For these accounts we store the name, email address, an irreversibly hashed password, the session information needed to sign in and, for accounts that turn it on (compulsory for administrators), the two-step verification secret."
+privacy.accounts.p2: "The Member Area shows each coworker their invoices, their SEPA direct-debit mandate and their Flex attendance, taken from Pennylane, our accounting and invoicing software, as well as the addresses they want their invoices sent to, which they can change and which are passed on to Pennylane. Legal basis: the performance of our contract (article 6.1 b GDPR) and our accounting obligations (article 6.1 c)."
+privacy.flex.title: "Flex sign-up"
+privacy.flex.p1: "The Flex sign-up form collects your first and last name, email address, phone number, billing address, where relevant your company, its SIRET and VAT number, your first visit and whether you wish to join the association. We use them to open a customer account for you in Pennylane, to invoice your days and to invite you to the Member Area, once the team has approved the sign-up. Legal basis: pre-contractual steps and the performance of the contract (article 6.1 b GDPR)."
+privacy.profiles.title: "Public profile (Community page)"
+privacy.profiles.p1: "Each member may, if they wish, publish a profile on the website’s Community page: display name, photo, activity, company, website, roles at the Plage and a testimonial. Nothing is published without their express agreement, given in their Member Area, followed by the team’s approval; they can take it down at any time. Once published, the profile is visible to everyone and may be picked up by search engines. Legal basis: your consent (article 6.1 a GDPR)."
 privacy.cookies.title: "Cookies"
 privacy.cookies.p1: "This website sets no advertising, profiling or analytics cookies. Only strictly necessary items are kept in your browser: the session cookie of people signed in to the member area or the administration, and your choice about audience measurement."
 privacy.cookies.p2: "These technical items are exempt from consent under French data protection law (Article 82 of the Loi Informatique et Libertés). The banner shown on your first visit is about audience measurement only."
@@ -201,9 +206,9 @@ privacy.thirdparty.p1: "The website embeds no third-party content: the Practical
 privacy.thirdparty.p2: "Links to HelloAsso (membership) and to our social networks lead to third-party services governed by their own privacy policies. We do not pass any data to them."
 privacy.recipients.title: "Recipients and hosting"
 privacy.recipients.p1: "Your data is accessible only to authorised members of the La Plage Digitale team. It is never sold, rented or transferred for commercial purposes."
-privacy.recipients.p2: "The website and its database are hosted by our technical processor, Scalingo SAS (Strasbourg), within the European Union. No data is transferred outside the European Union."
+privacy.recipients.p2: "We use the following processors: Scalingo SAS (Strasbourg), which hosts the website and its database within the European Union; Pennylane (Paris), our accounting and invoicing software; our email delivery provider, for account messages (invitation, password). The team also uses Notion (the association’s membership base and tools) and Slack (internal messaging), two services established in the United States: the data held there (names and contact details of team members and association members) is transferred outside the European Union, under the safeguards the GDPR provides (EU–US Data Privacy Framework or the European Commission’s standard contractual clauses)."
 privacy.retention.title: "Retention periods"
-privacy.retention.p1: "Contact form messages: 3 years from our last exchange, then deleted. · Visit statistics: 365 days, then deleted automatically. · Team accounts: for as long as the person contributes to the website, then deleted."
+privacy.retention.p1: "Contact form messages: 3 years from our last exchange, then deleted. · Visit statistics: 365 days, then deleted automatically. · Accounts: for as long as the person is on the team or remains a coworker, then deleted. · Flex sign-ups: 3 years after the last visit. · Invoices and accounting records: 10 years, as French commercial law requires. · Public profile: until the member takes it down or their account ends."
 privacy.security.title: "Security"
 privacy.security.p1: "Connections to the website are encrypted (HTTPS), passwords are hashed and access to data is restricted to authorised people. As no method of transmission or storage is infallible, we undertake to inform you as soon as possible should an incident affect your data, in accordance with the GDPR."
 privacy.rights.title: "Your rights"
@@ -305,7 +310,7 @@ account.email.error: "The address could not be changed. Check it and try again."
 account.password: Password
 account.password.current: Current password
 account.password.new: New password
-account.password.rule: At least 8 characters.
+account.password.rule: At least 12 characters.
 account.password.revoke: Sign out my other devices
 account.password.submit: Change password
 account.password.saved: Password changed.
@@ -321,6 +326,11 @@ auth.title: Sign in
 auth.subtitle: "Your account is opened by the La Plage Digitale team. No account yet? Write to us."
 auth.submit: Sign in
 auth.back: ← Back to the site
+auth.code.title: Verification code
+auth.code.subtitle: "Enter the 6-digit code from your authenticator app."
+auth.code.submit: Confirm
+auth.code.backup: "Lost your phone? A recovery code stands in for it, once."
+auth.code.backup.submit: Use a recovery code
 
 # ── Spaces ── /app, where /connexion sends every session.
 spaces.title: My spaces
@@ -1097,8 +1107,9 @@ profile.role.coworker-nomade: "Nomad coworker"
 profile.role.flexeur: "Flex coworker"
 profile.role.benevole: "Volunteer"
 profile.portal.title: "My public profile"
-profile.portal.intro: "What the website's Community page shows about you. Nothing is published until you switch on « Appear on the Community page », and you can take it down at any time."
+profile.portal.intro: "What the website's Community page shows about you. Nothing is published until you switch on « Appear on the Community page » and the team has read it, and you can take it down at any time."
 profile.portal.hidden: "The team has hidden your profile: it does not appear on the Community page. Write to contact@laplagedigitale.fr to talk about it."
+profile.portal.pending: "Your profile is waiting for the team's approval: it will appear on the Community page as soon as they have read it."
 profile.portal.form.title: "My profile"
 profile.portal.none: "Your public profile has not been created yet. Write to contact@laplagedigitale.fr and we'll take care of it."
 profile.portal.visible: "Appear on the Community page"
@@ -1107,7 +1118,6 @@ profile.portal.display_name.help: "Your first and last name, or just your first 
 profile.portal.photo.help: "A photo of you, ideally square (JPG, PNG or WebP, 3 MB max)."
 profile.portal.title.help: "In a few words: your job or your project."
 profile.portal.title.placeholder: "Freelance designer, web developer…"
-profile.portal.roles.help: "Tick everything that applies."
 profile.portal.testimonial.help: "What La Plage brings you, in 600 characters at most."
 profile.portal.preview: "Preview"
 profile.portal.preview.note: "The preview shows what is saved: save to update it."

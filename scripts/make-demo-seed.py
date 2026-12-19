@@ -1757,6 +1757,8 @@ def build_events():
             registration_url=e.get("url"), published=bool(e.get("published")), source="slack", event_key=e["key"])
 # ─── public profiles (page Communauté) ──────────────────────────────────────
 # One per member, as public-profile-on-member files them; a few switched on.
+# Every one switched on is approved by the team but Nora's, which waits in the
+# « À valider » tab.
 # key: (title, roles, testimonial, visible, hidden_by_admin, sort_order)
 PUBLIC_PROFILES = {
     "admin": ("Coordination du lieu", ["salarie", "coworker-fixe"], None, True, False, 10),
@@ -1778,7 +1780,7 @@ def build_public_profiles():
         title, roles, quote, visible, hidden, order = PUBLIC_PROFILES.get(key, (None, [], None, False, False, 100))
         rec("public_profiles", key, member=ref("members", key), member_email=email, display_name=name,
             title=title, roles=roles or None, testimonial=quote, visible=visible, hidden_by_admin=hidden,
-            sort_order=order, source="app",
+            approved=visible and key != "nora", sort_order=order, source="app",
             # what public-profile-rank writes
             role_rank=1 if "bureau" in roles else 2 if "membre-ca" in roles else 3 if "salarie" in roles else 4)
 

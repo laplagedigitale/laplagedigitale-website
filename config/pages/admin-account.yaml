@@ -1,5 +1,6 @@
 # Page: admin-account — the editor or admin's own account: display name, password,
-# sign-out (the shared account-forms template).
+# sign-out (the shared account-forms template), and two-step verification,
+# which an admin must turn on before reaching anything else (auth.yaml).
 name: admin-account
 path: /administration/compte
 sitemap: false
@@ -26,5 +27,31 @@ components:
             children:
               - { type: text, element: h1, content: $t:account.title, props: { className: 'text-3xl font-bold text-navy' } }
               - { type: text, element: p, content: $t:account.signedInAs, props: { className: 'text-text-muted mt-2' } }
+
+          # Two-step verification: compulsory for admins (auth.twoFactor.required
+          # sends an admin without it here and nowhere else), optional for editors.
+          # The condition is read when the page is served, so each form comes
+          # back here to turn the card over.
+          - type: card
+            props:
+              className: 'p-6 space-y-4 max-w-5xl'
+            children:
+              - { type: text, element: h2, content: Vérification en deux étapes, props: { className: 'text-xl font-semibold text-navy' } }
+              - type: text
+                element: p
+                content: "Activée : à chaque connexion, après le mot de passe, le code de ton application d'authentification."
+                visibility: { when: authenticated, condition: { field: $user.twoFactorEnabled, operator: eq, value: true } }
+                props: { className: 'text-sm text-text-muted' }
+              - type: form
+                visibility: { when: authenticated, condition: { field: $user.twoFactorEnabled, operator: eq, value: true } }
+                action: { type: auth, method: regenerateBackupCodes, submitLabel: Nouveaux codes de secours, onSuccess: { navigate: /administration/compte } }
+              - type: text
+                element: p
+                content: "Obligatoire pour les comptes admin : ils lisent les finances et les données des membres. Installe une application d'authentification (Google Authenticator, Authy, 1Password…), active ci-dessous, scanne le QR code puis saisis le premier code. Garde les codes de secours : ils remplacent le téléphone perdu. L'activation déconnecte tes autres appareils et révoque tes clés API."
+                visibility: { when: authenticated, condition: { field: $user.twoFactorEnabled, operator: eq, value: false } }
+                props: { className: 'text-sm text-text-muted' }
+              - type: form
+                visibility: { when: authenticated, condition: { field: $user.twoFactorEnabled, operator: eq, value: false } }
+                action: { type: auth, method: enableTwoFactor, submitLabel: Activer la vérification en deux étapes, onSuccess: { navigate: /administration/compte } }
 
           - component: account-forms

@@ -1,8 +1,8 @@
 # Form: flex-signup — the public first-visit sign-up to Flex, embedded on /flex.
 # It replaces the Notion page and the paper sign-up at the reception desk.
 #
-# Declared like `contact`: flex_signups is write-only for visitors (create:
-# all, no read), and only a declared form draws its fields for a reader who may
+# Declared like `contact`: visitors write flex_signups through this form only
+# (the table grants them nothing), and only a declared form draws its fields for a reader who may
 # not read the table back. Nothing is created but the row: an admin presses
 # « Valider » on /administration/inscriptions-flex, and flex-signup-validate creates the
 # Pennylane customer and invites the person as a coworker.

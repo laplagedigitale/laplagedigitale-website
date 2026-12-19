@@ -4,7 +4,10 @@
 # at the latest 15 minutes after their members row exists.
 #
 #   1. link    — a member not yet linked is linked to the Pennylane customer
-#                whose emails include the member's login email. Exactly one
+#                whose FIRST address is the member's login email (a coworker
+#                adds further invoice recipients through update-billing-emails,
+#                which keeps their own login first: an address someone else
+#                added must never link its owner to that customer). Exactly one
 #                match links it; none or several marks the row not_found for
 #                an admin to settle (set pennylane_customer_id and
 #                match_status: manual, which this step then leaves alone).
@@ -66,11 +69,14 @@ actions:
       code: |
         async function execute(context) {
           const norm = (s: unknown) => String(s ?? '').trim().toLowerCase()
+          // Link on a customer's first address only; the others are invoice
+          // recipients a coworker may have added, kept to explain a not_found.
           const byEmail = new Map<string, string[]>()
+          const asRecipient = new Map<string, string[]>()
           for (const c of context.inputData.customers ?? []) {
-            for (const e of new Set<string>((c.emails ?? []).map(norm))) {
-              if (e) byEmail.set(e, [...(byEmail.get(e) ?? []), String(c.id)])
-            }
+            const all = (c.emails ?? []).map(norm).filter(Boolean)
+            if (all[0]) byEmail.set(all[0], [...(byEmail.get(all[0]) ?? []), String(c.id)])
+            for (const e of new Set<string>(all.slice(1))) asRecipient.set(e, [...(asRecipient.get(e) ?? []), String(c.id)])
           }
           const updates: any[] = []
           const linked: any[] = []
@@ -86,7 +92,8 @@ actions:
               linked.push({ id: String(m.id), email: m.email, customerId: ids[0] })
               context.log.info(`${m.email}: linked to Pennylane customer ${ids[0]}`)
             } else {
-              context.log.warn(`${m.email}: ${ids.length} Pennylane customers carry this email`)
+              const extra = asRecipient.get(norm(m.email)) ?? []
+              context.log.warn(`${m.email}: ${ids.length} Pennylane customers have this as first address` + (extra.length ? `; an extra invoice recipient on ${extra.join(', ')} — link by hand if right` : ''))
               if (m.match_status !== 'not_found') updates.push({ email: m.email, pennylane_customer_id: '', match_status: 'not_found' })
             }
           }

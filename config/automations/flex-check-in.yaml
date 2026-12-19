@@ -27,6 +27,10 @@ trigger:
   type: record
   table: checkins
   events: [create]
+# One run at a time: two check-ins posted at once would each read « no other
+# row today » and both be kept, so both billed.
+concurrency:
+  limit: 1
 actions:
   # The member's recent rows; the day is compared in code (the new row may not
   # carry its date yet).

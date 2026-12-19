@@ -6,6 +6,25 @@
 
 strategies:
   - type: emailAndPassword
+    # 12, not the engine's 8: an admin account reads every member's and the
+    # association's finances. Existing passwords keep working; the rule bites
+    # on the next change.
+    minPasswordLength: 12
+
+# Two-step verification (authenticator app), compulsory for admins: an admin
+# without it reaches only /administration/compte, where the card turns it on.
+# Turning it on revokes the account's API keys (re-mint INVITE_API_KEY and the
+# team's MCP key afterwards) and signs out its other sessions. Optional for
+# everyone else. The code step after the password is /connexion/code.
+twoFactor:
+  issuer: La Plage Digitale
+  backupCodes: true
+  required: { enrolPage: /administration/compte, roles: [admin] }
+
+# No « delete my account now » door: erasing an account erases every record it
+# authored (a coworker's check-ins not yet invoiced, an admin's contacts or
+# deadlines). The scheduled deletion, after a 7-day grace period, stays.
+immediateAccountDeletion: false
 
 # Nobody signs themselves up on a public marketing site — admins create users.
 allowSignUp: false

@@ -180,7 +180,7 @@ privacy.meta.description: "Comment La Plage Digitale traite vos données : formu
 privacy.eyebrow: "Vos données"
 privacy.title: "Politique de confidentialité"
 privacy.lead: "Nous collectons le strict nécessaire, nous ne revendons rien et nous n’utilisons aucun traceur publicitaire. Voici, en clair, ce que le site laplagedigitale.fr fait de vos données."
-privacy.updated: "Dernière mise à jour : octobre 2026"
+privacy.updated: "Dernière mise à jour : décembre 2026"
 privacy.controller.title: "Responsable du traitement"
 privacy.controller.p1: "Le responsable du traitement est l’association La Plage Digitale, 13 rue Jacques Peirotes, 67000 Strasbourg, représentée par son président, Simon THIERRY."
 privacy.controller.p2: "Pour toute question relative à vos données : contact@laplagedigitale.fr."
@@ -192,8 +192,13 @@ privacy.analytics.title: "Mesure d’audience, avec votre accord"
 privacy.analytics.p1: "Pour savoir quelles pages sont consultées, nous utilisons l’outil de statistiques intégré à notre plateforme, qui fonctionne sur notre propre serveur. Il ne dépose aucun cookie, n’utilise aucune technique d’empreinte (fingerprinting) et ne transmet aucune donnée à un tiers : pas de Google Analytics, pas de pixel publicitaire. Il ne démarre qu’après votre accord, demandé à votre première visite."
 privacy.analytics.p2: "Il enregistre les pages vues, la page de provenance, les paramètres de campagne (UTM) et le type d’appareil. Les visites sont regroupées au moyen d’un identifiant pseudonyme calculé sur le serveur à partir de la date, de l’adresse IP et du navigateur, qui change chaque jour ; l’adresse IP n’est pas stockée."
 privacy.analytics.p3: "Sans accord de votre part, aucune visite n’est mesurée. Si votre navigateur envoie le signal « Global Privacy Control » ou « Do Not Track », rien n’est mesuré non plus, même après un accord. Votre choix est conservé dans votre navigateur pendant 180 jours, puis la question vous est reposée. Les statistiques sont supprimées automatiquement au bout de 365 jours, et les pages Mentions légales et Confidentialité ne sont pas mesurées."
-privacy.accounts.title: "Comptes de l’équipe éditoriale"
-privacy.accounts.p1: "Seuls les membres de l’équipe de La Plage Digitale disposent d’un compte, créé par un administrateur, pour publier les actualités du blog : le site ne propose pas d’inscription au public. Pour ces comptes, nous conservons le nom, l’adresse e-mail, un mot de passe haché de manière irréversible et les informations de session nécessaires à la connexion."
+privacy.accounts.title: "Comptes, Espace Membre et administration"
+privacy.accounts.p1: "Le site ne propose pas d’inscription au public : chaque compte est ouvert par un administrateur, sur invitation, pour l’équipe de l’association (administration, rédaction) et pour les coworkers (Espace Membre). Pour ces comptes, nous conservons le nom, l’adresse e-mail, un mot de passe haché de manière irréversible, les informations de session nécessaires à la connexion et, pour les comptes qui l’activent (obligatoire pour les administrateurs), le secret de vérification en deux étapes."
+privacy.accounts.p2: "L’Espace Membre affiche à chaque coworker ses factures, son mandat de prélèvement SEPA et ses présences Flex, repris de notre logiciel de comptabilité et de facturation Pennylane, ainsi que les adresses auxquelles il souhaite recevoir ses factures, qu’il peut modifier et qui sont transmises à Pennylane. Base légale : l’exécution du contrat qui nous lie (article 6.1 b du RGPD) et nos obligations comptables (article 6.1 c)."
+privacy.flex.title: "Inscription au Flex"
+privacy.flex.p1: "Le formulaire d’inscription au Flex recueille vos nom et prénom, votre adresse e-mail, votre téléphone, votre adresse de facturation, le cas échéant votre entreprise, son SIRET et son numéro de TVA, votre première venue et votre souhait d’adhérer à l’association. Ces données servent à vous ouvrir un compte client dans Pennylane, à vous facturer vos journées et à vous inviter dans l’Espace Membre, une fois l’inscription validée par l’équipe. Base légale : les mesures précontractuelles et l’exécution du contrat (article 6.1 b du RGPD)."
+privacy.profiles.title: "Profil public (page Communauté)"
+privacy.profiles.p1: "Chaque membre peut, s’il le souhaite, publier un profil sur la page Communauté du site : nom affiché, photo, activité, entreprise, site web, rôles à la Plage et témoignage. Rien n’est publié sans son accord exprès, donné dans son Espace Membre, puis la validation de l’équipe ; il peut le retirer à tout moment. Une fois publié, le profil est visible de tous et peut être repris par les moteurs de recherche. Base légale : votre consentement (article 6.1 a du RGPD)."
 privacy.cookies.title: "Cookies"
 privacy.cookies.p1: "Le site ne dépose aucun cookie publicitaire, de profilage ou de mesure d’audience. Seuls des éléments strictement nécessaires sont conservés dans votre navigateur : le cookie de session des personnes connectées à l’Espace Membre ou à l’administration, et votre choix concernant la mesure d’audience."
 privacy.cookies.p2: "Ces éléments techniques sont exemptés de consentement (article 82 de la loi Informatique et Libertés). Le bandeau affiché à votre première visite porte uniquement sur la mesure d’audience."
@@ -202,9 +207,9 @@ privacy.thirdparty.p1: "Le site n’intègre aucun contenu de tiers : la page In
 privacy.thirdparty.p2: "Les liens vers HelloAsso (adhésion) et vers nos réseaux sociaux mènent à des services tiers soumis à leurs propres politiques de confidentialité. Nous ne leur transmettons aucune donnée."
 privacy.recipients.title: "Destinataires et hébergement"
 privacy.recipients.p1: "Vos données ne sont accessibles qu’aux membres habilités de l’équipe de La Plage Digitale. Elles ne sont ni vendues, ni louées, ni cédées à des fins commerciales."
-privacy.recipients.p2: "Le site et sa base de données sont hébergés par notre sous-traitant technique Scalingo SAS (Strasbourg), au sein de l’Union européenne. Aucune donnée n’est transférée hors de l’Union européenne."
+privacy.recipients.p2: "Nous faisons appel aux sous-traitants suivants : Scalingo SAS (Strasbourg), qui héberge le site et sa base de données dans l’Union européenne ; Pennylane (Paris), notre logiciel de comptabilité et de facturation ; notre prestataire d’envoi d’e-mails, pour les messages liés aux comptes (invitation, mot de passe). L’équipe utilise aussi Notion (base des adhérents et outils de l’association) et Slack (messagerie interne), deux services établis aux États-Unis : les données qui y figurent (noms et coordonnées des membres de l’équipe et des adhérents) sont transférées hors de l’Union européenne, dans le cadre des garanties prévues par le RGPD (Data Privacy Framework UE–États-Unis ou clauses contractuelles types de la Commission européenne)."
 privacy.retention.title: "Durées de conservation"
-privacy.retention.p1: "Messages du formulaire de contact : 3 ans à compter de notre dernier échange, puis suppression. · Statistiques de visite : 365 jours, puis suppression automatique. · Comptes de l’équipe : tant que la personne contribue au site, puis suppression."
+privacy.retention.p1: "Messages du formulaire de contact : 3 ans à compter de notre dernier échange, puis suppression. · Statistiques de visite : 365 jours, puis suppression automatique. · Comptes : tant que la personne fait partie de l’équipe ou reste coworker, puis suppression. · Inscriptions au Flex : 3 ans après la dernière venue. · Factures et pièces comptables : 10 ans, comme l’exige le Code de commerce. · Profil public : jusqu’à son retrait par le membre ou la fin de son compte."
 privacy.security.title: "Sécurité"
 privacy.security.p1: "Les échanges avec le site sont chiffrés (HTTPS), les mots de passe sont hachés et l’accès aux données est réservé aux personnes habilitées. Aucune méthode de transmission ou de stockage n’étant infaillible, nous nous engageons à vous informer dans les meilleurs délais si un incident venait à affecter vos données, conformément au RGPD."
 privacy.rights.title: "Vos droits"
@@ -306,7 +311,7 @@ account.email.error: "L'adresse n'a pas pu être changée. Vérifie-la et réess
 account.password: Mot de passe
 account.password.current: Mot de passe actuel
 account.password.new: Nouveau mot de passe
-account.password.rule: Au moins 8 caractères.
+account.password.rule: Au moins 12 caractères.
 account.password.revoke: Déconnecter mes autres appareils
 account.password.submit: Changer le mot de passe
 account.password.saved: Mot de passe modifié.
@@ -322,6 +327,11 @@ auth.title: Connexion
 auth.subtitle: "Ton compte est ouvert par l'équipe de La Plage Digitale. Pas encore de compte ? Écris-nous."
 auth.submit: Se connecter
 auth.back: ← Retour au site
+auth.code.title: Code de vérification
+auth.code.subtitle: "Saisis le code à 6 chiffres de ton application d'authentification."
+auth.code.submit: Valider
+auth.code.backup: "Téléphone perdu ? Un code de secours le remplace, une fois."
+auth.code.backup.submit: Utiliser un code de secours
 
 # ── Spaces ── /app, where /connexion sends every session.
 spaces.title: Mes espaces
@@ -1098,8 +1108,9 @@ profile.role.coworker-nomade: "Coworker nomade"
 profile.role.flexeur: "Flexeur·se"
 profile.role.benevole: "Bénévole"
 profile.portal.title: "Mon profil public"
-profile.portal.intro: "Ce que la page Communauté du site montre de toi. Rien n'est publié tant que tu n'as pas activé « Apparaître sur la page Communauté », et tu peux le retirer à tout moment."
+profile.portal.intro: "Ce que la page Communauté du site montre de toi. Rien n'est publié tant que tu n'as pas activé « Apparaître sur la page Communauté » et que l'équipe ne l'a pas relu, et tu peux le retirer à tout moment."
 profile.portal.hidden: "L'équipe a masqué ton profil : il n'apparaît pas sur la page Communauté. Écris-nous à contact@laplagedigitale.fr pour en parler."
+profile.portal.pending: "Ton profil attend la validation de l'équipe : il paraîtra sur la page Communauté dès qu'elle l'aura relu."
 profile.portal.form.title: "Mon profil"
 profile.portal.none: "Ton profil public n'est pas encore créé. Écris-nous à contact@laplagedigitale.fr et on s'en occupe."
 profile.portal.visible: "Apparaître sur la page Communauté"
@@ -1108,7 +1119,6 @@ profile.portal.display_name.help: "Ton prénom et ton nom, ou ton prénom seul."
 profile.portal.photo.help: "Une photo de toi, carrée de préférence (JPG, PNG ou WebP, 3 Mo maximum)."
 profile.portal.title.help: "En quelques mots : ton métier ou ton projet."
 profile.portal.title.placeholder: "Graphiste indépendante, développeur web…"
-profile.portal.roles.help: "Coche tout ce qui te concerne."
 profile.portal.testimonial.help: "Ce que La Plage t'apporte, en 600 caractères maximum."
 profile.portal.preview: "Aperçu"
 profile.portal.preview.note: "L'aperçu montre ce qui est enregistré : enregistre pour le mettre à jour."

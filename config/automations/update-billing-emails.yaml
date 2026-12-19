@@ -3,16 +3,21 @@
 # sent to; this run writes them to their Pennylane customer (`emails`, which
 # Pennylane sends invoices to) and then to members.billing_emails.
 #
-# A run started by hand reads and writes as the person who started it, so the
-# member read below is the caller's own row (row-level rule on email), and the
-# Pennylane customer id never comes from the browser. The login email is always
+# A run started by hand reads and writes as the person who started it, and a
+# manual run is not told who that is. So the form sends the member row's
+# address (`email`, a hidden field filled from the page's own row) and the
+# member read filters on it, as request-mandate does: row-level rules let an
+# admin read every row, so the unfiltered read took the FIRST member and
+# rewrote someone else's recipients. For a coworker the rules still apply:
+# naming another address reads no row and is refused. The Pennylane customer
+# id never comes from the browser. The login email is always
 # kept in the list: pennylane-sync and flex-signup-validate find a member's
 # customer by it. Refused when the account is not linked yet, when an address
 # is not one, or past 5 addresses. Every outcome returns `message`, which the
 # form shows inline.
 #
 # On demand: POST /api/automations/update-billing-emails/trigger with
-# {"emails": "a@x.fr\nb@y.fr"} (newlines, commas or semicolons).
+# {"email": "<your login>", "emails": "a@x.fr\nb@y.fr"} (newlines, commas or semicolons).
 name: update-billing-emails
 trigger:
   type: manual
@@ -20,12 +25,18 @@ trigger:
   requiredRole: coworker
   inputSchema:
     emails: { type: string }
+    email: { type: string }
 timeout: 60000
 actions:
   - name: me
     type: record
     operator: list
-    props: { table: members, limit: 1 }
+    props:
+      table: members
+      filter:
+        conditions:
+          - { field: email, operator: equals, value: '{{trigger.input.email}}' }
+      limit: 1
   - name: update
     type: code
     operator: runTypescript
@@ -34,14 +45,21 @@ actions:
       inputData:
         me: '{{steps.me.records}}'
         emails: '{{trigger.input.emails}}'
+        email: '{{trigger.input.email}}'
       code: |
         async function execute(context) {
           const norm = (s: unknown) => String(s ?? '').trim().toLowerCase()
           const me: any = (context.inputData.me ?? [])[0]
+          if (!norm(context.inputData.email)) {
+            return { ok: 'no', message: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.' }
+          }
           if (!me || !me.pennylane_customer_id) {
             return { ok: 'no', message: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.' }
           }
           const login = norm(me.email)
+          // The login address stays first: pennylane-sync and flex-signup-validate
+          // link a member only through a customer's FIRST address, so an address
+          // added here can never link someone else to this customer.
           const typed = String(context.inputData.emails ?? '').split(/[\s,;]+/).map(norm).filter(Boolean)
           const bad = typed.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
           if (bad.length > 0) {

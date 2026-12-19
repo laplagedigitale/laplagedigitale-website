@@ -1,0 +1,55 @@
+# Page: connexion-code — the second step of a sign-in with two-step
+# verification (compulsory for admins): the authenticator code, or one of the
+# recovery codes. Same layout as /connexion. Not indexed.
+#
+# Then on to /app (app-landing.yaml), which sends each role
+# to its own space: coworker → /espace-membre, admin → /administration, editor
+# → /administration/contenu. Accounts are opened by an admin invitation; there
+# is no sign-up form on purpose (allowSignUp: false). An account with two-step
+# verification (every admin) goes on to /connexion/code for its code.
+name: connexion-code
+path: /connexion/code
+sitemap: false
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Code de vérification — La Plage Digitale"
+  description: "Connexion à l'Espace Membre et à l'administration de La Plage Digitale."
+  noindex: true
+components:
+  - type: container
+    element: section
+    props:
+      className: 'min-h-screen grid lg:grid-cols-2 bg-background'
+    children:
+      - type: container
+        element: aside
+        props:
+          className: 'hidden lg:flex flex-col justify-between bg-navy text-white p-12'
+        children:
+          - type: image
+            props: { src: /brand/logo-blanc.svg, alt: La Plage Digitale, className: 'h-16 w-auto self-start' }
+          - type: container
+            children:
+              - { type: text, element: p, content: $t:auth.kicker, props: { className: '[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-orange-300 mb-4' } }
+              - { type: text, element: p, content: $t:auth.pitch, props: { className: '[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] font-bold leading-tight text-white max-w-md' } }
+          - { type: text, element: p, content: 'Connecter · Innover · Entreprendre', props: { className: '[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-navy-150' } }
+      - type: container
+        props:
+          className: 'flex items-center justify-center p-6 sm:p-12'
+        children:
+          - type: container
+            props:
+              className: 'w-full max-w-sm'
+            children:
+              - { type: image, props: { src: /brand/logo-couleurs.svg, alt: La Plage Digitale, className: 'lg:hidden h-12 w-auto mb-8' } }
+              - { type: text, element: h1, content: $t:auth.code.title, props: { className: '[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy mb-2' } }
+              - { type: text, element: p, content: $t:auth.code.subtitle, props: { className: '[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mb-8' } }
+              - type: form
+                action: { type: auth, method: verifyTwoFactor, factor: totp, submitLabel: $t:auth.code.submit, onSuccess: { type: navigate, navigate: /app } }
+              - { type: text, element: p, content: $t:auth.code.backup, props: { className: '[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mt-8 mb-2' } }
+              - type: form
+                action: { type: auth, method: verifyTwoFactor, factor: backupCode, submitLabel: $t:auth.code.backup.submit, onSuccess: { type: navigate, navigate: /app } }
+              - type: link
+                content: $t:auth.back
+                props: { href: $t:href.home, className: 'inline-block mt-8 [font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted hover:text-navy' }

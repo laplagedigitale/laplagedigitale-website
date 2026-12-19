@@ -11,6 +11,7 @@ records:
     - coworker-fixe
     visible: true
     hidden_by_admin: false
+    approved: true
     sort_order: 10
     source: app
     role_rank: 3
@@ -26,6 +27,7 @@ records:
     testimonial: Je suis arrivée pour un bureau, je suis restée pour les gens. Le Conseil de la Plage du jeudi est devenu mon rendez-vous du mois.
     visible: true
     hidden_by_admin: false
+    approved: true
     sort_order: 10
     source: app
     role_rank: 1
@@ -39,6 +41,7 @@ records:
     - coworker-fixe
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -54,6 +57,7 @@ records:
     testimonial: Ici, un voisin de bureau peut devenir un client, un associé ou un ami. Souvent les trois.
     visible: true
     hidden_by_admin: false
+    approved: true
     sort_order: 20
     source: app
     role_rank: 2
@@ -64,6 +68,7 @@ records:
     display_name: Julien Weber
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -79,6 +84,7 @@ records:
     testimonial: L'accès 24 h/24 colle à mes horaires de freelance, et il y a toujours quelqu'un pour relire une ligne de code.
     visible: true
     hidden_by_admin: false
+    approved: true
     sort_order: 100
     source: app
     role_rank: 4
@@ -89,6 +95,7 @@ records:
     display_name: Mehdi Benali
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -103,6 +110,7 @@ records:
     testimonial: Le meilleur café de la Krutenau, et des Mardis gourmands qui tiennent leurs promesses.
     visible: true
     hidden_by_admin: true
+    approved: true
     sort_order: 100
     source: app
     role_rank: 4
@@ -116,6 +124,7 @@ records:
     - flexeur
     visible: true
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -126,6 +135,7 @@ records:
     display_name: Théo Muller
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -136,6 +146,7 @@ records:
     display_name: Anaïs Gerber
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -146,6 +157,7 @@ records:
     display_name: Paul Wagner
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -156,6 +168,7 @@ records:
     display_name: Équipe EcoTech Rhin
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -166,6 +179,7 @@ records:
     display_name: Solenne Arnaud
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -176,6 +190,7 @@ records:
     display_name: Marc Dubois
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4
@@ -186,6 +201,7 @@ records:
     display_name: Yasmine Belkacem
     visible: false
     hidden_by_admin: false
+    approved: false
     sort_order: 100
     source: app
     role_rank: 4

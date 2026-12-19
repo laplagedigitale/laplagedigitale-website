@@ -1,8 +1,8 @@
 # Table: flex_signups — the public « Je m'inscris au Flex » form on /flex,
 # replacing the Notion page and the sign-up at the reception desk.
 #
-# Write-only for visitors, like `leads`: anyone may submit, nobody but admins
-# reads. A submission creates no account. An admin reviews it in
+# Visitors submit through the declared form `flex-signup` only, like `leads`;
+# nobody but admins reads. A submission creates no account. An admin reviews it in
 # /administration/inscriptions-flex and presses « Valider », which runs flex-signup-validate:
 # it finds or creates the Pennylane customer, links the members row to it,
 # invites the person as a coworker, then sets `status` to `invited` and keeps
@@ -105,6 +105,9 @@ fields:
       - { value: half, label: $t:flex.duration.half, color: '#38bdf8' }
       - { value: later, label: $t:flex.signup.first_visit.later, color: '#94a3b8' }
 
-# Anyone may submit; nobody but admins reads.
+# Visitors write through the declared form only (honeypot, rate limit, the
+# form's required fields; a column the form does not ask for, such as status,
+# keeps its default). No `create: all`: through the records API a visitor
+# could set status, source or the import keys, and skip the form's checks.
 permissions:
-  create: all
+  create: [admin]

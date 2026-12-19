@@ -78,6 +78,10 @@ fields:
       - { value: tally, label: Tally (import) }
   - { id: 15, name: created_at, type: created-at }
   - { id: 16, name: updated_at, type: updated-at }
+  # The team's go-ahead: nothing a member writes reaches the public page until
+  # an admin has read it. A member's edit does not reset it (they keep their
+  # page current); « Masqué par l'équipe » takes a published profile back off.
+  - { id: 17, name: approved, label: Validé par l'équipe, type: checkbox, default: false }
 permissions:
   read: [coworker, admin]
   # Rows are filed by the automations (as the system) or by an admin.
@@ -92,16 +96,19 @@ permissions:
     - { field: title, read: all, write: [coworker, admin] }
     - { field: company, read: all, write: [coworker, admin] }
     - { field: website, read: all, write: [coworker, admin] }
-    - { field: roles, read: all, write: [coworker, admin] }
+    # Bureau, CA, salarié·e rank a profile first on a public page: the team
+    # sets them, never the member.
+    - { field: roles, read: all, write: [admin] }
     - { field: testimonial, read: all, write: [coworker, admin] }
     - { field: role_rank, read: all, write: [admin] }
     - { field: visible, read: [coworker, admin], write: [coworker, admin] }
     - { field: hidden_by_admin, read: [coworker, admin], write: [admin] }
+    - { field: approved, read: [coworker, admin], write: [admin] }
     - { field: sort_order, read: [admin], write: [admin] }
     - { field: source, read: [admin], write: [admin] }
     - { field: created_at, read: [admin] }
     - { field: updated_at, read: [coworker, admin] }
-# Read: a row its member made public and the team did not hide. The rule
+# Read: a row its member made public, the team approved and did not hide. The rule
 # names no one, which is what lets the public views serve it to a visitor: a
 # rule naming $currentUser (even in one branch of an `or`) keeps no row for a
 # visitor, so « own row OR public » is not possible. Coworkers are exempt, so
@@ -115,6 +122,7 @@ rowLevelPermissions:
       logic: and
       conditions:
         - { field: visible, operator: eq, value: true }
+        - { field: approved, operator: eq, value: true }
         - { field: hidden_by_admin, operator: eq, value: false }
     exemptRoles: [coworker]
   write:
@@ -132,6 +140,7 @@ views:
     filters:
       and:
         - { field: visible, operator: equals, value: true }
+        - { field: approved, operator: equals, value: true }
         - { field: hidden_by_admin, operator: equals, value: false }
     sorts:
       - { field: role_rank, direction: asc }
@@ -145,6 +154,7 @@ views:
     filters:
       and:
         - { field: visible, operator: equals, value: true }
+        - { field: approved, operator: equals, value: true }
         - { field: hidden_by_admin, operator: equals, value: false }
         - { field: testimonial, operator: isNotEmpty }
     sorts:

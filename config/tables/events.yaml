@@ -104,5 +104,13 @@ permissions:
   create: [admin, editor]
   update: [admin, editor]
   delete: [admin, editor]
+  # The bookkeeping columns stay with the team: a visitor reads the event, not
+  # the admin links (room, structure) nor where the import found it.
+  fields:
+    - { field: room, read: [admin, editor], write: [admin, editor] }
+    - { field: organization, read: [admin, editor], write: [admin, editor] }
+    - { field: source, read: [admin, editor], write: [admin, editor] }
+    - { field: source_url, read: [admin, editor], write: [admin, editor] }
+    - { field: event_key, read: [admin, editor], write: [admin, editor] }
 rowLevelPermissions:
   read: { when: { field: published, operator: eq, value: true }, exemptRoles: [editor] }

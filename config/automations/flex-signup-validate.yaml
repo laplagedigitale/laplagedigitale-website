@@ -2,7 +2,7 @@
 # sign-up in /administration/inscriptions-flex. One press does what an admin used
 # to do by hand in three places:
 #
-#   1. customer — the Pennylane customer whose emails include the sign-up's
+#   1. customer — the Pennylane customer whose FIRST address is the sign-up’s
 #                 e-mail is reused; none is created (company customer when the
 #                 sign-up names a company or a SIRET, individual otherwise),
 #                 with the billing address, phone, SIRET and VAT number and
@@ -132,7 +132,9 @@ actions:
             paginate: 'all',
           })
           const customers: any[] = Array.isArray(listed?.data) ? listed.data : (listed?.data?.items ?? [])
-          const byEmail = customers.filter((c: any) => (c.emails ?? []).some((e: unknown) => norm(e) === email))
+          // A customer's first address only: further addresses are invoice
+          // recipients a coworker may add (update-billing-emails), never an identity.
+          const byEmail = customers.filter((c: any) => norm((c.emails ?? [])[0]) === email)
           const byReference = customers.filter((c: any) => text(c.external_reference) === reference)
           const found = [...new Set([...byEmail, ...byReference].map((c: any) => String(c.id)))]
           context.log.info(`${customers.length} Pennylane customers read, ${found.length} carry ${email} or ${reference}`)

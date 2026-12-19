@@ -9,9 +9,10 @@
 # members row) → the list's empty message says to write to the team.
 #
 # The form updates through the table's rules: the row-level write rule keeps a
-# coworker to their own row, and `hidden_by_admin` / `sort_order` are not
-# theirs to write. A save button, not auto-save: the form holds a multi-select
-# (`roles`), which saves in a loop on 0.48.2 when auto-saved.
+# coworker to their own row; `roles`, `approved`, `hidden_by_admin` and
+# `sort_order` are the team's. A profile switched on waits for the team's
+# approval before it reaches the public page (notice below). A save button: a
+# member writes a whole profile, then saves.
 #
 # Every block filters on $currentUser.email on top of the row rule: a coworker
 # may also read the profiles others made public, and an admin bypasses row
@@ -44,6 +45,23 @@ components:
             children:
               - { type: text, element: h1, content: $t:profile.portal.title, props: { className: 'text-3xl font-bold text-navy' } }
               - { type: text, element: p, content: $t:profile.portal.intro, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+
+          # Switched on, not approved yet: say it is waiting for the team.
+          - type: list
+            dataSource:
+              table: public_profiles
+              filter:
+                - { field: member_email, operator: eq, value: $currentUser.email }
+                - { field: visible, operator: eq, value: true }
+                - { field: approved, operator: eq, value: false }
+                - { field: hidden_by_admin, operator: eq, value: false }
+              limit: 1
+            props:
+              className: 'text-sm text-navy max-w-2xl [&_li]:rounded-tile [&_li]:border [&_li]:border-navy/20 [&_li]:bg-blue-100 [&_li]:px-4 [&_li]:py-3'
+            listDisplay:
+              hideWhenEmpty: true
+              itemTemplate:
+                title: $t:profile.portal.pending
 
           # Shown only while the team has hidden the profile.
           - type: list
@@ -86,7 +104,6 @@ components:
                       - { field: title, label: $t:profile.field.title, description: $t:profile.portal.title.help, maxLength: 80, placeholder: $t:profile.portal.title.placeholder }
                       - { field: company, label: $t:profile.field.company, maxLength: 80 }
                       - { field: website, label: $t:profile.field.website, placeholder: 'https://' }
-                      - { field: roles, label: $t:profile.field.roles, description: $t:profile.portal.roles.help }
                       - { field: testimonial, control: textarea, label: $t:profile.field.testimonial, description: $t:profile.portal.testimonial.help, maxLength: 600 }
 
               # What a visitor sees, from the saved row (save to refresh it).

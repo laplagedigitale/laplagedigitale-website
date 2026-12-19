@@ -17,6 +17,10 @@ trigger:
   requiredRole: coworker
   inputSchema:
     email: { type: string }
+# One check at a time: each pages through Pennylane's mandates on the token
+# the syncs share (25 requests / 5 s), so a burst of presses waits in line.
+concurrency:
+  limit: 1
 actions:
   - name: me
     type: record

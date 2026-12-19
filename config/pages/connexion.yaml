@@ -4,7 +4,8 @@
 # A successful sign-in goes to /app (app-landing.yaml), which sends each role
 # to its own space: coworker → /espace-membre, admin → /administration, editor
 # → /administration/contenu. Accounts are opened by an admin invitation; there
-# is no sign-up form on purpose (allowSignUp: false).
+# is no sign-up form on purpose (allowSignUp: false). An account with two-step
+# verification (every admin) goes on to /connexion/code for its code.
 name: connexion
 path: /connexion
 sitemap: false
@@ -44,7 +45,7 @@ components:
               - { type: text, element: h1, content: $t:auth.title, props: { className: '[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy mb-2' } }
               - { type: text, element: p, content: $t:auth.subtitle, props: { className: '[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted mb-8' } }
               - type: form
-                action: { type: auth, method: login, strategy: email, submitLabel: $t:auth.submit, onSuccess: { type: navigate, navigate: /app } }
+                action: { type: auth, method: login, strategy: email, submitLabel: $t:auth.submit, onSuccess: { type: navigate, navigate: /app }, onTwoFactor: { navigate: /connexion/code } }
               - type: link
                 content: $t:auth.back
                 props: { href: $t:href.home, className: 'inline-block mt-8 [font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted hover:text-navy' }

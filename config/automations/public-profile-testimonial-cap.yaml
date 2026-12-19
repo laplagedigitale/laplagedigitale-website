@@ -1,0 +1,34 @@
+# Automation: public-profile-testimonial-cap — keeps a public profile's
+# testimonial to 600 characters, the length the form allows.
+#
+# Why: the cap lives in the form only (a long-text field has no maximum, and a
+# table rule cannot measure a length), so a write through the records API or
+# MCP could put any length on a public page. This run cuts it back at a word
+# boundary and adds « … ». It watches `testimonial` only, so its own write is
+# judged again and left alone.
+name: public-profile-testimonial-cap
+trigger:
+  type: record
+  table: public_profiles
+  events: [create, update]
+  watchFields: [testimonial]
+actions:
+  - name: cap
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        id: '{{trigger.data.record.id}}'
+        testimonial: '{{trigger.data.record.testimonial}}'
+      code: |
+        async function execute(context) {
+          const max = 600
+          const text = String(context.inputData.testimonial ?? '')
+          if ([...text].length <= max) return { outcome: 'unchanged', length: [...text].length }
+          const head = [...text].slice(0, max - 1).join('')
+          const cut = head.lastIndexOf(' ') > max * 0.8 ? head.slice(0, head.lastIndexOf(' ')) : head
+          const capped = cut.trimEnd() + '…'
+          await context.actions.record.update({ table: 'public_profiles', id: String(context.inputData.id), data: { testimonial: capped } })
+          context.log.info(`profile ${context.inputData.id}: testimonial cut from ${[...text].length} to ${[...capped].length} characters`)
+          return { outcome: 'capped', length: [...capped].length }
+        }
