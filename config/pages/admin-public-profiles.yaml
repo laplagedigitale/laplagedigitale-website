@@ -1,0 +1,188 @@
+# Page: admin-public-profiles — « Profils publics », in the Administration's
+# Communauté section: every member's public profile (public_profiles), what
+# the page Communauté shows and what it does not.
+#
+# Members write their profile themselves on /espace-membre/profil-public and
+# decide whether it is shown; the team only moderates, on the profile's page
+# (/administration/profils-publics/:id): « Masqué par l'équipe » takes it off
+# the public page whatever the member chose, and « Ordre » orders the page
+# inside each rank (Bureau, CA, salarié·es, everyone).
+#
+# Three tabs (?onglet=en-ligne|masques|tous): what visitors see now, what the
+# team hid, every row (with the private ones). readOnly: rows are filed by the
+# automations (public-profile-on-member, public-profiles-import).
+name: admin-public-profiles
+path: /administration/profils-publics
+query:
+  onglet:
+    default: en-ligne
+    enum: [en-ligne, masques, tous]
+access: { require: [admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Profils publics — Administration"
+  description: "Les profils publics des membres."
+  noindex: true
+sitemap: false
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - type: flex
+            props: { className: 'flex flex-col sm:flex-row sm:items-start justify-between gap-4' }
+            children:
+              - type: container
+                children:
+                  - { type: text, element: h1, content: Profils publics, props: { className: 'text-3xl font-bold text-navy' } }
+                  - { type: text, element: p, content: "Chaque membre écrit son profil dans son Espace Membre et choisit de l'afficher sur la page Communauté. Ici, l'équipe peut seulement masquer un profil ou changer l'ordre d'affichage.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - type: link
+                content: 'Voir la page Communauté ↗'
+                props:
+                  href: /fr/communaute
+                  target: _blank
+                  rel: noopener
+                  className: 'self-start inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy border border-navy hover:bg-sand transition-colors'
+
+          - type: grid
+            props:
+              className: 'grid grid-cols-1 sm:grid-cols-3 gap-4'
+            children:
+              - type: kpi
+                label: En ligne
+                icon: eye
+                dataSource:
+                  table: public_profiles
+                  filter:
+                    - { field: visible, operator: eq, value: true }
+                    - { field: hidden_by_admin, operator: eq, value: false }
+                kpiAggregate: { function: count }
+              - type: kpi
+                label: Privés (non affichés par le membre)
+                icon: eye-off
+                dataSource:
+                  table: public_profiles
+                  filter:
+                    - { field: visible, operator: eq, value: false }
+                kpiAggregate: { function: count }
+              - type: kpi
+                label: Masqués par l'équipe
+                icon: shield-alert
+                dataSource:
+                  table: public_profiles
+                  filter:
+                    - { field: hidden_by_admin, operator: eq, value: true }
+                kpiAggregate: { function: count }
+
+          - type: tabs
+            defaultTab: $query.onglet
+            panels:
+              - { id: en-ligne, label: En ligne }
+              - { id: masques, label: Masqués par l'équipe }
+              - { id: tous, label: Tous }
+            children:
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Profils en ligne
+                    dataSource:
+                      table: public_profiles
+                      filter:
+                        - { field: visible, operator: eq, value: true }
+                        - { field: hidden_by_admin, operator: eq, value: false }
+                      sort:
+                        - { field: role_rank, direction: asc }
+                        - { field: sort_order, direction: asc }
+                        - { field: display_name, direction: asc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun profil en ligne : la page Communauté affiche pour l'instant son message d'attente."
+                    onRowClick: { type: navigate, path: '/administration/profils-publics/$record.id' }
+                    columns:
+                      - { field: display_name, label: Nom }
+                      - { field: title, label: Activité, truncate: true }
+                      - { field: roles, label: Rôles }
+                      - { field: sort_order, label: Ordre, align: right }
+                      - { field: updated_at, label: Modifié, format: short-date }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Profils masqués
+                    dataSource:
+                      table: public_profiles
+                      filter:
+                        - { field: hidden_by_admin, operator: eq, value: true }
+                      sort:
+                        - { field: display_name, direction: asc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun profil masqué."
+                    onRowClick: { type: navigate, path: '/administration/profils-publics/$record.id' }
+                    columns:
+                      - { field: display_name, label: Nom }
+                      - { field: member_email, label: E-mail }
+                      - { field: title, label: Activité, truncate: true }
+                      - { field: visible, label: Affiché par le membre, format: check-cross }
+                      - { field: updated_at, label: Modifié, format: short-date }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un nom, un e-mail…
+                        props: { aria-label: Rechercher un profil, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-public-profiles, param: q }
+                      - type: filter-bar
+                        publishes: { bindTo: admin-public-profiles }
+                        fieldsFrom: { table: public_profiles }
+                      - type: button
+                        label: Exporter en CSV
+                        variant: outline
+                        size: sm
+                        props: { className: 'sm:ml-auto' }
+                        action: { type: fetch, mode: download, url: '/api/tables/public_profiles/export?format=csv', filename: profils-publics.csv }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Tous les profils
+                    dataSource:
+                      table: public_profiles
+                      bindTo: admin-public-profiles
+                      sharedFilter: {}
+                      sort:
+                        - { field: display_name, direction: asc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun profil : lance public-profiles-import avec {\"backfill\": \"true\"} pour en créer un par membre."
+                    onRowClick: { type: navigate, path: '/administration/profils-publics/$record.id' }
+                    columns:
+                      - { field: display_name, label: Nom }
+                      - { field: member_email, label: E-mail }
+                      - { field: visible, label: Affiché par le membre, format: check-cross }
+                      - { field: hidden_by_admin, label: Masqué, format: check-cross }
+                      - field: source
+                        label: Source
+                        valueLabels:
+                          app: Application
+                          tally: Tally (import)
+                      - { field: updated_at, label: Modifié, format: short-date }

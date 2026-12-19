@@ -179,6 +179,10 @@ tables:
   - $ref: ./config/tables/meetings.yaml
   - $ref: ./config/tables/decisions.yaml
   - $ref: ./config/tables/attendances.yaml
+  # Communauté: each member's public profile (photo, title, roles,
+  # testimonial), written by the member, shown on /fr/communaute when they
+  # switch it on. Visitors read it through its public views only.
+  - $ref: ./config/tables/public-profiles.yaml
 
 buckets:
   $ref: ./config/buckets.yaml
@@ -229,6 +233,8 @@ pages:
   - $ref: ./config/pages/formules-et-tarifs.yaml
   - $ref: ./config/pages/tiers-lieu.yaml
   - $ref: ./config/pages/infos-pratiques.yaml
+  # Les Plagistes: the members' public profiles and testimonials.
+  - $ref: ./config/pages/communaute.yaml
   # Flex: how it works, and the first-visit sign-up.
   - $ref: ./config/pages/flex.yaml
   - $ref: ./config/pages/blog.yaml
@@ -250,6 +256,9 @@ pages:
   - $ref: ./config/pages/admin-member.yaml
   - $ref: ./config/pages/admin-flex-signups.yaml
   - $ref: ./config/pages/admin-flex-signup.yaml
+  # Profils publics: the members' public profiles, and the moderation of one.
+  - $ref: ./config/pages/admin-public-profiles.yaml
+  - $ref: ./config/pages/admin-public-profile.yaml
   # Contacts & adhésions: the two lists, then each new-record page before
   # the :id page it would otherwise be read as.
   - $ref: ./config/pages/admin-contacts.yaml
@@ -319,6 +328,7 @@ pages:
   - $ref: ./config/pages/portal-salles.yaml
   - $ref: ./config/pages/portal-guide.yaml
   - $ref: ./config/pages/portal-communaute.yaml
+  - $ref: ./config/pages/portal-public-profile.yaml
   - $ref: ./config/pages/portal-documents.yaml
   - $ref: ./config/pages/portal-partenaires.yaml
   - $ref: ./config/pages/portal-account.yaml
@@ -377,6 +387,10 @@ automations:
   - $ref: ./config/automations/update-billing-emails.yaml
   # Moves a member's rows to their new address once they confirmed it.
   - $ref: ./config/automations/member-email-sync.yaml
+  # Public profiles: one filed per new member; the backfill and the Tally
+  # import (manual, dry run unless {"dryRun": "false"}).
+  - $ref: ./config/automations/public-profile-on-member.yaml
+  - $ref: ./config/automations/public-profiles-import.yaml
   # Monthly subscriptions with an active mandate → Compte Pro direct debit
   - $ref: ./config/automations/pennylane-direct-debit.yaml
   # Flex: one row per member per day, then the monthly Pennylane invoice
