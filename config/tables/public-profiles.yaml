@@ -90,7 +90,7 @@ permissions:
   delete: [admin]
   fields:
     - { field: member_email, read: [coworker, admin], write: [admin] }
-    - { field: member, read: [admin], write: [admin] }
+    - { field: member, read: [coworker, admin], write: [admin] }
     - { field: display_name, read: all, write: [coworker, admin] }
     - { field: photo, read: all, write: [coworker, admin] }
     - { field: title, read: all, write: [coworker, admin] }

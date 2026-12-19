@@ -1,0 +1,75 @@
+# Page: portal-annuaire — the members' directory of the Espace Membre: every
+# member of La Plage Digitale, whether their profile is on the public
+# Communauté page or not (GT site feedback, 2026-12-19).
+#
+# It reads `public_profiles`, not `members`: a coworker may read only their
+# own `members` row (the Pennylane mirror), while every member has a profile
+# row (public-profile-on-member, and the backfill of public-profiles-import),
+# which coworkers may read whatever its `visible` switch. Rows without a
+# member link (a Tally answer from an unknown address) are left out. Only the
+# fields the member writes on « Mon profil public » are shown — no e-mail:
+# members reach each other on Slack.
+name: portal-annuaire
+path: /espace-membre/annuaire
+access: { require: [coworker, admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Annuaire des membres — Espace Membre"
+  description: "Les membres de La Plage Digitale."
+  noindex: true
+# The signed-in member's own row: the sidebar's formule gates read it.
+dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
+sitemap: false
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: espace-membre-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - type: container
+            children:
+              - { type: text, element: h1, content: $t:directory.title, props: { className: 'text-3xl font-bold text-navy' } }
+              - { type: text, element: p, content: $t:directory.intro, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: link, content: $t:directory.own, props: { href: /espace-membre/profil-public, className: 'inline-block mt-3 text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
+
+          - type: flex
+            props: { role: toolbar, aria-label: $t:directory.search, className: 'flex flex-wrap items-center gap-3' }
+            children:
+              - type: search-input
+                placeholder: $t:directory.search.placeholder
+                props: { aria-label: $t:directory.search, className: 'h-10 w-full sm:w-80' }
+                publishes: { bindTo: portal-annuaire, param: q }
+
+          - type: list
+            dataSource:
+              table: public_profiles
+              filter: [{ field: member, operator: isNotEmpty }]
+              sort: [{ field: role_rank, direction: asc }, { field: display_name, direction: asc }]
+              limit: 100
+              bindTo: portal-annuaire
+              sharedFilter: {}
+            props:
+              aria-label: $t:directory.title
+              className: 'list-none p-0 m-0 grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-4'
+            listDisplay:
+              emptyMessage: $t:directory.empty
+            children:
+              - type: card
+                props: { className: 'h-full p-5 flex items-start gap-4' }
+                children:
+                  - { type: avatar, src: $record.photo, label: $record.display_name, size: lg, props: { className: 'size-14 flex-none [&_[data-avatar-initials]]:font-bold [&_[data-avatar-initials]]:text-navy [&_[data-avatar-initials]]:bg-blue-100' } }
+                  - type: container
+                    props: { className: 'min-w-0 space-y-1' }
+                    children:
+                      - { type: text, element: h2, content: $record.display_name, props: { className: 'text-base font-semibold text-navy' } }
+                      - { type: text, element: p, content: $record.title, props: { className: 'text-sm text-text' } }
+                      - { type: text, element: p, content: $record.company, props: { className: 'text-sm text-text-muted' } }
+                      - { type: record-field, props: { field: roles, className: 'flex flex-wrap gap-1 text-xs pt-1' } }
+                      - { type: link, content: $record.website, visibility: { record: { field: website, isNotEmpty: true } }, props: { href: $record.website, target: _blank, rel: noopener, className: 'block truncate text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }

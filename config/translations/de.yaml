@@ -1112,3 +1112,12 @@ profile.portal.testimonial.help: "Was dir La Plage bringt, in höchstens 600 Zei
 profile.portal.preview: "Vorschau"
 profile.portal.preview.note: "Die Vorschau zeigt, was gespeichert ist: Speichere, um sie zu aktualisieren."
 profile.portal.see: "Gemeinschaftsseite ansehen ↗"
+
+# Espace Membre › Annuaire des membres (portal-annuaire)
+directory.nav: "Mitgliederverzeichnis"
+directory.title: "Mitgliederverzeichnis"
+directory.intro: "Alle, die La Plage Digitale ausmachen, ob ihr Profil auf der Website erscheint oder nicht. Nur angemeldete Mitglieder sehen dieses Verzeichnis. Um jemanden zu erreichen, schreib ihm oder ihr auf Slack."
+directory.own: "Mein Profil vervollständigen →"
+directory.search: "Ein Mitglied suchen"
+directory.search.placeholder: "Ein Name, ein Beruf, eine Organisation…"
+directory.empty: "Kein Mitglied passt zu deiner Suche."

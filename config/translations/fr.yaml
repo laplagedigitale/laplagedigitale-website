@@ -1113,3 +1113,12 @@ profile.portal.testimonial.help: "Ce que La Plage t'apporte, en 600 caractères 
 profile.portal.preview: "Aperçu"
 profile.portal.preview.note: "L'aperçu montre ce qui est enregistré : enregistre pour le mettre à jour."
 profile.portal.see: "Voir la page Communauté ↗"
+
+# Espace Membre › Annuaire des membres (portal-annuaire)
+directory.nav: "Annuaire des membres"
+directory.title: "Annuaire des membres"
+directory.intro: "Toutes celles et ceux qui font La Plage Digitale, que leur profil soit affiché sur le site ou non. Cet annuaire n'est visible que des membres connectés. Pour joindre quelqu'un, écris-lui sur Slack."
+directory.own: "Compléter mon profil →"
+directory.search: "Rechercher un membre"
+directory.search.placeholder: "Un nom, un métier, une structure…"
+directory.empty: "Aucun membre ne correspond à ta recherche."
