@@ -1,15 +1,17 @@
 # Table: booking_days — the days a meeting room can be booked from the
-# Espace Membre, today and the next 59, each with its French label
-# (« jeudi 17 décembre 2026 »). It exists because a page form has no date
+# Espace Membre, today and the next 59, each with its label in the three
+# languages (« jeudi 17 décembre 2026 », « Thursday 17 December 2026 »,
+# « Donnerstag, 17. Dezember 2026 »): `label` is translatable, so the form
+# shows the reader's. It exists because a page form has no date
 # picker: the booking form's « Jour » is a select reading this table.
 # room-booking-engine keeps it (every sync adds the missing days and removes
 # the past ones). Every coworker reads it; nobody writes it by hand.
 id: 46
 name: booking_days
-description: "The next 60 days a meeting room can be booked, with their French label: the booking form's day list."
+description: "The next 60 days a meeting room can be booked, with their label in French, English and German: the booking form's day list."
 fields:
   - { id: 1, name: day, label: Jour, type: date, required: true, unique: true }
-  - { id: 2, name: label, label: Libellé, type: single-line-text, required: true }
+  - { id: 2, name: label, label: Libellé, type: single-line-text, required: true, translatable: true }
 permissions:
   read: [coworker, admin]
   create: [admin]

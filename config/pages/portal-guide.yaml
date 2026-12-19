@@ -13,8 +13,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Guide pratique — Espace Membre"
-  description: "Le guide pratique des coworkers de La Plage Digitale."
+  title: $t:member.meta.guide.title
+  description: $t:member.meta.guide.description
   noindex: true
 # The signed-in member's own row: the formule gates in the sidebar read it.
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }

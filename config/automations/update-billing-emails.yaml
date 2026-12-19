@@ -26,6 +26,7 @@ trigger:
   inputSchema:
     emails: { type: string }
     email: { type: string }
+    language: { type: string, description: "fr (default), en or de: the language of the returned message." }
 timeout: 60000
 actions:
   - name: me
@@ -46,15 +47,43 @@ actions:
         me: '{{steps.me.records}}'
         emails: '{{trigger.input.emails}}'
         email: '{{trigger.input.email}}'
+        language: '{{trigger.input.language}}'
       code: |
         async function execute(context) {
+          const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
+          const T = {
+            fr: {
+              noId: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.',
+              notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.',
+              invalid: (a: string) => `Adresse invalide : ${a}. Rien n’a été modifié.`,
+              tooMany: 'Cinq adresses au plus, la vôtre comprise. Rien n’a été modifié.',
+              failed: 'Pennylane n’a pas pu être mis à jour. Réessayez plus tard ou contactez-nous.',
+              saved: (a: string) => `C’est enregistré : vos prochaines factures seront envoyées à ${a}.`,
+            },
+            en: {
+              noId: 'The request could not be identified. Reload the page and try again.',
+              notLinked: 'Your account is not linked to Pennylane yet. Contact the La Plage Digitale team.',
+              invalid: (a: string) => `Invalid address: ${a}. Nothing was changed.`,
+              tooMany: 'Five addresses at most, yours included. Nothing was changed.',
+              failed: 'Pennylane could not be updated. Try again later or contact us.',
+              saved: (a: string) => `Saved: your next invoices will be sent to ${a}.`,
+            },
+            de: {
+              noId: 'Die Anfrage konnte nicht zugeordnet werden. Lade die Seite neu und versuch es noch einmal.',
+              notLinked: 'Dein Konto ist noch nicht mit Pennylane verknüpft. Wende dich an das Team von La Plage Digitale.',
+              invalid: (a: string) => `Ungültige Adresse: ${a}. Es wurde nichts geändert.`,
+              tooMany: 'Höchstens fünf Adressen, deine eingeschlossen. Es wurde nichts geändert.',
+              failed: 'Pennylane konnte nicht aktualisiert werden. Versuch es später noch einmal oder schreib uns.',
+              saved: (a: string) => `Gespeichert: deine nächsten Rechnungen gehen an ${a}.`,
+            },
+          }[lang]
           const norm = (s: unknown) => String(s ?? '').trim().toLowerCase()
           const me: any = (context.inputData.me ?? [])[0]
           if (!norm(context.inputData.email)) {
-            return { ok: 'no', message: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.' }
+            return { ok: 'no', message: T.noId }
           }
           if (!me || !me.pennylane_customer_id) {
-            return { ok: 'no', message: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.' }
+            return { ok: 'no', message: T.notLinked }
           }
           const login = norm(me.email)
           // The login address stays first: pennylane-sync and flex-signup-validate
@@ -63,11 +92,11 @@ actions:
           const typed = String(context.inputData.emails ?? '').split(/[\s,;]+/).map(norm).filter(Boolean)
           const bad = typed.filter((e) => !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e))
           if (bad.length > 0) {
-            return { ok: 'no', message: `Adresse invalide : ${bad.join(', ')}. Rien n’a été modifié.` }
+            return { ok: 'no', message: T.invalid(bad.join(', ')) }
           }
           const emails = [...new Set([login, ...typed])]
           if (emails.length > 5) {
-            return { ok: 'no', message: 'Cinq adresses au plus, la vôtre comprise. Rien n’a été modifié.' }
+            return { ok: 'no', message: T.tooMany }
           }
 
           const id = Number(me.pennylane_customer_id)
@@ -83,9 +112,9 @@ actions:
             })
           } catch (error) {
             context.log.error(`${login}: Pennylane refused the recipients update — ${String((error as any)?.message ?? error)}`)
-            return { ok: 'no', message: 'Pennylane n’a pas pu être mis à jour. Réessayez plus tard ou contactez-nous.' }
+            return { ok: 'no', message: T.failed }
           }
           await context.actions.record.update({ table: 'members', id: String(me.id), data: { billing_emails: emails.join('\n') } })
           context.log.info(`${login}: invoice recipients set to ${emails.join(', ')}`)
-          return { ok: 'yes', message: `C’est enregistré : vos prochaines factures seront envoyées à ${emails.join(', ')}.` }
+          return { ok: 'yes', message: T.saved(emails.join(', ')) }
         }

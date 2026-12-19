@@ -21,11 +21,14 @@
 # for sync). $payload: a JSON object, the request
 # ({ day, from, to, people, room, duration } | { room, day, start_time,
 # end_time, title } | { bookingId }), plus `dryRun: true` to check without
-# writing. Every answer carries `ok` ('yes' | 'no'), `message` (French, shown
-# as is), `details` and the same as JSON text in `detailsJson`. A member's
-# request never fails the step: an error is logged and answered as a French
-# message (`failed: true`), so the member is not left waiting. A sync failure
-# fails the run.
+# writing, and `language` ('fr' | 'en' | 'de', French when missing: the
+# reader's Espace Membre language). Every answer carries `ok` ('yes' | 'no'),
+# `message` (in that language, shown as is), `details` and the same as JSON
+# text in `detailsJson`. A member's request never fails the step: an error is
+# logged and answered as a message (`failed: true`), so the member is not left
+# waiting. A sync failure fails the run. What the engine stores or sends to
+# Google (« Occupé », « [Annulée] », the event's text) stays French: every
+# member and the team read it.
 #
 # Times are wall-clock Europe/Paris (« 14:30 ») on a day (« 2026-12-17 »), as
 # a page form has no datetime that survives 0.48 (#1060).
@@ -46,13 +49,21 @@ action:
     code: |
       async function execute(context: any): Promise<any> {
         const op0 = String(context.inputData?.op ?? '').trim()
+        const raw0: any = context.inputData?.payload
+        let lang0 = ''
+        try { lang0 = String((raw0 && typeof raw0 === 'object' ? raw0 : JSON.parse(String(raw0 ?? '{}') || '{}'))?.language ?? '') } catch { lang0 = '' }
+        lang0 = lang0.trim().toLowerCase().slice(0, 2)
         const withJson = (r: any) => ({ ...r, detailsJson: JSON.stringify(r?.details ?? {}) })
         try {
           return withJson(await run(context))
         } catch (e) {
           if (op0 === 'sync') throw e
           context.log.error(`${op0}: ${String((e as any)?.message ?? e)}`)
-          return withJson({ ok: 'no', failed: true, message: 'La réservation des salles ne répond pas pour le moment. Réessaie dans quelques minutes, ou écris à contact@laplagedigitale.fr.', details: { error: String((e as any)?.message ?? e) } })
+          return withJson({ ok: 'no', failed: true, message: lang0 === 'en'
+            ? 'Room booking is not answering right now. Try again in a few minutes, or write to contact@laplagedigitale.fr.'
+            : lang0 === 'de'
+              ? 'Die Raumbuchung antwortet gerade nicht. Versuch es in ein paar Minuten noch einmal oder schreib an contact@laplagedigitale.fr.'
+              : 'La réservation des salles ne répond pas pour le moment. Réessaie dans quelques minutes, ou écris à contact@laplagedigitale.fr.', details: { error: String((e as any)?.message ?? e) } })
         }
       }
 
@@ -109,17 +120,145 @@ action:
         }
         const WEEKDAYS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi']
         const MONTHS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre']
-        const dayLabel = (day: string): string => {
+        const WEEKDAYS_EN = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+        const MONTHS_EN = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+        const WEEKDAYS_DE = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag']
+        const MONTHS_DE = ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember']
+        // « jeudi 17 décembre 2026 » · « Thursday 17 December 2026 » · « Donnerstag, 17. Dezember 2026 ».
+        const dayLabelIn = (day: string, lang: string): string => {
           const [y, mo, d] = day.split('-').map(Number)
           const wd = new Date(Date.UTC(y, mo - 1, d)).getUTCDay()
+          if (lang === 'en') return `${WEEKDAYS_EN[wd]} ${d} ${MONTHS_EN[mo - 1]} ${y}`
+          if (lang === 'de') return `${WEEKDAYS_DE[wd]}, ${d}. ${MONTHS_DE[mo - 1]} ${y}`
           return `${WEEKDAYS[wd]} ${d === 1 ? '1er' : d} ${MONTHS[mo - 1]} ${y}`
         }
+        // The reader's language, sent by the Espace Membre's forms (French by default).
+        const LANG = ((): 'fr' | 'en' | 'de' => {
+          const l = String(P.language ?? '').trim().toLowerCase().slice(0, 2)
+          return l === 'en' || l === 'de' ? l : 'fr'
+        })()
+        const dayLabel = (day: string): string => dayLabelIn(day, LANG)
+        const CONTACT = 'contact@laplagedigitale.fr'
+        const MSG = {
+          fr: {
+            noRooms: `Aucune salle n'est ouverte à la réservation pour le moment. Écris à ${CONTACT}.`,
+            badDay: 'Le jour n’est pas compris : écris-le « 2026-12-17 » ou « 17/12 ».',
+            pastDay: 'Ce jour est passé.',
+            badWindow: 'Les heures ne sont pas comprises : écris-les « 09:00 » et « 18:00 », la fin après le début.',
+            unknownRoom: (v: string, all: string) => `Salle inconnue : « ${v} ». Les salles : ${all}.`,
+            noRoomFor: (n: number, all: string) => `Aucune salle pour ${n} personnes. Les salles : ${all}.`,
+            windowPast: 'Cette plage horaire est déjà passée.',
+            people: (n: number) => `${n} pers.`,
+            free: 'libre', full: 'complète', taken: 'occupée', busyWord: 'Occupé',
+            availHead: (d: string, a: string, b: string) => `${d}, de ${a} à ${b} :`,
+            noIdentity: "Ta demande n'a pas pu être identifiée. Recharge la page et réessaie.",
+            noMember: `Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à ${CONTACT}.`,
+            notFixe: 'Les salles se réservent ici avec la formule Fixe. Pour une autre formule, fais une demande depuis la page « Salles de réunion » de ton Espace Membre.',
+            noTitle: 'Donne un intitulé à ta réservation (par exemple « Rendez-vous client »).',
+            longTitle: 'L’intitulé est trop long : 100 caractères au plus.',
+            badHours: 'Les heures ne sont pas comprises : écris-les « 14:00 » et « 16:30 ».',
+            endFirst: 'La fin doit venir après le début, le même jour.',
+            tooShort: 'Une réservation dure au moins 15 minutes.',
+            slotPast: 'Ce créneau est déjà passé.',
+            tooFar: (n: number) => `On réserve au plus ${n} jours à l’avance.`,
+            isTaken: (r: string, a: string, b: string, who: string) => `${r} est déjà prise de ${a} à ${b}${who ? ` (${who})` : ''}. Choisis un autre créneau ou une autre salle.`,
+            when: (d: string, a: string, b: string) => `${d} de ${a} à ${b}`,
+            dryFree: (r: string, w: string) => `${r} est libre ${w} : la réservation serait faite (essai, rien n’est écrit).`,
+            justTaken: (r: string) => `${r} vient d'être prise sur ce créneau. Choisis un autre créneau ou une autre salle.`,
+            booked: (r: string, w: string, invite: boolean) => `C'est réservé : ${r}, ${w}.${invite ? ' L’invitation arrive dans ta boîte mail.' : ''}`,
+            what: (r: string, d: string, a: string, b: string) => `${r}, ${d} de ${a} à ${b}`,
+            noBookingId: 'Indique la réservation à annuler (son numéro, bookingId).',
+            notYours: 'Cette réservation n’existe pas ou n’est pas la tienne.',
+            already: 'Cette réservation est déjà annulée.',
+            inGoogle: 'Cette réservation a été faite dans Google Agenda : supprime l’événement depuis ton agenda, la salle sera libérée.',
+            byTeam: `Cette réservation a été faite par l’équipe : écris à ${CONTACT} pour l’annuler.`,
+            bookingPast: 'Cette réservation est déjà passée.',
+            dryCancel: (w: string) => `La réservation ${w} serait annulée (essai, rien n’est écrit).`,
+            cancelled: (w: string) => `C'est annulé : ${w}. La salle est libérée.`,
+            unknownOp: (o: string) => `Opération inconnue : « ${o} ».`,
+          },
+          en: {
+            noRooms: `No room is open for booking at the moment. Write to ${CONTACT}.`,
+            badDay: 'The day was not understood: write it as “2026-12-17” or “17/12”.',
+            pastDay: 'That day has passed.',
+            badWindow: 'The times were not understood: write them as “09:00” and “18:00”, the end after the start.',
+            unknownRoom: (v: string, all: string) => `Unknown room: “${v}”. The rooms: ${all}.`,
+            noRoomFor: (n: number, all: string) => `No room seats ${n} people. The rooms: ${all}.`,
+            windowPast: 'That time range has already passed.',
+            people: (n: number) => `${n} people`,
+            free: 'free', full: 'fully booked', taken: 'booked', busyWord: 'Busy',
+            availHead: (d: string, a: string, b: string) => `${d}, ${a} to ${b}:`,
+            noIdentity: 'Your request could not be identified. Reload the page and try again.',
+            noMember: `Your account is not linked to any member of La Plage Digitale. Write to ${CONTACT}.`,
+            notFixe: 'Rooms are booked here with the Fixe plan. With another plan, send a request from the “Meeting rooms” page of your Member Area.',
+            noTitle: 'Give your booking a title (for example “Client meeting”).',
+            longTitle: 'The title is too long: 100 characters at most.',
+            badHours: 'The times were not understood: write them as “14:00” and “16:30”.',
+            endFirst: 'The end must come after the start, on the same day.',
+            tooShort: 'A booking lasts at least 15 minutes.',
+            slotPast: 'That slot has already passed.',
+            tooFar: (n: number) => `Rooms are booked at most ${n} days ahead.`,
+            isTaken: (r: string, a: string, b: string, who: string) => `${r} is already booked from ${a} to ${b}${who ? ` (${who})` : ''}. Pick another slot or another room.`,
+            when: (d: string, a: string, b: string) => `${d} from ${a} to ${b}`,
+            dryFree: (r: string, w: string) => `${r} is free ${w}: the booking would be made (test run, nothing written).`,
+            justTaken: (r: string) => `${r} has just been booked for that slot. Pick another slot or another room.`,
+            booked: (r: string, w: string, invite: boolean) => `Booked: ${r}, ${w}.${invite ? ' The invitation is on its way to your inbox.' : ''}`,
+            what: (r: string, d: string, a: string, b: string) => `${r}, ${d} from ${a} to ${b}`,
+            noBookingId: 'Say which booking to cancel (its number, bookingId).',
+            notYours: 'This booking does not exist or is not yours.',
+            already: 'This booking is already cancelled.',
+            inGoogle: 'This booking was made in Google Calendar: delete the event from your calendar and the room will be freed.',
+            byTeam: `This booking was made by the team: write to ${CONTACT} to cancel it.`,
+            bookingPast: 'This booking is already over.',
+            dryCancel: (w: string) => `The booking ${w} would be cancelled (test run, nothing written).`,
+            cancelled: (w: string) => `Cancelled: ${w}. The room is free again.`,
+            unknownOp: (o: string) => `Unknown operation: “${o}”.`,
+          },
+          de: {
+            noRooms: `Gerade ist kein Raum zur Buchung freigegeben. Schreib an ${CONTACT}.`,
+            badDay: 'Der Tag wurde nicht verstanden: schreib ihn als „2026-12-17“ oder „17/12“.',
+            pastDay: 'Dieser Tag ist vorbei.',
+            badWindow: 'Die Uhrzeiten wurden nicht verstanden: schreib sie als „09:00“ und „18:00“, das Ende nach dem Beginn.',
+            unknownRoom: (v: string, all: string) => `Unbekannter Raum: „${v}“. Die Räume: ${all}.`,
+            noRoomFor: (n: number, all: string) => `Kein Raum für ${n} Personen. Die Räume: ${all}.`,
+            windowPast: 'Dieser Zeitraum ist schon vorbei.',
+            people: (n: number) => `${n} Pers.`,
+            free: 'frei', full: 'ausgebucht', taken: 'belegt', busyWord: 'Belegt',
+            availHead: (d: string, a: string, b: string) => `${d}, ${a} bis ${b} Uhr:`,
+            noIdentity: 'Deine Anfrage konnte nicht zugeordnet werden. Lade die Seite neu und versuch es noch einmal.',
+            noMember: `Dein Konto ist mit keinem Mitglied von La Plage Digitale verknüpft. Schreib an ${CONTACT}.`,
+            notFixe: 'Räume werden hier mit dem Tarif Fixe gebucht. Mit einem anderen Tarif stellst du eine Anfrage auf der Seite „Besprechungsräume“ deines Mitgliederbereichs.',
+            noTitle: 'Gib deiner Buchung einen Titel (zum Beispiel „Kundentermin“).',
+            longTitle: 'Der Titel ist zu lang: höchstens 100 Zeichen.',
+            badHours: 'Die Uhrzeiten wurden nicht verstanden: schreib sie als „14:00“ und „16:30“.',
+            endFirst: 'Das Ende muss nach dem Beginn liegen, am selben Tag.',
+            tooShort: 'Eine Buchung dauert mindestens 15 Minuten.',
+            slotPast: 'Dieser Zeitraum ist schon vorbei.',
+            tooFar: (n: number) => `Gebucht wird höchstens ${n} Tage im Voraus.`,
+            isTaken: (r: string, a: string, b: string, who: string) => `${r} ist von ${a} bis ${b} Uhr schon belegt${who ? ` (${who})` : ''}. Wähl einen anderen Zeitraum oder einen anderen Raum.`,
+            when: (d: string, a: string, b: string) => `${d} von ${a} bis ${b} Uhr`,
+            dryFree: (r: string, w: string) => `${r} ist frei: ${w}. Die Buchung würde angelegt (Testlauf, nichts gespeichert).`,
+            justTaken: (r: string) => `${r} wurde gerade für diesen Zeitraum gebucht. Wähl einen anderen Zeitraum oder einen anderen Raum.`,
+            booked: (r: string, w: string, invite: boolean) => `Gebucht: ${r}, ${w}.${invite ? ' Die Einladung ist auf dem Weg in dein Postfach.' : ''}`,
+            what: (r: string, d: string, a: string, b: string) => `${r}, ${d} von ${a} bis ${b} Uhr`,
+            noBookingId: 'Gib an, welche Buchung storniert werden soll (ihre Nummer, bookingId).',
+            notYours: 'Diese Buchung gibt es nicht, oder sie gehört nicht dir.',
+            already: 'Diese Buchung ist schon storniert.',
+            inGoogle: 'Diese Buchung wurde in Google Kalender angelegt: lösch den Termin in deinem Kalender, dann wird der Raum frei.',
+            byTeam: `Diese Buchung hat das Team angelegt: schreib an ${CONTACT}, um sie zu stornieren.`,
+            bookingPast: 'Diese Buchung ist schon vorbei.',
+            dryCancel: (w: string) => `Die Buchung ${w} würde storniert (Testlauf, nichts gespeichert).`,
+            cancelled: (w: string) => `Storniert: ${w}. Der Raum ist wieder frei.`,
+            unknownOp: (o: string) => `Unbekannter Vorgang: „${o}“.`,
+          },
+        }
+        const M = MSG[LANG]
         const today = parisDay(now)
         // « 2026-12-17 », « 17/12/2026 », « 17/12 », « aujourd'hui », « demain ».
         const parseDay = (v: unknown): string => {
           const t = norm(v)
-          if (!t || t === "aujourd'hui" || t === 'aujourd’hui' || t === 'today') return t ? today : ''
-          if (t === 'demain' || t === 'tomorrow') return addDays(today, 1)
+          if (!t || t === "aujourd'hui" || t === 'aujourd’hui' || t === 'today' || t === 'heute') return t ? today : ''
+          if (t === 'demain' || t === 'tomorrow' || t === 'morgen') return addDays(today, 1)
           let y = 0, mo = 0, d = 0
           let m = /^(\d{4})-(\d{1,2})-(\d{1,2})/.exec(t)
           if (m) { y = +m[1]; mo = +m[2]; d = +m[3] }
@@ -158,7 +297,7 @@ action:
           if (!t) return undefined
           return rooms.find((r) => r.key === t || norm(r.name) === t) ?? rooms.find((r) => t.includes(r.key) || norm(r.name).includes(t))
         }
-        const roomNames = rooms.map((r) => `${r.name} (${r.capacity} pers.)`).join(', ')
+        const roomNames = rooms.map((r) => `${r.name} (${M.people(r.capacity)})`).join(', ')
         const membersByEmail = new Map<string, any>()
         for (const m of await list('members')) if (s(m.email)) membersByEmail.set(norm(m.email), m)
         const nameOf = (email: string, fallback: string): string => {
@@ -354,14 +493,27 @@ action:
           for (const d of days) {
             if (s(d.day).slice(0, 10) < today) { if (!dryRun) await context.actions.record.delete({ table: 'booking_days', id: s(d.id) }); dropped++ }
           }
+          // `label` is translatable: one value per language, the form shows the reader's.
+          const labels = (day: string) => ({ fr: dayLabelIn(day, 'fr'), en: dayLabelIn(day, 'en'), de: dayLabelIn(day, 'de') })
           const missing: any[] = []
           for (let i = 0; i < HORIZON_DAYS; i++) {
             const day = addDays(today, i)
-            if (!have.has(day)) missing.push({ day, label: dayLabel(day) })
+            if (!have.has(day)) missing.push({ day, label: labels(day) })
           }
           if (missing.length && !dryRun) await context.actions.record.batchCreate({ table: 'booking_days', items: missing })
           added = missing.length
-          summary.days = { added, dropped }
+          // Rows written before the label was translatable hold French only.
+          let relabelled = 0
+          for (const d of days) {
+            const day = s(d.day).slice(0, 10)
+            if (day < today) continue
+            const want = labels(day)
+            const cur: any = d.label
+            if (cur && typeof cur === 'object' && cur.fr === want.fr && cur.en === want.en && cur.de === want.de) continue
+            if (!dryRun) await context.actions.record.update({ table: 'booking_days', id: s(d.id), data: { label: want } })
+            relabelled++
+          }
+          summary.days = { added, dropped, relabelled }
           summary.pruned = pruned
           // Answered requests older than 30 days.
           let requests = 0
@@ -382,7 +534,7 @@ action:
           name: s(P.name),
           formules: (Array.isArray(P.formules) ? P.formules : s(P.formules).split(/[\s,;]+/)).map(norm).filter(Boolean) as string[],
         }
-        if (rooms.length === 0) return refuse("Aucune salle n'est ouverte à la réservation pour le moment. Écris à contact@laplagedigitale.fr.")
+        if (rooms.length === 0) return refuse(M.noRooms)
 
         // Who holds what between two instants: the mirror's rows, and Google's
         // live busy intervals for the rooms it holds (a booking made in the
@@ -408,24 +560,24 @@ action:
         // ════════════════════════════════════════════════════════════════════
         if (op === 'availability') {
           const day = parseDay(P.day || "aujourd'hui")
-          if (!day) return refuse('Le jour n’est pas compris : écris-le « 2026-12-17 » ou « 17/12 ».')
-          if (day < today) return refuse('Ce jour est passé.')
+          if (!day) return refuse(M.badDay)
+          if (day < today) return refuse(M.pastDay)
           const fromMin = P.from ? parseClock(P.from) : 8 * 60
           const toMin = P.to ? parseClock(P.to) : 20 * 60
-          if (fromMin < 0 || toMin < 0 || toMin <= fromMin) return refuse('Les heures ne sont pas comprises : écris-les « 09:00 » et « 18:00 », la fin après le début.')
+          if (fromMin < 0 || toMin < 0 || toMin <= fromMin) return refuse(M.badWindow)
           const people = Number(P.people) || 0
           const duration = Number(P.duration) || 30
           let candidates = rooms.filter((r) => !people || r.capacity >= people)
           if (s(P.room)) {
             const r = findRoom(P.room)
-            if (!r) return refuse(`Salle inconnue : « ${s(P.room)} ». Les salles : ${roomNames}.`)
+            if (!r) return refuse(M.unknownRoom(s(P.room), roomNames))
             candidates = [r]
           }
-          if (candidates.length === 0) return refuse(`Aucune salle pour ${people} personnes. Les salles : ${roomNames}.`)
+          if (candidates.length === 0) return refuse(M.noRoomFor(people, roomNames))
           let from = at(day, fromMin)
           const to = at(day, toMin)
           if (day === today) from = Math.max(from, Math.ceil(now / (15 * 60000)) * 15 * 60000)
-          if (to <= from) return refuse('Cette plage horaire est déjà passée.')
+          if (to <= from) return refuse(M.windowPast)
           const busy = await busyBetween(candidates, from, to)
           const result = candidates.map((r) => {
             const taken = (busy.get(r.key) ?? []).sort((a, b) => a.from - b.from)
@@ -441,14 +593,16 @@ action:
               busy: taken.map((b) => ({ from: parisHm(Math.max(b.from, from)), to: parisHm(Math.min(b.to, to)), title: b.title, bookedBy: b.bookedBy })),
             }
           })
-          const lines = result.map((r) => `${r.room} (${r.capacity} pers.) : ${r.free.length ? `libre ${r.free.join(', ')}` : 'complète'}${r.busy.length ? ` · occupée ${r.busy.map((b) => `${b.from}–${b.to} (${[b.title, b.bookedBy].filter(Boolean).join(', ')})`).join(', ')}` : ''}`)
-          return { ok: 'yes', message: `${dayLabel(day)}, de ${parisHm(from)} à ${parisHm(to)} :\n${lines.join('\n')}`, details: { day, from: parisHm(from), to: parisHm(to), rooms: result } }
+          const colon = LANG === 'fr' ? ' :' : ':'
+          const shown = (title: string) => (title === 'Occupé' ? M.busyWord : title)
+          const lines = result.map((r) => `${r.room} (${M.people(r.capacity)})${colon} ${r.free.length ? `${M.free} ${r.free.join(', ')}` : M.full}${r.busy.length ? ` · ${M.taken} ${r.busy.map((b) => `${b.from}–${b.to} (${[shown(b.title), b.bookedBy].filter(Boolean).join(', ')})`).join(', ')}` : ''}`)
+          return { ok: 'yes', message: `${M.availHead(dayLabel(day), parisHm(from), parisHm(to))}\n${lines.join('\n')}`, details: { day, from: parisHm(from), to: parisHm(to), rooms: result } }
         }
 
         // Book and cancel act for the caller.
-        if (!me.email) return refuse("Ta demande n'a pas pu être identifiée. Recharge la page et réessaie.")
+        if (!me.email) return refuse(M.noIdentity)
         const member = membersByEmail.get(me.email)
-        if (!member) return refuse("Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr.")
+        if (!member) return refuse(M.noMember)
         const memberName = s(member.name) || me.name || me.email.split('@')[0]
 
         // ════════════════════════════════════════════════════════════════════
@@ -457,32 +611,32 @@ action:
         if (op === 'book') {
           const formules = Array.isArray(member.formules) ? member.formules.map(norm) : s(member.formules).split(/[\s,;]+/).map(norm)
           if (!formules.includes('fixe')) {
-            return refuse("Les salles se réservent ici avec la formule Fixe. Pour une autre formule, fais une demande depuis la page « Salles de réunion » de ton Espace Membre.")
+            return refuse(M.notFixe)
           }
           const room = findRoom(P.room)
-          if (!room) return refuse(`Salle inconnue : « ${s(P.room)} ». Les salles : ${roomNames}.`)
+          if (!room) return refuse(M.unknownRoom(s(P.room), roomNames))
           const title = s(P.title).replace(/\s+/g, ' ')
-          if (!title) return refuse('Donne un intitulé à ta réservation (par exemple « Rendez-vous client »).')
-          if (title.length > 100) return refuse('L’intitulé est trop long : 100 caractères au plus.')
+          if (!title) return refuse(M.noTitle)
+          if (title.length > 100) return refuse(M.longTitle)
           const day = parseDay(P.day)
-          if (!day) return refuse('Le jour n’est pas compris : écris-le « 2026-12-17 » ou « 17/12 ».')
+          if (!day) return refuse(M.badDay)
           const startMin = parseClock(P.start_time)
           const endMin = parseClock(P.end_time)
-          if (startMin < 0 || endMin < 0) return refuse('Les heures ne sont pas comprises : écris-les « 14:00 » et « 16:30 ».')
-          if (endMin <= startMin) return refuse('La fin doit venir après le début, le même jour.')
-          if (endMin - startMin < 15) return refuse('Une réservation dure au moins 15 minutes.')
+          if (startMin < 0 || endMin < 0) return refuse(M.badHours)
+          if (endMin <= startMin) return refuse(M.endFirst)
+          if (endMin - startMin < 15) return refuse(M.tooShort)
           const start = at(day, startMin)
           const end = at(day, endMin)
-          if (start < now - 5 * 60000) return refuse('Ce créneau est déjà passé.')
-          if (day > addDays(today, WINDOW_DAYS)) return refuse(`On réserve au plus ${WINDOW_DAYS} jours à l’avance.`)
+          if (start < now - 5 * 60000) return refuse(M.slotPast)
+          if (day > addDays(today, WINDOW_DAYS)) return refuse(M.tooFar(WINDOW_DAYS))
 
           const busy = (await busyBetween([room], start, end)).get(room.key) ?? []
           if (busy.length > 0) {
             const b = busy[0]
-            return refuse(`${room.name} est déjà prise de ${parisHm(b.from)} à ${parisHm(b.to)}${b.title !== 'Occupé' || b.bookedBy ? ` (${[b.title, b.bookedBy].filter(Boolean).join(', ')})` : ''}. Choisis un autre créneau ou une autre salle.`, { conflict: { room: room.name, from: parisHm(b.from), to: parisHm(b.to), title: b.title, bookedBy: b.bookedBy } })
+            return refuse(M.isTaken(room.name, parisHm(b.from), parisHm(b.to), b.title !== 'Occupé' || b.bookedBy ? [b.title === 'Occupé' ? M.busyWord : b.title, b.bookedBy].filter(Boolean).join(', ') : ''), { conflict: { room: room.name, from: parisHm(b.from), to: parisHm(b.to), title: b.title, bookedBy: b.bookedBy } })
           }
-          const when = `${dayLabel(day)} de ${hm(startMin)} à ${hm(endMin)}`
-          if (dryRun) return { ok: 'yes', message: `${room.name} est libre ${when} : la réservation serait faite (essai, rien n’est écrit).`, details: { dryRun: true, room: room.name, day, start_time: hm(startMin), end_time: hm(endMin), title } }
+          const when = M.when(dayLabel(day), hm(startMin), hm(endMin))
+          if (dryRun) return { ok: 'yes', message: M.dryFree(room.name, when), details: { dryRun: true, room: room.name, day, start_time: hm(startMin), end_time: hm(endMin), title } }
 
           let eventId = ''
           let link = ''
@@ -513,7 +667,7 @@ action:
             }
             if (answer === 'declined') {
               await google('delete-event', { calendarId: 'primary', eventId, sendUpdates: 'all' })
-              return refuse(`${room.name} vient d'être prise sur ce créneau. Choisis un autre créneau ou une autre salle.`)
+              return refuse(M.justTaken(room.name))
             }
             if (answer !== 'accepted') context.log.warn(`${room.name} ${when}: the room had not answered yet (${answer || 'no answer'}); kept as booked`)
           }
@@ -543,7 +697,7 @@ action:
           context.log.info(`booked ${room.name} ${when} for ${me.email} (booking ${bookingId}${eventId ? `, event ${eventId}` : ', app only'})`)
           return {
             ok: 'yes',
-            message: `C'est réservé : ${room.name}, ${when}.${room.calendarId ? ' L’invitation arrive dans ta boîte mail.' : ''}`,
+            message: M.booked(room.name, when, Boolean(room.calendarId)),
             details: { bookingId, room: room.name, day, start_time: hm(startMin), end_time: hm(endMin), title, googleLink: link || null },
           }
         }
@@ -553,16 +707,16 @@ action:
         // ════════════════════════════════════════════════════════════════════
         if (op === 'cancel') {
           const id = s(P.bookingId)
-          if (!/^\d+$/.test(id)) return refuse('Indique la réservation à annuler (son numéro, bookingId).')
+          if (!/^\d+$/.test(id)) return refuse(M.noBookingId)
           const booking = (await list('room_bookings', { conditions: [{ field: 'id', operator: 'equals', value: id }] }))[0]
-          if (!booking || norm(booking.member_email) !== me.email) return refuse('Cette réservation n’existe pas ou n’est pas la tienne.')
-          if (s(booking.status) === 'cancelled') return refuse('Cette réservation est déjà annulée.')
-          if (s(booking.source) === 'google') return refuse('Cette réservation a été faite dans Google Agenda : supprime l’événement depuis ton agenda, la salle sera libérée.')
-          if (s(booking.source) !== 'app') return refuse('Cette réservation a été faite par l’équipe : écris à contact@laplagedigitale.fr pour l’annuler.')
-          if (Date.parse(s(booking.ends_at)) < now) return refuse('Cette réservation est déjà passée.')
+          if (!booking || norm(booking.member_email) !== me.email) return refuse(M.notYours)
+          if (s(booking.status) === 'cancelled') return refuse(M.already)
+          if (s(booking.source) === 'google') return refuse(M.inGoogle)
+          if (s(booking.source) !== 'app') return refuse(M.byTeam)
+          if (Date.parse(s(booking.ends_at)) < now) return refuse(M.bookingPast)
           const room = roomByKey.get(s(booking.room_key))
-          const what = `${room?.name ?? s(booking.room_key)}, ${dayLabel(parisDay(Date.parse(s(booking.starts_at))))} de ${parisHm(Date.parse(s(booking.starts_at)))} à ${parisHm(Date.parse(s(booking.ends_at)))}`
-          if (dryRun) return { ok: 'yes', message: `La réservation ${what} serait annulée (essai, rien n’est écrit).`, details: { dryRun: true, bookingId: id } }
+          const what = M.what(room?.name ?? s(booking.room_key), dayLabel(parisDay(Date.parse(s(booking.starts_at)))), parisHm(Date.parse(s(booking.starts_at))), parisHm(Date.parse(s(booking.ends_at))))
+          if (dryRun) return { ok: 'yes', message: M.dryCancel(what), details: { dryRun: true, bookingId: id } }
           const eventId = s(booking.google_event_id)
           if (eventId) {
             try {
@@ -576,8 +730,8 @@ action:
             if (relId(o.booking) === id || (eventId && s(o.google_event_id) === eventId)) await context.actions.record.delete({ table: 'room_occupancy', id: s(o.id) })
           }
           context.log.info(`cancelled booking ${id} (${what}) for ${me.email}`)
-          return { ok: 'yes', message: `C'est annulé : ${what}. La salle est libérée.`, details: { bookingId: id } }
+          return { ok: 'yes', message: M.cancelled(what), details: { bookingId: id } }
         }
 
-        return refuse(`Opération inconnue : « ${op} ».`)
+        return refuse(M.unknownOp(op))
       }

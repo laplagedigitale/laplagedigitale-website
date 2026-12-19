@@ -19,6 +19,7 @@ trigger:
   requiredRole: coworker
   inputSchema:
     email: { type: string }
+    language: { type: string, description: "fr (default), en or de: the language of the returned message." }
 actions:
   - name: me
     type: record
@@ -57,32 +58,57 @@ actions:
         mandates: '{{steps.mandates.records}}'
         lastRequest: '{{steps.lastRequest.records}}'
         email: '{{trigger.input.email}}'
+        language: '{{trigger.input.language}}'
       code: |
         async function execute(context) {
+          const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
+          const T = {
+            fr: {
+              noId: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.',
+              notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.',
+              already: 'Un mandat de prélèvement est déjà en place ou en cours de validation.',
+              recent: 'Une demande a déjà été envoyée il y a moins de 24 heures. Vérifiez votre boîte mail.',
+              failed: 'La demande n’a pas pu être envoyée à Pennylane. Réessayez plus tard ou contactez-nous.',
+            },
+            en: {
+              noId: 'The request could not be identified. Reload the page and try again.',
+              notLinked: 'Your account is not linked to Pennylane yet. Contact the La Plage Digitale team.',
+              already: 'A direct-debit mandate is already in place or being validated.',
+              recent: 'A request was already sent less than 24 hours ago. Check your inbox.',
+              failed: 'The request could not be sent to Pennylane. Try again later or contact us.',
+            },
+            de: {
+              noId: 'Die Anfrage konnte nicht zugeordnet werden. Lade die Seite neu und versuch es noch einmal.',
+              notLinked: 'Dein Konto ist noch nicht mit Pennylane verknüpft. Wende dich an das Team von La Plage Digitale.',
+              already: 'Ein Lastschriftmandat ist bereits eingerichtet oder wird gerade geprüft.',
+              recent: 'Vor weniger als 24 Stunden wurde schon eine Anfrage gesendet. Schau in dein Postfach.',
+              failed: 'Die Anfrage konnte nicht an Pennylane gesendet werden. Versuch es später noch einmal oder schreib uns.',
+            },
+          }[lang]
           const refuse = (message) => ({ ok: 'no', message, memberId: '', customerId: 0, email: '' })
           const me = (context.inputData.me ?? [])[0]
           // An empty address would match nothing anyway; say so plainly.
           if (!String(context.inputData.email ?? '').trim()) {
-            return refuse('La demande n’a pas pu être identifiée. Rechargez la page et réessayez.')
+            return refuse(T.noId)
           }
           if (!me || !me.pennylane_customer_id) {
-            return refuse('Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.')
+            return refuse(T.notLinked)
           }
           const live = new Set(['active', 'pending'])
           if ((context.inputData.mandates ?? []).some((m) => live.has(m.status))) {
-            return refuse('Un mandat de prélèvement est déjà en place ou en cours de validation.')
+            return refuse(T.already)
           }
           const last = (context.inputData.lastRequest ?? [])[0]
           const at = last ? Date.parse(last.requested_at ?? last.createdAt) : NaN
           if (Number.isFinite(at) && Date.now() - at < 24 * 60 * 60 * 1000) {
-            return refuse('Une demande a déjà été envoyée il y a moins de 24 heures. Vérifiez votre boîte mail.')
+            return refuse(T.recent)
           }
           // The default message is the failure one: a run whose Pennylane call fails
           // still answers 200, and the top-level `confirm` step replaces it only on success.
           // The Compte Pro request takes the customer id alone: Pennylane writes
           // the mail and sends it to the customer's own e-mails (the invoice
           // recipients), so no recipient, subject or body is sent from here.
-          return { ok: 'yes', message: 'La demande n’a pas pu être envoyée à Pennylane. Réessayez plus tard ou contactez-nous.', memberId: String(me.id), customerId: Number(me.pennylane_customer_id), email: me.email }
+          return { ok: 'yes', message: T.failed, memberId: String(me.id), customerId: Number(me.pennylane_customer_id), email: me.email }
         }
   # A refusal is an expected outcome, not a failure: it stops the run as a
   # success so it raises no operator alert. The button reads `message` from
@@ -129,7 +155,15 @@ actions:
     type: code
     operator: runTypescript
     props:
+      inputData:
+        language: '{{trigger.input.language}}'
       code: |
         async function execute(context) {
-          return { message: `C’est envoyé ! Pennylane vous a envoyé par e-mail, à l’adresse de vos factures, un lien vers sa page sécurisée : saisissez votre IBAN et signez le mandat. Pensez à vérifier vos courriers indésirables. Une fois le mandat signé, revenez ici et cliquez sur « Vérifier mon mandat ».` }
+          const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
+          // Pennylane's own mail stays French: Pennylane writes it.
+          return { message: {
+            fr: 'C’est envoyé ! Pennylane vous a envoyé par e-mail, à l’adresse de vos factures, un lien vers sa page sécurisée : saisissez votre IBAN et signez le mandat. Pensez à vérifier vos courriers indésirables. Une fois le mandat signé, revenez ici et cliquez sur « Vérifier mon mandat ».',
+            en: 'Sent! Pennylane has e-mailed you, at your invoice address, a link to its secure page: enter your IBAN and sign the mandate there. The e-mail is in French; check your spam folder too. Once the mandate is signed, come back here and click “Check my mandate”.',
+            de: 'Gesendet! Pennylane hat dir an deine Rechnungsadresse einen Link zu seiner sicheren Seite gemailt: Gib dort deine IBAN ein und unterschreib das Mandat. Die E-Mail ist auf Französisch; schau auch in den Spam-Ordner. Sobald das Mandat unterschrieben ist, komm hierher zurück und klick auf „Mein Mandat prüfen“.',
+          }[lang] }
         }

@@ -13,6 +13,7 @@ trigger:
   type: automation-call
   inputSchema:
     customerId: { type: string }
+    language: { type: string }
 actions:
   - name: owners
     type: record
@@ -57,11 +58,39 @@ actions:
         owner: '{{steps.prep.owner}}'
         customerId: '{{trigger.input.customerId}}'
         mandates: '{{steps.mandates.data}}'
+        language: '{{trigger.input.language}}'
       code: |
         async function execute(context) {
+          const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
+          const T = {
+            fr: {
+              notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.',
+              none: 'Pennylane n’a encore aucun mandat à votre nom. Si vous venez de le signer, réessayez dans quelques minutes.',
+              active: 'Votre mandat est actif : vos prochaines factures seront prélevées automatiquement.',
+              pending: 'Votre mandat est en cours de validation chez Pennylane. Revérifiez dans quelques minutes.',
+              failed: 'Votre mandat n’a pas abouti. Vous pouvez refaire une demande avec « Mettre en place le prélèvement ».',
+              ended: 'Votre mandat est terminé. Vous pouvez en mettre un nouveau en place avec « Mettre en place le prélèvement ».',
+            },
+            en: {
+              notLinked: 'Your account is not linked to Pennylane yet. Contact the La Plage Digitale team.',
+              none: 'Pennylane has no mandate in your name yet. If you have just signed it, try again in a few minutes.',
+              active: 'Your mandate is active: your next invoices will be debited automatically.',
+              pending: 'Your mandate is being validated by Pennylane. Check again in a few minutes.',
+              failed: 'Your mandate did not go through. You can send a new request with “Set up direct debit”.',
+              ended: 'Your mandate has ended. You can set up a new one with “Set up direct debit”.',
+            },
+            de: {
+              notLinked: 'Dein Konto ist noch nicht mit Pennylane verknüpft. Wende dich an das Team von La Plage Digitale.',
+              none: 'Pennylane hat noch kein Mandat auf deinen Namen. Wenn du es gerade unterschrieben hast, versuch es in ein paar Minuten noch einmal.',
+              active: 'Dein Mandat ist aktiv: deine nächsten Rechnungen werden automatisch abgebucht.',
+              pending: 'Dein Mandat wird gerade von Pennylane geprüft. Schau in ein paar Minuten noch einmal nach.',
+              failed: 'Dein Mandat ist nicht zustande gekommen. Du kannst mit „Lastschrift einrichten“ eine neue Anfrage senden.',
+              ended: 'Dein Mandat ist beendet. Mit „Lastschrift einrichten“ kannst du ein neues einrichten.',
+            },
+          }[lang]
           const owner = context.inputData.owner
           const customerId = String(context.inputData.customerId ?? '')
-          if (!owner) return { rows: [], message: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.' }
+          if (!owner) return { rows: [], message: T.notLinked }
           // Same fold as pennylane-sync.
           const mandateStatus = (m: any): string => {
             const s = String(m.status ?? '').toLowerCase()
@@ -88,15 +117,10 @@ actions:
             }
             if (!best || rank[row.status] < rank[best.status] || (rank[row.status] === rank[best.status] && row.created > best.created)) best = row
           }
-          const MESSAGES: Record<string, string> = {
-            active: 'Votre mandat est actif : vos prochaines factures seront prélevées automatiquement.',
-            pending: 'Votre mandat est en cours de validation chez Pennylane. Revérifiez dans quelques minutes.',
-            failed: 'Votre mandat n’a pas abouti. Vous pouvez refaire une demande avec « Mettre en place le prélèvement ».',
-            ended: 'Votre mandat est terminé. Vous pouvez en mettre un nouveau en place avec « Mettre en place le prélèvement ».',
-          }
+          const MESSAGES: Record<string, string> = { active: T.active, pending: T.pending, failed: T.failed, ended: T.ended }
           if (!best) {
             context.log.info(`customer ${customerId}: no Compte Pro mandate`)
-            return { rows: [], message: 'Pennylane n’a encore aucun mandat à votre nom. Si vous venez de le signer, réessayez dans quelques minutes.' }
+            return { rows: [], message: T.none }
           }
           const { created, ...row } = best
           context.log.info(`customer ${customerId}: mandate ${row.status} (${row.pennylane_status}) → ${owner.email}`)
