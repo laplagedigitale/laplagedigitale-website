@@ -222,7 +222,7 @@ components:
                 props: { className: 'flex items-center justify-between gap-4' }
                 children:
                   - { type: text, element: h2, content: Chiffres, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: link, content: 'Voir les finances →', props: { href: /administration/finances, className: 'inline-flex items-center min-h-11 text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
+                  - { type: link, content: 'Voir la trésorerie →', props: { href: /administration/finances/tresorerie, className: 'inline-flex items-center min-h-11 text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
               - type: grid
                 props:
                   className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'

@@ -217,7 +217,7 @@ components:
                       - type: link
                         content: "Voir les articles →"
                         props:
-                          href: /administration/contenu/articles/publies
+                          href: '/administration/contenu/articles?onglet=publies'
                           className: 'inline-flex font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
                   - type: container
                     props:

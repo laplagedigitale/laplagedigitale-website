@@ -34,11 +34,11 @@ components:
               - { type: text, element: p, content: "Chaque matin, les factures clients et fournisseurs sont rapprochées des opérations bancaires dans Pennylane. Les paires « À vérifier » sont à rapprocher à la main dans Pennylane ; une paire « Échec » n'a pas pu être enregistrée.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
 
 
-          # Sub-navigation of Opérations: the sidebar marks « Opérations », these pills say which page.
+          # Sub-navigation of Transactions: the sidebar marks « Transactions », these pills say which page.
           - type: container
             element: nav
             props:
-              aria-label: Opérations
+              aria-label: Transactions
               className: 'flex flex-wrap gap-2 -mt-4'
             children:
               - { type: link, content: Transactions, props: { href: /administration/finances/operations, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100' } }

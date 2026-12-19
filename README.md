@@ -392,7 +392,7 @@ categories, run the sync again, and the forecast follows.
 
 Four more sections of the Administration, each detailed in `CLAUDE.md`:
 
-- **Subventions** (`/administration/subventions`, `/administration/association`)
+- **Subventions** (`/administration/subventions`, `/administration/subventions/association`)
   replace the Notion grant tracker and the hand-assembled dossiers: the
   association's profile, people and documents, the funders, each application
   with its sections, actions, costs and quotes. `grant-budget-compute` fills the

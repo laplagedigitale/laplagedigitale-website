@@ -57,7 +57,7 @@ defaultRole: viewer
 # members, the finances and the site content, with a link to their own
 # Espace Membre when they are a coworker too.
 #
-# Blog editors land on /administration/contenu, the Administration's
+# Blog editors land on /administration/contenu (redirected to the Blog page), the Administration's
 # « Contenu » section, and see nothing else of it. They write the `posts`
 # table and nothing else — the console at /_admin stays admin-only.
 #

@@ -1,5 +1,5 @@
 # Form: org-person-new — add a person to the association's people (bureau,
-# CA, staff), in a dialog on /administration/association.
+# CA, staff), in a dialog on /administration/subventions/association.
 id: 14
 name: org-person-new
 title: Nouvelle personne

@@ -1,7 +1,7 @@
 # Table: organization_profile — the association as a grant application
 # describes it: identity, registration, address, objet social, networks and
 # bank details. One row (the seed creates it; `profile_key` is `lpd`), edited
-# on /administration/association and read by grant-export and the « Portail »
+# on /administration/subventions/association and read by grant-export and the « Portail »
 # page of a demande, so the SIRET, the folio or the IBAN are typed once.
 #
 # Admin only: it carries the IBAN.

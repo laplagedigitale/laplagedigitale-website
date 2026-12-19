@@ -14,8 +14,8 @@ sitemap: false
 access: { require: [admin], redirectTo: /connexion }
 query:
   onglet:
-    default: toutes
-    enum: [toutes, justificatifs, categories, lettrage, internes]
+    default: a-traiter
+    enum: [a-traiter, toutes, justificatifs, categories, lettrage, internes]
 meta:
   favicons:
     $ref: ../favicons.yaml
@@ -40,11 +40,11 @@ components:
               - { type: text, element: p, content: "Les opérations bancaires telles que Pennylane les voit, mises à jour toutes les heures, et la ligne du prévisionnel où chacune est rangée. Un clic ouvre l'opération dans Pennylane : c'est là qu'on joint la facture, choisit la catégorie ou lettre l'encaissement.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
 
 
-          # Sub-navigation of Opérations: the sidebar marks « Opérations », these pills say which page.
+          # Sub-navigation of Transactions: the sidebar marks « Transactions », these pills say which page.
           - type: container
             element: nav
             props:
-              aria-label: Opérations
+              aria-label: Transactions
               className: 'flex flex-wrap gap-2 -mt-4'
             children:
               - { type: link, content: Transactions, props: { href: /administration/finances/operations, 'aria-current': page, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-white hover:text-white bg-navy' } }
@@ -53,12 +53,59 @@ components:
           - type: tabs
             defaultTab: $query.onglet
             panels:
+              - { id: a-traiter, label: À traiter, description: Ce que le cabinet attend }
               - { id: toutes, label: Toutes }
               - { id: justificatifs, label: Sans justificatif, description: Débits sans facture }
               - { id: categories, label: Sans catégorie, description: À ranger dans Pennylane }
               - { id: lettrage, label: Non lettrées, description: Encaissements sans facture }
               - { id: internes, label: Virements internes, description: Hors recettes et dépenses }
             children:
+              # À traiter: every transaction the accountant asks about (no
+              # receipt, no category, payment not matched), the queue first.
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: p, content: "Tout ce que le cabinet comptable attend : un justificatif, une catégorie ou un lettrage. Corrige-le dans Pennylane (un clic ouvre l'opération) : la ligne disparaît à la synchronisation suivante.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher…
+                        props: { aria-label: Rechercher une transaction à traiter, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-finances-transactions-6, param: q }
+                      - type: button
+                        label: Exporter en CSV
+                        variant: outline
+                        size: sm
+                        props: { className: 'sm:ml-auto' }
+                        action: { type: fetch, mode: download, url: '/api/tables/transactions/export?format=csv&filterField=needs_attention&filterValue=true', filename: transactions-a-traiter.csv }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Transactions à traiter
+                    onRowClick: { type: navigate, path: $record.pennylane_url, openInNewTab: true }
+                    dataSource:
+                      bindTo: admin-finances-transactions-6
+                      sharedFilter: {}
+                      table: transactions
+                      filter:
+                        - { field: needs_attention, operator: eq, value: true }
+                      sort:
+                        - { field: date, direction: desc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Rien à traiter : chaque débit a son justificatif, chaque opération sa catégorie et chaque encaissement son lettrage."
+                    columns:
+                      - { field: date, label: Date, format: short-date }
+                      - { field: label, label: Libellé bancaire, truncate: true }
+                      - { field: attention_reason, label: À faire }
+                      - { field: account, label: Compte }
+                      - { field: amount, label: Montant, format: currency, align: right, cellStyle: [{ when: { lt: 0 }, tone: error }] }
+
               - type: card
                 props:
                   className: 'p-4 sm:p-6'

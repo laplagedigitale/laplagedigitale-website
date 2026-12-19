@@ -10,7 +10,7 @@
 #   trésorier is Thomas JEANNEAU (confirmed 2026-11-04 — the récapitulatif
 #   still named Kevin BLENNER). The IBAN, the people's
 #   home addresses and phone numbers are NOT seeded: this repository is
-#   public. They are typed on /administration/association, from « RIB LPD
+#   public. They are typed on /administration/subventions/association, from « RIB LPD
 #   signé.pdf » in Drive (19gl-cOR5o3G7rPwC1rkAzso_4DhxHPKy) and the
 #   récapitulatif of the 2025-10-03 deposit;
 # - the amounts received, read in Pennylane on 2026-11-04: EMS 2025 and
@@ -19,7 +19,7 @@
 # - the funders (Eurométropole, Ville de Strasbourg, Région Grand Est);
 # - the pièces the funders ask for, as a checklist without files
 #   (org_documents), each with the Drive link of the current file in its
-#   notes: download it and upload it on /administration/association;
+#   notes: download it and upload it on /administration/subventions/association;
 # - the Notion « Suivi des subventions » database, one demande per card
 #   (status, deadline, amount granted, link back to the card);
 # - the 2026 EMS fonctionnement demande in full (« 2025-10-Dossier de demande

@@ -1,13 +1,26 @@
-# Page: admin-posts — every blog post, drafts and published, newest edit first.
+# Page: admin-posts — « Blog », the one sidebar entry of the blog in the
+# Administration's Contenu section (admins and editors): the counts, then every
+# post in three tabs with an address — Brouillons (the queue, first), Publiés,
+# Tous — so a link or a tile can open the right one with ?onglet=.
+#
+# It replaced four pages (2026-12): the « Contenu » dashboard
+# (/administration/contenu), « Tous les articles » and the two lists
+# /articles/brouillons and /articles/publies. The old addresses answer 301
+# (config/redirects.yaml). A row opens the post's editor; « + Nouvel article »
+# is the page's one orange pill.
 name: admin-posts
 path: /administration/contenu/articles
+query:
+  onglet:
+    default: brouillons
+    enum: [brouillons, publies, tous]
 sitemap: false
 access: { require: [editor, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Articles — Administration"
-  description: "Tous les articles du blog."
+  title: "Blog — Administration"
+  description: "Les articles du blog : brouillons et articles publiés."
   noindex: true
 components:
   - type: flex
@@ -23,56 +36,184 @@ components:
         children:
           - type: flex
             props:
-              className: 'flex flex-col sm:flex-row sm:items-end justify-between gap-4'
+              className: 'flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4'
             children:
               - type: container
                 children:
-                  - { type: text, element: h1, content: "Tous les articles", props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Brouillons et articles publiés. Cliquez sur une ligne pour l'éditer.", props: { className: 'text-text-muted mt-1' } }
+                  - { type: text, element: h1, content: Blog, props: { className: 'text-3xl font-bold text-navy' } }
+                  - { type: text, element: p, content: "Les articles d'Actualités. Un brouillon reste invisible sur le site jusqu'à sa publication ; une ligne ouvre l'article.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
               - type: link
                 content: '+ Nouvel article'
                 props:
                   href: /administration/contenu/articles/nouveau
-                  className: 'inline-flex items-center self-start sm:self-auto px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                  className: 'self-start sm:self-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
 
-          - type: card
+          # Each tile opens its tab.
+          - type: grid
             props:
-              className: 'p-4 sm:p-6'
+              className: 'grid grid-cols-1 sm:grid-cols-3 gap-4'
             children:
-              - type: search-input
-                placeholder: Rechercher un article…
+              - type: link
+                props: { href: '/administration/contenu/articles?onglet=brouillons', 'aria-label': 'Brouillons en cours : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                children:
+                  - type: kpi
+                    label: Brouillons en cours
+                    icon: pencil-line
+                    dataSource:
+                      table: posts
+                      filter:
+                        - { field: status, operator: eq, value: draft }
+                    kpiAggregate: { function: count }
+              - type: link
+                props: { href: '/administration/contenu/articles?onglet=publies', 'aria-label': 'Articles publiés : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                children:
+                  - type: kpi
+                    label: Articles publiés
+                    icon: globe
+                    dataSource:
+                      table: posts
+                      filter:
+                        - { field: status, operator: eq, value: published }
+                    kpiAggregate: { function: count }
+              - type: link
+                props: { href: '/administration/contenu/articles?onglet=tous', 'aria-label': 'Tous les articles : ouvrir la liste', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                children:
+                  - type: kpi
+                    label: Articles au total
+                    icon: newspaper
+                    dataSource: { table: posts }
+                    kpiAggregate: { function: count }
+
+          - type: tabs
+            defaultTab: $query.onglet
+            panels:
+              - { id: brouillons, label: Brouillons }
+              - { id: publies, label: Publiés }
+              - { id: tous, label: Tous }
+            children:
+              # Brouillons — the last edited first.
+              - type: card
                 props:
-                  aria-label: Rechercher un article…
-                  className: 'mb-4 h-9 w-full sm:w-72'
-                publishes: { bindTo: admin-posts, param: q }
-              - type: table
-                readOnly: true
-                dataSource:
-                  bindTo: admin-posts
-                  sharedFilter: {}
-                  table: posts
-                  sort:
-                    - { field: updated_at, direction: desc }
-                  pagination: { pageSize: 25, style: numbered }
-                emptyMessage: Aucun article ici pour le moment.
-                columns:
-                  - { field: title, label: Titre }
-                  - field: status
-                    label: Statut
-                    valueLabels: { draft: Brouillon, published: Publié }
-                  - { field: published_at, label: Publication, format: short-date }
-                  - field: categories
-                    label: Catégories
-                    valueLabels: { actualites: Actualités, evenements: Événements, newsletter: Newsletter, coding-club: Coding Club, edgefest: EdgeFest }
-                  - { field: updated_at, label: Modifié, format: short-date }
-                  - type: actions
-                    actions:
-                      - label: Supprimer
-                        variant: destructive
-                        action:
-                          type: crud
-                          operation: delete
-                          table: posts
-                          confirm: true
-                          confirmMessage: "Supprimer cet article ? Il pourra être restauré par un administrateur."
-                onRowClick: { type: navigate, path: '/administration/contenu/articles/$record.id' }
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un brouillon…
+                        props: { aria-label: Rechercher un brouillon, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-posts, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Brouillons
+                    dataSource:
+                      bindTo: admin-posts
+                      sharedFilter: {}
+                      table: posts
+                      filter:
+                        - { field: status, operator: eq, value: draft }
+                      sort:
+                        - { field: updated_at, direction: desc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: "Aucun brouillon : commence un article avec « Nouvel article »."
+                    onRowClick: { type: navigate, path: '/administration/contenu/articles/$record.id' }
+                    columns:
+                      - { field: title, label: Titre }
+                      - field: categories
+                        label: Catégories
+                        badgeForm: outline
+                        valueLabels: { actualites: Actualités, evenements: Événements, newsletter: Newsletter, coding-club: Coding Club, edgefest: EdgeFest }
+                      - { field: updated_at, label: Modifié, format: short-date }
+                      - type: actions
+                        actions:
+                          - label: Supprimer
+                            variant: ghost
+                            action:
+                              type: crud
+                              operation: delete
+                              table: posts
+                              confirm: true
+                              confirmMessage: "Supprimer ce brouillon ? Un administrateur pourra encore le restaurer."
+
+              # Publiés — the last published first.
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un article…
+                        props: { aria-label: Rechercher un article publié, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-posts-2, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Articles publiés
+                    dataSource:
+                      bindTo: admin-posts-2
+                      sharedFilter: {}
+                      table: posts
+                      filter:
+                        - { field: status, operator: eq, value: published }
+                      sort:
+                        - { field: published_at, direction: desc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: "Aucun article publié pour le moment."
+                    onRowClick: { type: navigate, path: '/administration/contenu/articles/$record.id' }
+                    columns:
+                      - { field: title, label: Titre }
+                      - { field: published_at, label: Publication, format: short-date }
+                      - field: categories
+                        label: Catégories
+                        badgeForm: outline
+                        valueLabels: { actualites: Actualités, evenements: Événements, newsletter: Newsletter, coding-club: Coding Club, edgefest: EdgeFest }
+                      - { field: updated_at, label: Modifié, format: short-date }
+
+              # Tous — drafts and published, the last edited first.
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un article…
+                        props: { aria-label: Rechercher un article, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-posts-3, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Tous les articles
+                    dataSource:
+                      bindTo: admin-posts-3
+                      sharedFilter: {}
+                      table: posts
+                      sort:
+                        - { field: updated_at, direction: desc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: Aucun article pour le moment.
+                    onRowClick: { type: navigate, path: '/administration/contenu/articles/$record.id' }
+                    columns:
+                      - { field: title, label: Titre }
+                      - field: status
+                        label: Statut
+                        valueLabels: { draft: Brouillon, published: Publié }
+                      - { field: published_at, label: Publication, format: short-date }
+                      - field: categories
+                        label: Catégories
+                        badgeForm: outline
+                        valueLabels: { actualites: Actualités, evenements: Événements, newsletter: Newsletter, coding-club: Coding Club, edgefest: EdgeFest }
+                      - { field: updated_at, label: Modifié, format: short-date }

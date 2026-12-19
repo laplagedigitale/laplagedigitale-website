@@ -10,7 +10,7 @@
 #
 # Admin only (it holds the IBAN). The row is seeded by grant-seed.
 name: admin-association
-path: /administration/association
+path: /administration/subventions/association
 sitemap: false
 access: { require: [admin], redirectTo: /connexion }
 query:
@@ -35,11 +35,20 @@ components:
         props:
           className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
         children:
-          - { type: link, content: '← Demandes de subvention', props: { href: /administration/subventions, className: 'text-sm text-text-muted hover:text-navy' } }
           - type: container
             children:
               - { type: text, element: h1, content: Fiche association, props: { className: 'text-3xl font-bold text-navy' } }
               - { type: text, element: p, content: "Ce que chaque financeur demande sur l'association, saisi une seule fois : chaque demande, son dossier Word et son récapitulatif pour le portail le reprennent.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+
+          # Sub-navigation of Subventions: the sidebar marks « Subventions », these pills say which page.
+          - type: container
+            element: nav
+            props:
+              aria-label: Subventions
+              className: 'flex flex-wrap gap-2 -mt-4'
+            children:
+              - { type: link, content: Demandes, props: { href: /administration/subventions, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100' } }
+              - { type: link, content: Fiche association, props: { href: /administration/subventions/association, 'aria-current': page, className: 'inline-flex items-center min-h-10 px-4 rounded-full text-sm font-semibold transition-colors text-white hover:text-white bg-navy' } }
 
           - type: tabs
             tabsVariant: line

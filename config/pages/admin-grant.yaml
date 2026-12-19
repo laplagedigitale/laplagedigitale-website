@@ -710,7 +710,7 @@ components:
                           - type: link
                             content: Déposer ou mettre à jour une pièce →
                             props:
-                              href: /administration/association?onglet=pieces
+                              href: /administration/subventions/association?onglet=pieces
                               className: 'inline-flex text-sm font-semibold text-navy underline underline-offset-2 hover:text-magenta'
                   - type: card
                     props: { className: 'p-4 sm:p-6 space-y-3' }

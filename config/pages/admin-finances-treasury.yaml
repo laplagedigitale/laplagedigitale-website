@@ -1,5 +1,7 @@
 # Page: admin-finances-treasury — « Trésorerie » in the Administration's
-# Finances section: where the money is today. The total across the accounts
+# Finances section, and its landing (/administration/finances redirects here
+# since the overview folded into it, 2026-12): where the money is today, then
+# « À suivre » (left to collect, Flex to bill, matches to check). The total across the accounts
 # counted in the cash position, the bank accounts one by one (the Pennylane
 # ones synced every hour, the Livret A keyed in by hand), the month's inflows
 # and outflows, the baseline forecast of the balance, and the bookkeeping
@@ -94,6 +96,68 @@ components:
                 kpiAggregate: { function: sum, field: amount_out }
                 kpiFormat: { type: currency, options: { currency: EUR } }
                 sparkline: { field: amount_out, groupBy: date, interval: day, days: 30 }
+
+          # À suivre — what the Finances overview used to hold (2026-12: the
+          # overview folded into this page). Each tile opens where it is worked.
+          - type: container
+            element: section
+            props: { className: 'space-y-3', aria-labelledby: a-suivre }
+            children:
+              - { type: text, element: h2, content: À suivre, props: { id: a-suivre, className: 'text-xl font-semibold text-navy' } }
+              - type: grid
+                props:
+                  className: 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4'
+                children:
+                  - type: link
+                    props: { href: '/administration/finances/facturation', 'aria-label': 'Reste à encaisser : ouvrir la facturation', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Reste à encaisser (TTC)
+                        icon: wallet
+                        dataSource:
+                          table: invoices
+                          filter:
+                            - { field: status, operator: in, value: [upcoming, late, partially_paid] }
+                        kpiAggregate: { function: sum, field: remaining_amount }
+                        kpiFormat: { type: currency, options: { currency: EUR } }
+                  - type: link
+                    props: { href: '/administration/finances/facturation', 'aria-label': 'Factures en retard : ouvrir la facturation', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Dont en retard (TTC)
+                        icon: alarm-clock
+                        dataSource:
+                          table: invoices
+                          filter:
+                            - { field: status, operator: eq, value: late }
+                        kpiAggregate: { function: sum, field: remaining_amount }
+                        kpiFormat: { type: currency, options: { currency: EUR } }
+                  - type: link
+                    props: { href: '/administration/finances/facturation/flex', 'aria-label': 'Flex à facturer le 1er : ouvrir la facturation Flex', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Flex à facturer le 1er (HT)
+                        icon: calendar-days
+                        dataSource:
+                          table: checkins
+                          filter:
+                            - { field: status, operator: eq, value: to_invoice }
+                        kpiAggregate: { function: sum, field: amount }
+                        kpiFormat: { type: currency, options: { currency: EUR } }
+                  - type: link
+                    props: { href: '/administration/finances/operations/rapprochements', 'aria-label': 'Rapprochements à vérifier : ouvrir les rapprochements', className: 'block rounded-panel transition duration-200 ease-out hover:-translate-y-1 hover:shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy [&>*]:h-full' }
+                    children:
+                      - type: kpi
+                        label: Rapprochements à vérifier
+                        icon: git-compare-arrows
+                        dataSource:
+                          table: payment_matches
+                          filter:
+                            - { field: status, operator: eq, value: review }
+                        kpiAggregate: { function: count }
+                        thresholds:
+                          - { value: 0, color: green }
+                          - { value: 1, color: yellow }
 
           # One card per account. A manual account says so, with its statement date.
           - type: container
