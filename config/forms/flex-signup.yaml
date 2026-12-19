@@ -27,6 +27,7 @@ fields:
   - { kind: table-field, column: billing_country, label: $t:flex.signup.billing_country, required: true }
   - { kind: table-field, column: siret, label: $t:flex.signup.siret }
   - { kind: table-field, column: vat_number, label: $t:flex.signup.vat_number }
+  - { kind: table-field, column: first_visit, label: $t:flex.signup.first_visit, helpText: $t:flex.signup.first_visit.help, required: true }
   - { kind: table-field, column: association, label: $t:flex.signup.association, helpText: $t:flex.signup.association.help }
   - { kind: table-field, column: accept_terms, label: $t:flex.signup.terms, helpText: $t:flex.signup.terms.help, required: true }
 onSuccess:

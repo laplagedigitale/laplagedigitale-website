@@ -83,7 +83,7 @@ components:
                           inputData:
                             signupId: $record.id
                           onSuccess:
-                            toast: { variant: success, message: "Inscription validée : client Pennylane relié et invitation envoyée. Retourne à la liste pour la suite." }
+                            toast: { variant: success, message: "Inscription validée : client Pennylane relié, première venue pointée (sauf « plus tard ») et invitation envoyée. Retourne à la liste pour la suite." }
                           onError:
                             toast: { variant: error, message: $t:admin.flex.signups.validate.error }
                       - type: button
@@ -174,6 +174,8 @@ components:
                       - { type: record-field, props: { field: phone, className: 'text-navy' } }
                       - { type: text, element: span, content: Entreprise, props: { className: 'text-text-muted' } }
                       - { type: record-field, props: { field: company, className: 'text-navy' } }
+                      - { type: text, element: span, content: Première venue, visibility: { record: { field: source, neq: notion } }, props: { className: 'text-text-muted' } }
+                      - { type: record-field, visibility: { record: { field: source, neq: notion } }, props: { field: first_visit, className: 'text-navy' } }
                       - { type: text, element: span, content: Adhésion à l'association, props: { className: 'text-text-muted' } }
                       - { type: record-field, format: check-cross, props: { field: association, className: 'text-navy' } }
                       - { type: text, element: span, content: Client Pennylane, props: { className: 'text-text-muted' } }

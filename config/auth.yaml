@@ -16,6 +16,15 @@ allowSignUp: false
 # the engine's /login, not ours (/login itself still 301s to /connexion).
 loginPage: /connexion
 
+# A flexer checks in from their own phone by scanning the QR code at the desk
+# (/pointer, Partner request 1127): one sign-in should last between visits. The
+# engine's default ends a session after 7 days unused; a flexer coming every
+# two or three weeks would sign in each time. 30 days unused, renewed while it
+# is used. A session also stays bound to its browser and its address (behind
+# TRUSTED_PROXY_HOPS), which a stolen cookie cannot pass.
+sessions:
+  idleTimeout: 30d
+
 # Least privilege for anyone an admin does create. The seeded administrator
 # comes from AUTH_ADMIN_EMAIL / AUTH_ADMIN_PASSWORD and is unaffected by this.
 defaultRole: viewer
