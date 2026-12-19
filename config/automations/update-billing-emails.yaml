@@ -53,12 +53,12 @@ actions:
           const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
           const T = {
             fr: {
-              noId: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.',
-              notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.',
+              noId: 'La demande n’a pas pu être identifiée. Recharge la page et réessaie.',
+              notLinked: 'Ton compte n’est pas encore relié à Pennylane. Contacte l’équipe de La Plage Digitale.',
               invalid: (a: string) => `Adresse invalide : ${a}. Rien n’a été modifié.`,
-              tooMany: 'Cinq adresses au plus, la vôtre comprise. Rien n’a été modifié.',
-              failed: 'Pennylane n’a pas pu être mis à jour. Réessayez plus tard ou contactez-nous.',
-              saved: (a: string) => `C’est enregistré : vos prochaines factures seront envoyées à ${a}.`,
+              tooMany: 'Cinq adresses au plus, la tienne comprise. Rien n’a été modifié.',
+              failed: 'Pennylane n’a pas pu être mis à jour. Réessaie plus tard ou contacte-nous.',
+              saved: (a: string) => `C’est enregistré : tes prochaines factures seront envoyées à ${a}.`,
             },
             en: {
               noId: 'The request could not be identified. Reload the page and try again.',

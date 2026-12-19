@@ -44,7 +44,7 @@ actions:
         async function execute(context) {
           const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
           const T = {
-            fr: { noId: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.', notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.', failed: 'Pennylane n’a pas pu être interrogé. Réessayez dans quelques minutes.' },
+            fr: { noId: 'La demande n’a pas pu être identifiée. Recharge la page et réessaie.', notLinked: 'Ton compte n’est pas encore relié à Pennylane. Contacte l’équipe de La Plage Digitale.', failed: 'Pennylane n’a pas pu être interrogé. Réessaie dans quelques minutes.' },
             en: { noId: 'The request could not be identified. Reload the page and try again.', notLinked: 'Your account is not linked to Pennylane yet. Contact the La Plage Digitale team.', failed: 'Pennylane could not be reached. Try again in a few minutes.' },
             de: { noId: 'Die Anfrage konnte nicht zugeordnet werden. Lade die Seite neu und versuch es noch einmal.', notLinked: 'Dein Konto ist noch nicht mit Pennylane verknüpft. Wende dich an das Team von La Plage Digitale.', failed: 'Pennylane war nicht erreichbar. Versuch es in ein paar Minuten noch einmal.' },
           }[lang]

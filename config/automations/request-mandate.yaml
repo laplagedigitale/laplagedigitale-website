@@ -64,11 +64,11 @@ actions:
           const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
           const T = {
             fr: {
-              noId: 'La demande n’a pas pu être identifiée. Rechargez la page et réessayez.',
-              notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.',
+              noId: 'La demande n’a pas pu être identifiée. Recharge la page et réessaie.',
+              notLinked: 'Ton compte n’est pas encore relié à Pennylane. Contacte l’équipe de La Plage Digitale.',
               already: 'Un mandat de prélèvement est déjà en place ou en cours de validation.',
-              recent: 'Une demande a déjà été envoyée il y a moins de 24 heures. Vérifiez votre boîte mail.',
-              failed: 'La demande n’a pas pu être envoyée à Pennylane. Réessayez plus tard ou contactez-nous.',
+              recent: 'Une demande a déjà été envoyée il y a moins de 24 heures. Vérifie ta boîte mail.',
+              failed: 'La demande n’a pas pu être envoyée à Pennylane. Réessaie plus tard ou contacte-nous.',
             },
             en: {
               noId: 'The request could not be identified. Reload the page and try again.',
@@ -162,7 +162,7 @@ actions:
           const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
           // Pennylane's own mail stays French: Pennylane writes it.
           return { message: {
-            fr: 'C’est envoyé ! Pennylane vous a envoyé par e-mail, à l’adresse de vos factures, un lien vers sa page sécurisée : saisissez votre IBAN et signez le mandat. Pensez à vérifier vos courriers indésirables. Une fois le mandat signé, revenez ici et cliquez sur « Vérifier mon mandat ».',
+            fr: 'C’est envoyé ! Pennylane t’a envoyé par e-mail, à l’adresse de tes factures, un lien vers sa page sécurisée : saisis ton IBAN et signe le mandat. Pense à vérifier tes courriers indésirables. Une fois le mandat signé, reviens ici et clique sur « Vérifier mon mandat ».',
             en: 'Sent! Pennylane has e-mailed you, at your invoice address, a link to its secure page: enter your IBAN and sign the mandate there. The e-mail is in French; check your spam folder too. Once the mandate is signed, come back here and click “Check my mandate”.',
             de: 'Gesendet! Pennylane hat dir an deine Rechnungsadresse einen Link zu seiner sicheren Seite gemailt: Gib dort deine IBAN ein und unterschreib das Mandat. Die E-Mail ist auf Französisch; schau auch in den Spam-Ordner. Sobald das Mandat unterschrieben ist, komm hierher zurück und klick auf „Mein Mandat prüfen“.',
           }[lang] }
