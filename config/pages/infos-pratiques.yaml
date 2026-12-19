@@ -53,7 +53,7 @@ components:
             element: h1
             content: $t:infos.hero.title
             props:
-              className: "[font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
+              className: "text-balance [font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
           - type: text
             element: p
             content: $t:infos.hero.lead
@@ -67,7 +67,7 @@ components:
                 content: $t:cta.visit
                 props:
                   href: $t:href.form.visit
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
                 content: $t:cta.call
                 props:
@@ -238,7 +238,7 @@ components:
                 element: h2
                 content: $t:infos.access.title
                 props:
-                  className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+                  className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
                   id: infos-access
               - type: container
                 props:
@@ -350,13 +350,30 @@ components:
             element: h2
             content: $t:infos.form.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl text-balance scroll-mt-28"
               id: infos-form
           - type: text
             element: p
             content: $t:infos.form.lead
             props:
               className: "[font-size:var(--text-lead)] [line-height:var(--text-lead--line-height)] [font-weight:var(--text-lead--font-weight)] text-text-muted max-w-2xl mt-4"
+          # When visits happen and how the team answers — no reply delay is
+          # promised (none is sourced).
+          - type: flex
+            props:
+              className: "flex gap-3 items-start mt-6 max-w-2xl bg-blue-100 rounded-panel p-4 sm:p-5"
+            children:
+              - type: icon
+                props:
+                  name: calendar-clock
+                  size: 20
+                  className: "text-navy mt-0.5 shrink-0"
+                  aria-hidden: "true"
+              - type: text
+                element: p
+                content: $t:infos.form.visit
+                props:
+                  className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-navy"
           - type: container
             props:
               className: "mt-8 bg-white rounded-panel shadow-md p-6 sm:p-8"

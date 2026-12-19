@@ -1,7 +1,7 @@
 # Reusable component template: site-footer (request 796).
 # Navy band under the charte stripe: brand and address · Le site · Membres
 # (Espace Membre, Soutenir l'association, the language switcher) · Nous suivre;
-# then the legal line. « association loi 1908 » is right: Alsace-Moselle local
+# then the legal line (copyright and llms.txt; legal, privacy, cookies). « association loi 1908 » is right: Alsace-Moselle local
 # law, not a typo for 1901.
 # The column titles are paragraphs styled as overlines, not h2: they label
 # link lists, and as headings they cluttered every page's outline.
@@ -183,11 +183,24 @@ children:
             props:
               className: "mt-14 pt-6 border-t border-white/10 flex flex-col sm:flex-row gap-3 justify-between [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-navy-150"
             children:
-              - type: text
-                element: p
-                content: $t:footer.copyright
+              # The copyright, then the llms.txt summary for AI tools in the same
+              # quiet tone: kept reachable, no longer a visitor link among the
+              # legal ones. « Espace rédaction » is gone: editors sign in through
+              # « Espace Membre » (/app → /connexion → their card).
+              - type: flex
                 props:
-                  className: text-navy-150
+                  className: "flex flex-wrap items-baseline gap-x-4 gap-y-1"
+                children:
+                  - type: text
+                    element: p
+                    content: $t:footer.copyright
+                    props:
+                      className: text-navy-150
+                  - type: link
+                    content: $t:nav.llms
+                    props:
+                      href: "/llms.txt"
+                      className: "text-navy-150 hover:text-white underline underline-offset-4 decoration-navy-300"
               - type: flex
                 props:
                   className: "flex flex-wrap gap-x-5 gap-y-2"
@@ -203,17 +216,8 @@ children:
                       href: $t:href.privacy
                       className: "text-navy-100 hover:text-white underline-offset-4 hover:underline"
                   - type: link
-                    content: $t:nav.editor
-                    props:
-                      href: "/connexion"
-                      className: "text-navy-100 hover:text-white underline-offset-4 hover:underline"
-                  - type: link
                     content: $t:nav.consent
                     props:
                       href: $t:href.consent
                       className: "text-navy-100 hover:text-white underline-offset-4 hover:underline"
-                  - type: link
-                    content: $t:nav.llms
-                    props:
-                      href: "/llms.txt"
-                      className: "text-navy-100 hover:text-white underline-offset-4 hover:underline"
+

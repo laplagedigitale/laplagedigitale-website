@@ -65,7 +65,9 @@ colors:
   muted: '#f4ede4'
   muted-foreground: '#5d6a88'
   destructive: '#e83d3b'
-  input: '#929caf'
+  # Field borders: navy-300 (5.3:1 on white). navy-200 was 2.8:1, under the
+  # 3:1 a control's edge needs (WCAG 1.4.11), on all three surfaces.
+  input: '#5d6a88'
   ring: '#6290bc'
   # The Espace Membre sidebar sits on sand; the Administration's restyles its
   # own for navy (admin-nav).

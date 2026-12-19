@@ -14,21 +14,34 @@ name: flex-signup
 title: $t:flex.signup.form.title
 submitTo:
   table: flex_signups
+# The page's one primary action: the orange pill (navy-700 label, 5.3:1).
+# The date picker draws its own 32px input: brought to the 44px fields.
+classes:
+  parts:
+    submit: "rounded-full font-bold bg-orange text-navy-700 hover:bg-orange-300 hover:text-navy-700 px-6"
+className: "[&_input[type=text]]:h-11 [&_input[type=text]]:text-base"
+# Two sections (critique 2026-12): who you are, then who the invoice goes to,
+# with the reason for asking; the price is recalled right above the button.
+# Sections are fields (`kind: section`): a `fieldGroups` label does not
+# resolve a `$t:` key in 0.50.
 fields:
-  - { kind: table-field, column: first_name, label: $t:flex.signup.first_name, required: true }
-  - { kind: table-field, column: last_name, label: $t:flex.signup.last_name, required: true }
-  - { kind: table-field, column: email, label: $t:flex.signup.email, helpText: $t:flex.signup.email.help, placeholder: $t:contact.form.email.placeholder, required: true }
+  - { kind: section, heading: $t:flex.signup.group.you }
+  - { kind: table-field, column: first_name, label: $t:flex.signup.first_name, required: true, width: half }
+  - { kind: table-field, column: last_name, label: $t:flex.signup.last_name, required: true, width: half }
+  - { kind: table-field, column: email, label: $t:flex.signup.email, helpText: $t:flex.signup.email.help, required: true }
   - { kind: table-field, column: phone, label: $t:flex.signup.phone, placeholder: $t:contact.form.phone.placeholder, required: true }
-  - { kind: table-field, column: company, label: $t:flex.signup.company }
+  - { kind: table-field, column: first_visit, label: $t:flex.signup.first_visit, helpText: $t:flex.signup.first_visit.help, required: true }
+  - { kind: table-field, column: association, label: $t:flex.signup.association, helpText: $t:flex.signup.association.help }
+  - { kind: section, heading: $t:flex.signup.group.billing, description: $t:flex.signup.group.billing.help }
   - { kind: table-field, column: billing_name, label: $t:flex.signup.billing_name, helpText: $t:flex.signup.billing_name.help, required: true }
+  - { kind: table-field, column: company, label: $t:flex.signup.company }
   - { kind: table-field, column: billing_address, label: $t:flex.signup.billing_address, placeholder: $t:flex.signup.billing_address.placeholder, required: true }
-  - { kind: table-field, column: billing_postal_code, label: $t:flex.signup.billing_postal_code, placeholder: '67000', required: true }
-  - { kind: table-field, column: billing_city, label: $t:flex.signup.billing_city, placeholder: Strasbourg, required: true }
+  - { kind: table-field, column: billing_postal_code, label: $t:flex.signup.billing_postal_code, required: true, width: third }
+  - { kind: table-field, column: billing_city, label: $t:flex.signup.billing_city, required: true, width: two-thirds }
   - { kind: table-field, column: billing_country, label: $t:flex.signup.billing_country, required: true }
   - { kind: table-field, column: siret, label: $t:flex.signup.siret }
   - { kind: table-field, column: vat_number, label: $t:flex.signup.vat_number }
-  - { kind: table-field, column: first_visit, label: $t:flex.signup.first_visit, helpText: $t:flex.signup.first_visit.help, required: true }
-  - { kind: table-field, column: association, label: $t:flex.signup.association, helpText: $t:flex.signup.association.help }
+  - { kind: section, heading: $t:flex.signup.group.send, description: $t:flex.signup.group.send.help }
   - { kind: table-field, column: accept_terms, label: $t:flex.signup.terms, helpText: $t:flex.signup.terms.help, required: true }
 onSuccess:
   type: message

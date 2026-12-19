@@ -25,6 +25,8 @@ actions:
         <p><strong>E-mail :</strong> {{trigger.data.record.email}}</p>
         <p><strong>Téléphone :</strong> {{trigger.data.record.phone}}</p>
         <p><strong>Objet :</strong> {{trigger.data.record.subject}}</p>
+        {{#if trigger.data.record.visit_day}}<p><strong>Jour de visite souhaité :</strong> {{formatDate trigger.data.record.visit_day "EEEE d MMMM yyyy" "UTC" "fr-FR"}}{{#if (isWeekend trigger.data.record.visit_day "UTC")}} (un week-end : propose un jour de semaine){{/if}}</p>{{/if}}
+        {{#if trigger.data.record.visit_slot}}<p><strong>Moment :</strong> {{trigger.data.record.visit_slot}}</p>{{/if}}
         <p><strong>Message :</strong></p>
         <p style="white-space: pre-line">{{trigger.data.record.message}}</p>
         <p>Toutes les demandes : {{$env.BASE_URL}}/administration/demandes. Répondre à ce mail écrit directement à la personne.</p>

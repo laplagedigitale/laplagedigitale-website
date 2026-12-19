@@ -51,7 +51,7 @@ components:
             element: h1
             content: $t:tierslieu.hero.title
             props:
-              className: "[font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
+              className: "text-balance [font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
           - type: text
             element: p
             content: $t:tierslieu.hero.lead
@@ -65,7 +65,7 @@ components:
                 content: $t:cta.visit
                 props:
                   href: $t:href.form.visit
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
                 content: $t:cta.pricing
                 props:
@@ -94,7 +94,7 @@ components:
                 element: h2
                 content: $t:tierslieu.story.title
                 props:
-                  className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+                  className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
                   id: tierslieu-story
               - type: text
                 element: p
@@ -133,7 +133,7 @@ components:
             element: h2
             content: $t:tierslieu.life.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
               id: tierslieu-life
           - type: text
             element: p
@@ -147,7 +147,7 @@ components:
               - type: container
                 element: article
                 props:
-                  className: "bg-white rounded-panel shadow-md border-t-4 border-navy p-6"
+                  className: "bg-white rounded-panel shadow-md border-t-4 border-magenta p-6"
                 children:
                   - type: text
                     element: h3
@@ -162,7 +162,7 @@ components:
               - type: container
                 element: article
                 props:
-                  className: "bg-white rounded-panel shadow-md border-t-4 border-blue p-6"
+                  className: "bg-white rounded-panel shadow-md border-t-4 border-magenta p-6"
                 children:
                   - type: text
                     element: h3
@@ -177,7 +177,7 @@ components:
               - type: container
                 element: article
                 props:
-                  className: "bg-white rounded-panel shadow-md border-t-4 border-orange p-6"
+                  className: "bg-white rounded-panel shadow-md border-t-4 border-magenta p-6"
                 children:
                   - type: text
                     element: h3
@@ -193,7 +193,7 @@ components:
                     content: $t:tierslieu.events.cta
                     props:
                       href: $t:href.events
-                      className: "inline-flex items-center min-h-11 mt-3 font-semibold text-navy hover:text-orange-700 underline underline-offset-4"
+                      className: "inline-flex items-center min-h-11 mt-3 font-semibold text-navy hover:text-magenta underline underline-offset-4"
               - type: container
                 element: article
                 props:
@@ -245,7 +245,7 @@ components:
                     content: $t:tierslieu.host.cta
                     props:
                       href: $t:href.form.event
-                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors mt-6"
+                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors mt-6"
   # Petit lexique de la Plage (GT site feedback 12): the internal words the
   # site and the announcements use, explained once. Anchor #lexique, linked
   # from the events page.
@@ -269,7 +269,7 @@ components:
             element: h2
             content: $t:tierslieu.lexicon.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
               id: tierslieu-lexicon
           - type: text
             element: p
@@ -419,7 +419,7 @@ components:
             element: h2
             content: $t:tierslieu.support.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
               id: tierslieu-support
           - type: text
             element: p
@@ -507,7 +507,7 @@ components:
             element: h2
             content: $t:tierslieu.member.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
               id: tierslieu-member
           - type: text
             element: p
@@ -527,7 +527,7 @@ components:
                 content: $t:tierslieu.member.cta
                 props:
                   href: https://www.helloasso.com/associations/la-plage-digitale/adhesions/adhesion-2027-asso-la-plage-digitale/montant/20413
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors"
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:text-white hover:bg-navy-700 transition-colors"
                   target: _blank
                   rel: "noopener noreferrer"
               # The members who chose to show themselves (Communauté).
@@ -554,7 +554,7 @@ components:
                 element: h2
                 content: $t:tierslieu.contact.title
                 props:
-                  className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-white"
+                  className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-white"
                   id: tierslieu-contact-title
               - type: text
                 element: p
@@ -573,7 +573,7 @@ components:
                     content: $t:cta.visit
                     props:
                       href: $t:href.form.visit
-                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-magenta bg-white hover:bg-navy-100 transition-colors"
+                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-magenta bg-white hover:bg-navy-100 hover:text-navy transition-colors"
                   - type: link
                     content: $t:cta.call
                     props:
