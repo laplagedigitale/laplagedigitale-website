@@ -57,7 +57,7 @@ components:
                 element: article
                 props: { className: 'flex flex-col bg-white rounded-panel shadow-md overflow-hidden border-t-4 border-blue' }
                 children:
-                  - { type: image, props: { src: /images/pages/les-formules/salle-crevette.webp, alt: $t:pricing.room.crevette.alt, className: 'w-full aspect-[16/9] object-cover' } }
+                  - { type: image, props: { src: /images/pages/les-formules/salle-crevette.webp, alt: $t:pricing.room.crevette.alt, width: 1200, height: 900, className: 'w-full aspect-[16/9] object-cover' } }
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:
@@ -67,7 +67,7 @@ components:
                 element: article
                 props: { className: 'flex flex-col bg-white rounded-panel shadow-md overflow-hidden border-t-4 border-orange' }
                 children:
-                  - { type: image, props: { src: /images/pages/les-formules/salle-requin.webp, alt: $t:pricing.room.requin.alt, className: 'w-full aspect-[16/9] object-cover' } }
+                  - { type: image, props: { src: /images/pages/les-formules/salle-requin.webp, alt: $t:pricing.room.requin.alt, width: 1200, height: 900, className: 'w-full aspect-[16/9] object-cover' } }
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:
@@ -77,7 +77,7 @@ components:
                 element: article
                 props: { className: 'flex flex-col bg-white rounded-panel shadow-md overflow-hidden border-t-4 border-navy' }
                 children:
-                  - { type: image, props: { src: /images/pages/les-formules/salle-baleine.webp, alt: $t:pricing.room.baleine.alt, className: 'w-full aspect-[16/9] object-cover' } }
+                  - { type: image, props: { src: /images/pages/les-formules/salle-baleine.webp, alt: $t:pricing.room.baleine.alt, width: 1000, height: 667, className: 'w-full aspect-[16/9] object-cover' } }
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:

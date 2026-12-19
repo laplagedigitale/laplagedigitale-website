@@ -1,4 +1,4 @@
-# Automation: flex-invoicing — on the 1st of every month at 06:00 (Europe/Paris),
+# Automation: flex-invoicing — on the 1st of every month at 06:22 (Europe/Paris),
 # bills last month's Flex check-ins: ONE finalized Pennylane customer invoice
 # per member, dated the run day, due 15 days later, labelled « Flex — <mois
 # année> », with one line per kind of day:
@@ -51,7 +51,9 @@ name: flex-invoicing
 label: Facturation Flex mensuelle
 trigger:
   type: cron
-  expression: '0 6 1 * *'
+  # Off the quarter hours of pennylane-sync and the :07 of the treasury sync:
+  # the three share Pennylane's 25 requests / 5 s and the container.
+  expression: '22 6 1 * *'
   timezone: Europe/Paris
 timeout: 600000
 concurrency:

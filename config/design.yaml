@@ -163,10 +163,11 @@ breakpoints:
 # heavy capitals — is the display / h1 rungs.
 typeScale:
   families:
+    # No url here: both faces are SUSE from the same stylesheet, and a url on
+    # each linked /fonts/fonts.css twice in every page's head.
     title:
       family: 'SUSE'
       fallback: 'system-ui, sans-serif'
-      url: '/fonts/fonts.css'
     body:
       family: 'SUSE'
       fallback: 'system-ui, sans-serif'

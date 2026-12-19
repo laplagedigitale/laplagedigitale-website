@@ -22,8 +22,15 @@
 name: pennylane-auto-match
 trigger:
   type: cron
-  expression: '30 6 * * *'
+  # Off the quarter hours of pennylane-sync and the :07 of the treasury sync:
+  # the three share Pennylane's 25 requests / 5 s and the container.
+  expression: '37 6 * * *'
   timezone: Europe/Paris
+# One run at a time, stopped after 10 minutes: a run started by hand while
+# the morning one is going would match the same transactions twice.
+timeout: 600000
+concurrency:
+  limit: 1
 actions:
   - name: plan
     type: code

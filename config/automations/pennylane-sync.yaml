@@ -15,14 +15,17 @@
 #                customer's emails) into billing_emails.
 #   2. mirror  — one filtered read per resource (customer_id in [...]) for all
 #                linked members, well inside Pennylane's 25 requests / 5 s.
-#                Every run rewrites each invoice, which keeps its 30-minute
-#                pdf_url fresh and its status current. Drafts and proformas
-#                are never mirrored.
+#                Only an invoice or mandate that differs from its stored row
+#                is written, pdf_url included: a link Pennylane re-issues is
+#                still refreshed, an unchanged row is not rewritten (each
+#                write refreshes every page showing the table). Drafts and
+#                proformas are never mirrored.
 #   3. formules — what each member rents, for the Espace Membre: read from
 #                the active Pennylane subscriptions of their customer (a
 #                company's subscription counts for each of its coworkers),
 #                plus `flex` for anyone who checked in over the last 90 days
-#                or whose Flex sign-up was accepted (invited), so a new Flex
+#                or whose Flex sign-up was accepted (invited) — both reads
+#                filtered to exactly those rows — so a new Flex
 #                coworker sees the check-in before their first day.
 #                A row an admin set by hand (formule_source: manual) is never
 #                touched; a row whose formules did not change is not written.
@@ -143,6 +146,15 @@ actions:
       operation: get-pro-account-mandates
       params: { filter: '{{steps.link.filter}}', limit: 100 }
       paginate: all
+  # The stored rows, to write only what changed.
+  - name: storedInvoices
+    type: record
+    operator: list
+    props: { table: invoices, limit: 10000 }
+  - name: storedMandates
+    type: record
+    operator: list
+    props: { table: mandates, limit: 2000 }
   - name: rows
     type: code
     operator: runTypescript
@@ -151,6 +163,8 @@ actions:
         linked: '{{steps.link.linked}}'
         invoices: '{{steps.invoices.data}}'
         mandates: '{{steps.mandates.data}}'
+        storedInvoices: '{{steps.storedInvoices.records}}'
+        storedMandates: '{{steps.storedMandates.records}}'
       code: |
         async function execute(context) {
           // A Pennylane customer shared by two members (one company, two
@@ -218,13 +232,36 @@ actions:
             const kept = best.get(customerId)
             if (!kept || rank[row.status] < rank[kept.status] || (rank[row.status] === rank[kept.status] && row.created > kept.created)) best.set(customerId, row)
           }
-          const mandates = [...best.values()].map(({ created, ...row }) => row)
+          const allMandates = [...best.values()].map(({ created, ...row }) => row)
+          // Write only the rows that differ from what is stored. Values are
+          // compared as text (a stored number or date may come back in
+          // another type); a member link compares by id.
+          const text = (v: unknown): string =>
+            v === null || v === undefined ? '' : typeof v === 'object' ? String((v as any).id ?? JSON.stringify(v)) : String(v)
+          const same = (a: unknown, b: unknown): boolean => {
+            const x = text(a), y = text(b)
+            if (x === y) return true
+            if (x !== '' && y !== '' && !Number.isNaN(Number(x)) && !Number.isNaN(Number(y))) return Number(x) === Number(y)
+            // A date may come back with a time part.
+            return /^\d{4}-\d{2}-\d{2}$/.test(x) && y.startsWith(x)
+          }
+          const changed = (rows: any[], stored: any[]): any[] => {
+            const byId = new Map<string, any>()
+            for (const r of stored ?? []) byId.set(String(r.pennylane_id), r)
+            return rows.filter((row) => {
+              const old = byId.get(row.pennylane_id)
+              return !old || Object.keys(row).some((k) => !same(row[k], old[k]))
+            })
+          }
+          const unchangedInvoices = invoices.length
+          const invoicesToWrite = changed(invoices, context.inputData.storedInvoices)
+          const mandates = changed(allMandates, context.inputData.storedMandates)
           const perMember = new Map<string, number>()
           for (const i of invoices) perMember.set(i.member_email, (perMember.get(i.member_email) ?? 0) + 1)
           for (const l of context.inputData.linked ?? []) context.log.info(`${l.email}: ${perMember.get(l.email) ?? 0} invoices`)
           if (skipped.size > 0) context.log.info(`skipped: ${JSON.stringify(Object.fromEntries(skipped))}`)
-          context.log.info(`${invoices.length} invoices, ${mandates.length} mandates`)
-          return { invoices, mandates }
+          context.log.info(`${unchangedInvoices} invoices (${invoicesToWrite.length} written), ${allMandates.length} mandates (${mandates.length} written)`)
+          return { invoices: invoicesToWrite, mandates }
         }
   - name: saveInvoices
     type: record
@@ -257,12 +294,17 @@ actions:
     operator: list
     props:
       table: checkins
+      # Only the window the formules read (90 days).
+      filter: { conditions: [{ field: date, operator: greaterThanOrEqual, value: $today-90d }] }
       sort: [{ field: date, direction: desc }]
       limit: 5000
   - name: flexSignups
     type: record
     operator: list
-    props: { table: flex_signups, limit: 5000 }
+    props:
+      table: flex_signups
+      filter: { conditions: [{ field: status, operator: equals, value: invited }] }
+      limit: 5000
   - name: formules
     type: code
     operator: runTypescript
