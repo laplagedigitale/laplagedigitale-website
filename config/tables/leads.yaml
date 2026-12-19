@@ -21,7 +21,9 @@ fields:
       - { value: domiciliation, label: $t:contact.form.subject.domiciliation }
       - { value: evenement, label: $t:contact.form.subject.evenement }
       - { value: autre, label: $t:contact.form.subject.autre }
-  - { id: 5, name: message, label: Message, type: long-text, required: true }
+  # Optional for a visit since 2026-12: the contact form requires it for every
+  # other subject (requiredWhen), a visit needs only the day and the slot.
+  - { id: 5, name: message, label: Message, type: long-text }
   - { id: 6, name: created_at, type: created-at }
   - id: 7
     name: status
@@ -31,6 +33,18 @@ fields:
     options:
       - { value: new, label: $t:admin.leads.status.new, color: '#f59e0b' }
       - { value: done, label: $t:admin.leads.status.done, color: '#10b981' }
+  # A visit request's preferred day and half-day (critique 2026-12). Asked only
+  # for the « visite » subject; a weekday is asked for, not enforced (the date
+  # picker has no weekday rule): lead-notify flags a weekend.
+  - { id: 8, name: visit_day, label: Jour de visite souhaité, type: date, weekday: long, dateFormat: European }
+  - id: 9
+    name: visit_slot
+    label: Moment de la visite
+    type: single-select
+    options:
+      - { value: matin, label: $t:contact.form.visitSlot.matin }
+      - { value: apres-midi, label: $t:contact.form.visitSlot.apresMidi }
+      - { value: indifferent, label: $t:contact.form.visitSlot.indifferent }
 
 # Anyone may submit; nobody but admins reads.
 # Visitors write through the declared form only (honeypot, rate limit, the

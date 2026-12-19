@@ -12,12 +12,38 @@ submitTo:
 # A CTA links here with ?sujet=<subject> (href.form.* keys) to preselect the subject.
 prefill:
   subject: $query.sujet
+# The page's one primary action: the orange pill (navy-700 label, 5.3:1).
+# The date picker draws its own 32px input: brought to the 44px fields.
+classes:
+  parts:
+    submit: "rounded-full font-bold bg-orange text-navy-700 hover:bg-orange-300 hover:text-navy-700 px-6"
+className: "[&_input[type=text]]:h-11 [&_input[type=text]]:text-base"
+display:
+  submitLabel: $t:contact.form.submit
+# No name or e-mail placeholder: a sample name read as an already-filled field.
 fields:
-  - { kind: table-field, column: name, label: $t:contact.form.name.label, placeholder: $t:contact.form.name.placeholder, required: true }
-  - { kind: table-field, column: email, label: $t:contact.form.email.label, placeholder: $t:contact.form.email.placeholder, required: true }
+  - { kind: table-field, column: name, label: $t:contact.form.name.label, required: true, autocomplete: name }
+  - { kind: table-field, column: email, label: $t:contact.form.email.label, required: true }
   - { kind: table-field, column: phone, label: $t:contact.form.phone.label, placeholder: $t:contact.form.phone.placeholder }
   - { kind: table-field, column: subject, label: $t:contact.form.subject.label }
-  - { kind: table-field, column: message, label: $t:contact.form.message.label, placeholder: $t:contact.form.message.placeholder, required: true }
+  # A visit asks for a day and a half-day, and lets the message go.
+  - kind: table-field
+    column: visit_day
+    label: $t:contact.form.visitDay.label
+    helpText: $t:contact.form.visitDay.help
+    width: half
+    visibleWhen: { field: subject, operator: eq, value: visite }
+  - kind: table-field
+    column: visit_slot
+    label: $t:contact.form.visitSlot.label
+    width: half
+    visibleWhen: { field: subject, operator: eq, value: visite }
+  - kind: table-field
+    column: message
+    label: $t:contact.form.message.label
+    placeholder: $t:contact.form.message.placeholder
+    helpText: $t:contact.form.message.help
+    requiredWhen: { field: subject, operator: neq, value: visite }
 onSuccess:
   type: message
   message: $t:contact.form.success.message

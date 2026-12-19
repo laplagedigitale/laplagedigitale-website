@@ -57,7 +57,7 @@ components:
                 element: h1
                 content: "$record.title"
                 props:
-                  className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] sm:[font-size:var(--text-h1)] sm:[line-height:var(--text-h1--line-height)] sm:[font-weight:var(--text-h1--font-weight)] sm:[letter-spacing:var(--text-h1--letter-spacing)] text-white"
+                  className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] sm:[font-size:var(--text-h1)] sm:[line-height:var(--text-h1--line-height)] sm:[font-weight:var(--text-h1--font-weight)] sm:[letter-spacing:var(--text-h1--letter-spacing)] text-white"
               - type: text
                 element: p
                 content: "$record.summary"
@@ -116,6 +116,12 @@ components:
                 props:
                   href: $t:href.events
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 hover:text-white transition-colors"
+              # A quiet way back to the place itself.
+              - type: link
+                content: $t:events.detail.work
+                props:
+                  href: $t:href.pricing
+                  className: "inline-flex items-center min-h-11 px-2 font-semibold text-navy hover:text-magenta underline decoration-blue underline-offset-4"
 
           - type: text
             element: p

@@ -55,7 +55,7 @@ components:
             element: h1
             content: $t:community.hero.title
             props:
-              className: "[font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
+              className: "text-balance [font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
           - type: text
             element: p
             content: $t:community.hero.lead
@@ -69,7 +69,7 @@ components:
                 content: $t:cta.visit
                 props:
                   href: $t:href.form.visit
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
                 content: $t:cta.thirdPlace
                 props:
@@ -96,7 +96,7 @@ components:
             element: h2
             content: $t:community.people.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
               id: community-people
           - type: text
             element: p
@@ -158,7 +158,7 @@ components:
             element: h2
             content: $t:community.quotes.title
             props:
-              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              className: "text-balance [font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
               id: community-quotes
           - type: list
             dataSource:
@@ -206,7 +206,7 @@ components:
             element: h2
             content: $t:community.join.title
             props:
-              className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-white max-w-3xl"
+              className: "text-balance [font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-white max-w-3xl"
               id: community-join
           - type: text
             element: p
@@ -221,7 +221,7 @@ components:
                 content: $t:cta.visit
                 props:
                   href: $t:href.form.visit
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
                 content: $t:community.join.member
                 props:

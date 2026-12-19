@@ -218,7 +218,7 @@ A warm, sunny charte anchored in a deep ink navy: three bright brand colours, ea
 
 **The Orange Is a Fill Rule.** Orange and amber are never text on white or paper. Navy text sits on them. (The charte's own rule.)
 
-**The Colour Tab Rule.** A card's 4px top edge carries its offer: Fixe navy, Nomade blue, Flex orange, Salles de réunion magenta. Keep the mapping wherever an offer appears.
+**The Colour Tab Rule.** A card's 4px top edge carries its offer: Fixe navy, Nomade blue, Flex orange, Salles de réunion magenta. Keep the mapping wherever an offer appears. Community and event cards (the agenda, the rendez-vous of the Tiers-lieu) take magenta, the community's colour. Anything that is none of these — Domiciliation included — takes a neutral `navy-200` edge, never a borrowed offer colour, and a row of cards never rotates colours as decoration.
 
 ## Typography
 
@@ -250,7 +250,7 @@ The markup applies a step with arbitrary-value utilities (`[font-size:var(--text
 - **Container:** `max-w-7xl` (80rem) centred, with a gutter of 1rem, 1.5rem from `sm`, 2rem from `lg`. Text blocks narrow to `max-w-3xl` (48rem) or `max-w-2xl` (42rem).
 - **Section rhythm:** each public section is a full-width band with `py-20` (5rem), `py-24` (6rem) from `sm`. Bands alternate paper, sand and white, with a navy band for the hero and the closing call to action.
 - **Grids:** offers, rooms, people and supporters sit in responsive card grids (1 column, 2 from `sm`/`md`, 3–4 from `lg`). Supporter logos are square tiles.
-- **Header:** sticky, 80px tall, translucent white with a blur and a navy-100 bottom border; the navigation menu shows from `lg`, a sheet below.
+- **Header:** sticky, 80px tall, translucent white with a blur and a navy-100 bottom border; the navigation menu shows from `xl` (from `lg` the six entries overflowed in German), a « Menu » sheet below holding the entries, « Espace Membre » and the language switcher. The template's wrapper is `contents`, or the header has nothing to stick in.
 - **App shells:** the Espace Membre and the Administration put a sidebar beside the page's `<main>`. From `lg` the sidebar is a 16rem (256px) full-height column whose header and footer are pinned and only the middle scrolls; below `lg` it collapses into a top bar with a pill trigger.
 - **Breakpoints:** `sm` 640px, `md` 768px, `lg` 1024px, `xl` 1280px.
 
@@ -289,7 +289,7 @@ Friendly, confident pills with bold labels.
 - **Outline inverse:** 2px white border, white label, on navy; hover fills white with a navy label. The secondary choice in a navy hero.
 - **Magenta:** magenta fill, white label; hover to magenta-300. « Rejoindre », community actions, and the one primary action of an Administration workspace page.
 - **Outline (Administration):** white fill, 1px navy-100 (`border`) border, navy semibold `text-sm` label, `px-5 py-2.5` (`px-4 py-2` beside a table title); hover to sand. Every secondary action in the Administration: « Recalculer », « Ajouter … », a link to a sibling page.
-- **Hover / Focus:** colour transition (`transition-colors`). Focus uses the engine's ring in seaside blue.
+- **Hover / Focus:** colour transition (`transition-colors`). Focus uses the engine's ring in seaside blue. Every public pill sets its hover text colour too (`hover:text-navy-700` on orange, `hover:text-white` on navy): without it the engine's link hover colour lands on the label (1.6:1 on navy-700).
 
 ### Chips
 - **Style:** pill, seaside-blue-100 fill, navy label in caption or `text-sm` semibold, `px-3 py-1`.
@@ -303,7 +303,7 @@ Friendly, confident pills with bold labels.
 - **Warning note:** orange-100 fill, 1px amber border, navy `text-sm`, panel corners, `p-4`, held to `max-w-3xl`. It shows only while its condition holds (a record `visibility` gate: the CERFA budget does not balance, no scenario is chosen) and says what to change, never just that something is wrong.
 
 ### Inputs / Fields
-The engine's shadcn fields, re-coloured by the tokens: white field, ink-navy-200 (`input`) border, navy text, seaside blue focus ring, coral red error. Forms sit inside a pinned card.
+The engine's shadcn fields, re-coloured by the tokens: white field, ink-navy-300 (`input`, 5.3:1 on white; navy-200 was 2.8:1, under the 3:1 a control's edge needs) border, navy text, seaside blue focus ring, coral red error. Forms sit inside a pinned card; a public form's submit is the orange pill (`classes.parts.submit`). Placeholders give a format hint (« ex. 06 12 34 56 78 ») or nothing, never a sample person or the Plage's own address.
 
 ### Navigation
 - **Site header:** sticky white bar, logo in colour (48px tall) on the left, navigation menu at `text-md` in navy, language switcher and a pill call to act on the right.
@@ -394,9 +394,9 @@ Copy `config/pages/admin.yaml`.
 
 ### Don't:
 - **Don't** set orange or amber text on white or paper (the charte's rule).
-- **Don't** use seaside blue as text on white: it is 3.4:1. The small semibold `text-blue` links (partner and venue names on the public pages) do it today and fail AA; they should move to navy or magenta. The header's « Espace membre » link turning orange on hover breaks the orange rule the same way.
+- **Don't** use seaside blue as text on white: it is 3.4:1. The small semibold `text-blue` links (partner and venue names on the public pages) do it today and fail AA; they should move to navy or magenta. (The header's « Espace Membre » link now hovers to magenta.)
 - **Don't** add more navy-on-orange at body size: it is 4.24:1, just under AA. The orange pills use it today with 16px bold labels, and so does the orange 13px eyebrow on navy; both need orange-300 (5.7:1 with navy) or a larger label to pass.
-- **Don't** rely on the ink-navy-200 field border alone to show a field: it is 2.8:1 against white, under the 3:1 non-text minimum.
+- **Don't** use ink-navy-200 as a field or control border: it is 2.8:1 against white, under the 3:1 non-text minimum (the `input` token is navy-300 since 2026-12).
 - **Don't** use grey or black shadows, square corners on cards, or a pure white page ground.
 - **Don't** redefine `radius` `sm`…`xl` in `design.yaml`: the engine's components would all turn into pills.
 - **Don't** drift into corporate SaaS (cold grey dashboards, gradient heroes, startup clichés) or a generic coworking chain look (anonymous plants-and-laptops stock, black and white with a single accent).

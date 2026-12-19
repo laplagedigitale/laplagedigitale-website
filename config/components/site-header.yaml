@@ -1,11 +1,16 @@
 # Reusable component template: site-header.
 # Sticky white bar: logo · the four pages + Actualités · language switcher · Espace Membre (/app, which forwards each role to its own space) ·
 # the one main action « Réserver une visite » (the contact form on Infos
-# pratiques, subject preselected with ?sujet=visite; visible at every width). Below lg the navigation folds into the « Menu » dropdown; below
-# sm the language switcher moves to the footer. « Adhérer » lives in the footer
+# pratiques, subject preselected with ?sujet=visite; visible at every width). Below xl the navigation folds into the « Menu » sheet (the six entries
+# overflowed the bar between lg and ~1300px, German worst); below sm the language
+# switcher is in that sheet and in the footer. « Adhérer » lives in the footer
 # and on the Tiers-lieu page.
 name: site-header
 type: container
+# `contents`: the template's own wrapper div was only as tall as the header,
+# so `sticky` had nothing to stick in and the bar scrolled away.
+props:
+  className: contents
 children:
   - type: container
     element: header
@@ -35,7 +40,7 @@ children:
                   className: "h-10 sm:h-12 w-auto object-contain"
           - type: navigation-menu
             props:
-              className: "hidden lg:flex [&_[data-slot=navigation-menu-link]]:text-md"
+              className: "hidden xl:flex [&_[data-slot=navigation-menu-link]]:text-base [&_[data-slot=navigation-menu-link]]:px-2 [&_[data-slot=navigation-menu-link]]:whitespace-nowrap"
             navItems:
               - label: $t:nav.home
                 href: $t:href.home
@@ -60,43 +65,51 @@ children:
                 content: $t:nav.portal
                 props:
                   href: /app  # routes by role: coworker → Espace Membre, admin → Administration, signed out → /connexion
-                  className: "hidden md:inline-flex items-center min-h-11 px-1 text-sm font-medium text-navy hover:text-orange-700 transition-colors"
+                  className: "hidden md:inline-flex items-center min-h-11 px-1 text-sm font-medium text-navy hover:text-magenta whitespace-nowrap transition-colors"
               - type: link
                 content: $t:cta.visit
                 props:
                   href: $t:href.form.visit
-                  className: "inline-flex items-center min-h-11 px-4 sm:px-5 rounded-full text-sm font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors whitespace-nowrap"
-              - type: dropdown-menu
-                triggerLabel: $t:nav.menu
+                  className: "inline-flex items-center min-h-11 px-4 sm:px-5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors whitespace-nowrap"
+              # Below xl the navigation folds into a sheet: the six entries, the
+              # language switcher (hidden in the bar below sm) and the Espace Membre.
+              - type: button
+                content: $t:nav.menu
+                variant: outline
                 props:
-                  className: lg:hidden
-                menuItems:
-                  - label: $t:nav.home
-                    action:
-                      type: navigate
-                      path: $t:href.home
-                  - label: $t:nav.tarifs
-                    action:
-                      type: navigate
-                      path: $t:href.pricing
-                  - label: $t:nav.tierslieu
-                    action:
-                      type: navigate
-                      path: $t:href.thirdPlace
-                  - label: $t:nav.events
-                    action:
-                      type: navigate
-                      path: $t:href.events
-                  - label: $t:nav.blog
-                    action:
-                      type: navigate
-                      path: $t:href.blog
-                  - label: $t:nav.infos
-                    action:
-                      type: navigate
-                      path: $t:href.contact
-                  - separator: true
-                  - label: $t:nav.portal
-                    action:
-                      type: navigate
-                      path: /app
+                  className: "xl:hidden min-h-11 px-4 rounded-full text-sm font-semibold text-navy hover:text-navy border-navy-200 hover:bg-sand"
+                  aria-haspopup: dialog
+                action:
+                  action: openSheet
+                  component: site-menu
+              - type: sheet
+                props:
+                  id: site-menu
+                title: $t:nav.menu
+                drawerSide: right
+                drawerSize: sm
+                children:
+                  - type: container
+                    element: nav
+                    props:
+                      aria-label: $t:nav.aria
+                      className: "flex flex-col gap-1 text-lg font-semibold"
+                    children:
+                      - { type: link, content: $t:nav.home, props: { href: $t:href.home, className: "flex items-center min-h-12 px-3 rounded-tile text-navy hover:text-navy hover:bg-sand" } }
+                      - { type: link, content: $t:nav.tarifs, props: { href: $t:href.pricing, className: "flex items-center min-h-12 px-3 rounded-tile text-navy hover:text-navy hover:bg-sand" } }
+                      - { type: link, content: $t:nav.tierslieu, props: { href: $t:href.thirdPlace, className: "flex items-center min-h-12 px-3 rounded-tile text-navy hover:text-navy hover:bg-sand" } }
+                      - { type: link, content: $t:nav.events, props: { href: $t:href.events, className: "flex items-center min-h-12 px-3 rounded-tile text-navy hover:text-navy hover:bg-sand" } }
+                      - { type: link, content: $t:nav.blog, props: { href: $t:href.blog, className: "flex items-center min-h-12 px-3 rounded-tile text-navy hover:text-navy hover:bg-sand" } }
+                      - { type: link, content: $t:nav.infos, props: { href: $t:href.contact, className: "flex items-center min-h-12 px-3 rounded-tile text-navy hover:text-navy hover:bg-sand" } }
+                  - type: container
+                    props:
+                      className: "mt-6 pt-6 border-t border-navy-100 flex flex-col gap-4"
+                    children:
+                      - type: link
+                        content: $t:nav.portal
+                        props:
+                          href: /app
+                          className: "flex items-center min-h-12 px-3 rounded-tile font-semibold text-navy hover:text-magenta hover:bg-sand"
+                      - type: language-switcher
+                        props:
+                          className: "text-sm [&_button]:h-11 [&_button]:px-3"
