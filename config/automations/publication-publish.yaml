@@ -1,0 +1,398 @@
+# Automation: publication-publish — publishes a publication (table
+# publications) on the channels it names, now or when it is due.
+#
+# Two triggers, one code step:
+# - manual (the buttons of /administration/contenu/publications/:id; editor
+#   and admin — an admin satisfies any role):
+#     {"publicationId": "3"}                       publish now (« Publier maintenant », « Réessayer »)
+#     {"publicationId": "3", "mode": "schedule"}   « Programmer » : status programme, needs the day
+#     {"publicationId": "3", "mode": "unschedule"} back to brouillon
+#     {"publicationId": "3", "dryRun": "true"}     says what each channel would receive, writes and sends nothing
+#     {"publicationId": "3", "channel": "C…"}      posts the Slack version in another channel (tests)
+# - cron, every 5 minutes (Europe/Paris): every `programme` publication whose
+#   day and time (Europe/Paris, 09:00 without a time) have come is published.
+#   `history: none` keeps only the runs that fail: 288 empty ticks a day
+#   would bury the rest. A scheduled run that leaves a channel in error fails,
+#   so it shows in the history; the publication stays partiel / erreur and is
+#   not picked again (« Réessayer » on its page).
+#
+# Channels, each on its own — one failing never stops the next, and each
+# result is stored the moment it exists, so a channel holding its result is
+# never published twice and a re-run only retries the failed ones:
+# - blog: a published `posts` row (title, slug from the title, made unique,
+#   excerpt = summary, body, cover — also as `legacy_cover`, the URL the blog
+#   pages draw —, published_at = the publication's day or today) → `blog_post`. Published first, so the other two can link to it.
+# - slack: chat.postMessage in PUBLICATIONS_SLACK_CHANNEL_ID (default
+#   C084V0BGVSS, #01-annonces-coworking; the bot must be a member) with
+#   `slack_text`, or the body converted to mrkdwn + the article's link →
+#   `slack_ts`, `slack_permalink`. Slack answers errors as HTTP 200 ok:false.
+# - newsletter: a Brevo email campaign (BREVO_API_KEY, BREVO_LIST_ID,
+#   BREVO_SENDER_EMAIL / _NAME) → `brevo_campaign_id`, then sendNow →
+#   `newsletter_sent_at`. A campaign created whose sending failed is sent on
+#   the retry, never created twice. Without the key or the list, the channel
+#   fails saying which setting is missing.
+# LinkedIn is not a channel yet (see CLAUDE.md, « Publications »).
+#
+# Status: en-cours while it runs, then publie (every channel done), partiel
+# (some) or erreur (none); `channel_errors` holds one line per failed channel.
+name: publication-publish
+label: Publier une publication
+triggers:
+  - name: manual
+    type: manual
+    label: Publier une publication
+    requiredRole: editor
+    inputSchema:
+      publicationId: { type: string }
+      mode: { type: string }
+      dryRun: { type: string }
+      channel: { type: string }
+  - name: cron
+    type: cron
+    expression: '*/5 * * * *'
+    timezone: Europe/Paris
+    history: none
+timeout: 300000
+concurrency:
+  limit: 1
+tags: [contenu, slack, brevo]
+actions:
+  - name: publish
+    label: Publier sur les canaux choisis
+    type: code
+    operator: runTypescript
+    props:
+      timeout: 280000
+      inputData:
+        trigger: '{{trigger.name}}'
+        publicationId: '{{trigger.input.publicationId}}'
+        mode: '{{trigger.input.mode}}'
+        dryRun: '{{trigger.input.dryRun}}'
+        channelOverride: '{{trigger.input.channel}}'
+        slackChannel: $env.PUBLICATIONS_SLACK_CHANNEL_ID
+        baseUrl: $env.BASE_URL
+      code: |
+        async function execute(context) {
+          const inp: any = context.inputData
+          const env: any = context.env
+          const isCron = String(inp.trigger ?? '') === 'cron'
+          const dryRun = !isCron && String(inp.dryRun ?? '').toLowerCase() === 'true'
+          const mode = String(inp.mode ?? '').trim() || 'publish'
+          const base = String(inp.baseUrl ?? '').trim().replace(/\/+$/, '')
+          const text = (v: unknown): string => (v === null || v === undefined ? '' : String(v)).trim()
+
+          // --- time, in Europe/Paris
+          const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+          const wallAsUtc = (t: number) => {
+            const p: Record<string, number> = {}
+            for (const x of parts.formatToParts(new Date(t))) if (x.type !== 'literal') p[x.type] = Number(x.value)
+            return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)
+          }
+          // The instant of the publication's day and time (09:00 without a time); null without a day.
+          const dueAt = (r: any): number | null => {
+            const day = text(r.publish_day).slice(0, 10)
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return null
+            const m = /^(\d{1,2}):(\d{2})/.exec(text(r.publish_time))
+            const h = m && Number(m[1]) < 24 ? Number(m[1]) : 9
+            const min = m && Number(m[2]) < 60 ? Number(m[2]) : 0
+            const [y, mo, d] = day.split('-').map(Number)
+            const wall = Date.UTC(y, mo - 1, d, h, min)
+            let t = wall - (wallAsUtc(wall) - wall)
+            t = wall - (wallAsUtc(t) - t)
+            return t
+          }
+          const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+          const longDate = (t: number): string => new Intl.DateTimeFormat('fr-FR', { timeZone: 'Europe/Paris', weekday: 'long', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(t))
+
+          const list = async (table: string, conditions?: any[]): Promise<any[]> => {
+            const res: any = await context.actions.record.list({ table, ...(conditions ? { filter: { conditions } } : {}), limit: 10000 })
+            return (res?.records ?? []) as any[]
+          }
+          const update = async (id: string, data: Record<string, unknown>) => {
+            if (!dryRun) await context.actions.record.update({ table: 'publications', id, data })
+          }
+          const channelsOf = (r: any): string[] => {
+            const v = r.channels
+            const arr = Array.isArray(v) ? v : typeof v === 'string' && v.trim().startsWith('[') ? JSON.parse(v) : text(v) ? text(v).split(',') : []
+            return arr.map((x: unknown) => text(x)).filter((x: string) => ['blog', 'slack', 'newsletter'].includes(x))
+          }
+
+          // --- text conversions
+          const decode = (s: string) => s
+            .replace(/&nbsp;/g, ' ').replace(/&#39;|&apos;/g, "'").replace(/&quot;/g, '"')
+            .replace(/&rsquo;|&lsquo;/g, '’').replace(/&laquo;/g, '«').replace(/&raquo;/g, '»').replace(/&hellip;/g, '…')
+            .replace(/&ndash;/g, '–').replace(/&mdash;/g, '—').replace(/&#(\d+);/g, (_m: string, n: string) => String.fromCharCode(Number(n)))
+          const absolute = (u: string) => (u.startsWith('/') && !u.startsWith('//') ? base + u : u)
+          // Rich text (HTML) → Slack mrkdwn. &amp; &lt; &gt; stay escaped, as Slack wants them.
+          // Links become numbered placeholders first, so the tag stripping below spares them.
+          const toMrkdwn = (html: string): string => {
+            let s = String(html ?? '')
+            const links: string[] = []
+            s = s.replace(/<a\s[^>]*href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gi, (_m: string, href: string, label: string) => {
+              const l = decode(label.replace(/<[^>]+>/g, '').trim())
+              links.push(l && l !== href ? `<${absolute(href)}|${l}>` : `<${absolute(href)}>`)
+              return `\u0001${links.length - 1}\u0001`
+            })
+            s = s.replace(/<(strong|b)>([\s\S]*?)<\/\1>/gi, (_m: string, _t: string, x: string) => (x.trim() ? `*${x.trim()}*` : ''))
+            s = s.replace(/<(em|i)>([\s\S]*?)<\/\1>/gi, (_m: string, _t: string, x: string) => (x.trim() ? `_${x.trim()}_` : ''))
+            s = s.replace(/<(s|strike|del)>([\s\S]*?)<\/\1>/gi, (_m: string, _t: string, x: string) => (x.trim() ? `~${x.trim()}~` : ''))
+            s = s.replace(/<h[1-6][^>]*>([\s\S]*?)<\/h[1-6]>/gi, (_m: string, x: string) => `\n*${x.replace(/<[^>]+>/g, '').trim()}*\n`)
+            s = s.replace(/<li[^>]*>([\s\S]*?)<\/li>/gi, (_m: string, x: string) => `• ${x.replace(/<\/?p[^>]*>/gi, '').trim()}\n`)
+            s = s.replace(/<blockquote[^>]*>([\s\S]*?)<\/blockquote>/gi, (_m: string, x: string) => x.replace(/<[^>]+>/g, '').trim().split('\n').map((l: string) => `> ${l}`).join('\n') + '\n')
+            s = s.replace(/<img[^>]*>/gi, '').replace(/<hr[^>]*>/gi, '\n———\n').replace(/<br\s*\/?>/gi, '\n')
+            s = s.replace(/<\/(p|ul|ol|figure|div)>/gi, '\n\n').replace(/<[^>]+>/g, '')
+            return decode(s).replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim()
+              .replace(/\u0001(\d+)\u0001/g, (_m: string, n: string) => links[Number(n)] ?? '')
+          }
+          const slackEsc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+          const linkify = (s: string) => s.replace(/https?:\/\/[^\s<]+[^\s<.,;:!?)»]/g, (u: string) => `<a href="${u}" style="color:#273a61">${u}</a>`)
+          // Plain text (blank line = paragraph, « - » = bullet) → e-mail HTML.
+          const toHtml = (plain: string): string => plain.replace(/\r/g, '').split(/\n\s*\n/).map((block: string) => {
+            const lines = block.split('\n').map((l: string) => l.trim()).filter(Boolean)
+            if (!lines.length) return ''
+            if (lines.every((l: string) => /^[-•]\s+/.test(l))) return `<ul style="padding-left:20px;margin:0 0 16px">${lines.map((l: string) => `<li style="margin:0 0 6px">${linkify(esc(l.replace(/^[-•]\s+/, '')))}</li>`).join('')}</ul>`
+            return `<p style="margin:0 0 16px">${lines.map((l: string) => linkify(esc(l))).join('<br>')}</p>`
+          }).join('')
+          const absolutizeHtml = (html: string) => String(html ?? '').replace(/(src|href)="\/(?!\/)/g, `$1="${base}/`)
+          const slugify = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/œ/g, 'oe').replace(/æ/g, 'ae')
+            .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80).replace(/-+$/g, '') || 'publication'
+          const coverUrl = (r: any): string => {
+            const c = typeof r.cover === 'string' && r.cover.trim().startsWith('{') ? JSON.parse(r.cover) : r.cover
+            const u = text(c?.url ?? (typeof c === 'string' ? c : ''))
+            return u ? absolute(u) : ''
+          }
+
+          // --- the e-mail
+          const emailHtml = (r: any, blogUrl: string): string => {
+            const title = esc(text(r.title))
+            const summary = esc(text(r.summary))
+            const img = coverUrl(r)
+            const content = text(r.newsletter_body) ? toHtml(text(r.newsletter_body)) : absolutizeHtml(text(r.body))
+            const unsubscribe = '{' + '{ unsubscribe }' + '}'
+            return [
+              '<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">',
+              `<title>${title}</title></head>`,
+              '<body style="margin:0;padding:0;background:#f5f1ea;font-family:Arial,Helvetica,sans-serif;color:#1f2937">',
+              `<div style="display:none;max-height:0;overflow:hidden">${summary}</div>`,
+              '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f5f1ea"><tr><td align="center" style="padding:24px 12px">',
+              '<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:12px;overflow:hidden">',
+              `<tr><td style="background:#273a61;padding:20px 28px"><a href="${base}/" style="color:#ffffff;font-weight:bold;font-size:18px;text-decoration:none">🏖️ La Plage Digitale</a></td></tr>`,
+              img ? `<tr><td><img src="${esc(img)}" alt="" width="600" style="display:block;width:100%;height:auto"></td></tr>` : '',
+              '<tr><td style="padding:28px;font-size:16px;line-height:1.6">',
+              `<h1 style="margin:0 0 12px;font-size:26px;line-height:1.25;color:#273a61">${title}</h1>`,
+              summary ? `<p style="margin:0 0 20px;font-size:17px;color:#4b5563">${summary}</p>` : '',
+              content,
+              blogUrl ? `<p style="margin:28px 0 8px;text-align:center"><a href="${esc(blogUrl)}" style="display:inline-block;background:#f08137;color:#1c2b4a;font-weight:bold;padding:12px 24px;border-radius:999px;text-decoration:none">Lire l'article</a></p>` : '',
+              '</td></tr>',
+              '<tr><td style="padding:20px 28px;background:#f5f1ea;font-size:12px;line-height:1.5;color:#6b7280;text-align:center">',
+              'La Plage Digitale — tiers-lieu et coworking à Strasbourg<br>',
+              `<a href="${base}/" style="color:#6b7280">${esc(base.replace(/^https?:\/\//, ''))}</a> · <a href="${unsubscribe}" style="color:#6b7280">Se désinscrire</a>`,
+              '</td></tr></table></td></tr></table></body></html>',
+            ].join('')
+          }
+
+          // --- the two services
+          const bodyOf = (res: any): any => {
+            const b = res?.body
+            if (typeof b !== 'string') return b
+            try { return JSON.parse(b) } catch { return b }
+          }
+          const slack = async (method: 'get' | 'post', api: string, opts: { body?: unknown; query?: Record<string, unknown> }): Promise<any> => {
+            const res = await context.actions.http[method]({ url: `https://slack.com/api/${api}`, connection: 'slack', timeout: 15000, ...opts })
+            return bodyOf(res)
+          }
+          const brevo = async (path: string, body: unknown): Promise<any> => {
+            let res: any
+            try {
+              res = await context.actions.http.post({ url: `https://api.brevo.com/v3${path}`, connection: 'brevo', body, timeout: 30000 })
+            } catch (e) {
+              throw new Error(`Brevo ${path} : ${e?.message ?? String(e)}`)
+            }
+            const b = bodyOf(res)
+            const status = Number(res?.status ?? 200)
+            if (status >= 400 || (b && typeof b === 'object' && b.code && b.message)) {
+              throw new Error(`Brevo a refusé ${path} (${status}) : ${b?.message ?? JSON.stringify(b ?? '')}`)
+            }
+            return b
+          }
+
+          // --- one publication
+          const publish = async (r: any) => {
+            const id = String(r.id)
+            const channels = channelsOf(r)
+            if (!channels.length) throw new Error('Aucun canal choisi : coche Blog, Slack ou Newsletter.')
+            const title = text(r.title)
+            const errors: Record<string, string> = {}
+            const done: Record<string, boolean> = {}
+            const preview: Record<string, unknown> = {}
+            const due = dueAt(r)
+            const pubDay = r.status === 'programme' && due !== null ? text(r.publish_day).slice(0, 10) : today
+            await update(id, { status: 'en-cours' })
+
+            // 1. blog
+            let blogUrl = ''
+            if (channels.includes('blog')) {
+              try {
+                const posts = await list('posts')
+                const linked = text(r.blog_post) ? posts.find((p: any) => String(p.id) === text(r.blog_post?.id ?? r.blog_post)) : undefined
+                if (linked) {
+                  blogUrl = `${base}/blog/${linked.slug}`
+                  done.blog = true
+                } else {
+                  const taken = new Set(posts.map((p: any) => text(p.slug)))
+                  const root = slugify(title)
+                  let slug = root
+                  for (let n = 2; taken.has(slug); n++) slug = `${root}-${n}`
+                  blogUrl = `${base}/blog/${slug}`
+                  const data: Record<string, unknown> = {
+                    title, slug, status: 'published', published_at: pubDay, categories: ['actualites'],
+                    ...(text(r.summary) ? { excerpt: text(r.summary) } : {}),
+                    ...(text(r.body) ? { body: text(r.body) } : {}),
+                    // The blog pages draw legacy_cover (a URL), so the image goes there too.
+                    ...(r.cover?.key ? { cover: { key: r.cover.key, name: r.cover.name, mimeType: r.cover.mimeType, size: r.cover.size } } : {}),
+                    ...(coverUrl(r) ? { legacy_cover: coverUrl(r) } : {}),
+                  }
+                  preview.blog = { slug, url: blogUrl, published_at: pubDay }
+                  if (!dryRun) {
+                    const created: any = await context.actions.record.create({ table: 'posts', data })
+                    await update(id, { blog_post: created?.id })
+                    context.log.info(`publication ${id}: article ${created?.id} /blog/${slug}`)
+                  }
+                  done.blog = true
+                }
+              } catch (e) {
+                errors.blog = e?.message ?? String(e)
+              }
+            }
+
+            // 2. Slack
+            if (channels.includes('slack')) {
+              try {
+                if (text(r.slack_ts)) {
+                  done.slack = true
+                } else {
+                  const channel = text(inp.channelOverride) || text(inp.slackChannel)
+                  if (!channel) throw new Error("PUBLICATIONS_SLACK_CHANNEL_ID n'est pas configurée.")
+                  let msg = text(r.slack_text)
+                  if (!msg) {
+                    msg = [`🏖️ *${slackEsc(title)}*`, slackEsc(text(r.summary)), toMrkdwn(text(r.body))].filter(Boolean).join('\n\n')
+                    if (blogUrl) msg += `\n\n👉 <${blogUrl}|Lire l'article sur le blog>`
+                  }
+                  preview.slack = { channel, text: msg }
+                  if (!dryRun) {
+                    const res = await slack('post', 'chat.postMessage', { body: { channel, text: msg } })
+                    if (!res?.ok) throw new Error(`Slack a refusé le message : ${res?.error ?? 'réponse sans ok:true'}${res?.error === 'not_in_channel' ? " (invite le bot Slack dans le canal)" : ''}`)
+                    const ts = text(res.ts)
+                    let permalink = ''
+                    try {
+                      const p = await slack('get', 'chat.getPermalink', { query: { channel: text(res.channel) || channel, message_ts: ts } })
+                      if (p?.ok) permalink = text(p.permalink)
+                    } catch (e) { context.log.warn('Slack chat.getPermalink :', e?.message ?? String(e)) }
+                    await update(id, { slack_ts: ts, ...(permalink ? { slack_permalink: permalink } : {}) })
+                    context.log.info(`publication ${id}: Slack ${channel} ${ts}`)
+                  }
+                  done.slack = true
+                }
+              } catch (e) {
+                errors.slack = e?.message ?? String(e)
+              }
+            }
+
+            // 3. newsletter (Brevo)
+            if (channels.includes('newsletter')) {
+              try {
+                if (text(r.newsletter_sent_at)) {
+                  done.newsletter = true
+                } else {
+                  const key = text(env.BREVO_API_KEY)
+                  const listId = Number(text(env.BREVO_LIST_ID))
+                  const missing = [!key ? 'BREVO_API_KEY' : '', !(listId > 0) ? 'BREVO_LIST_ID' : ''].filter(Boolean)
+                  const subject = text(r.newsletter_subject) || title
+                  const html = emailHtml(r, done.blog ? blogUrl : '')
+                  preview.newsletter = {
+                    subject, listId: listId || null, sender: { name: text(env.BREVO_SENDER_NAME) || 'La Plage Digitale', email: text(env.BREVO_SENDER_EMAIL) || 'contact@laplagedigitale.fr' },
+                    previewText: text(r.summary), htmlLength: html.length, configured: !missing.length,
+                    ...(missing.length ? { missing } : {}),
+                  }
+                  if (missing.length) throw new Error(`Newsletter non envoyée : ${missing.join(' et ')} ${missing.length > 1 ? 'ne sont pas configurées' : "n'est pas configurée"} sur le serveur (Brevo).`)
+                  if (!dryRun) {
+                    let campaignId = text(r.brevo_campaign_id)
+                    if (!campaignId) {
+                      const created = await brevo('/emailCampaigns', {
+                        name: `${title} (${pubDay})`,
+                        subject,
+                        sender: (preview.newsletter as any).sender,
+                        htmlContent: html,
+                        recipients: { listIds: [listId] },
+                        ...(text(r.summary) ? { previewText: text(r.summary) } : {}),
+                      })
+                      campaignId = text(created?.id)
+                      if (!campaignId) throw new Error('Brevo n\'a pas renvoyé l\'identifiant de la campagne.')
+                      // Stored now: a failed send below must not create a second campaign.
+                      await update(id, { brevo_campaign_id: campaignId })
+                    }
+                    await brevo(`/emailCampaigns/${campaignId}/sendNow`, {})
+                    await update(id, { newsletter_sent_at: new Date().toISOString() })
+                    context.log.info(`publication ${id}: Brevo campaign ${campaignId} sent`)
+                  }
+                  done.newsletter = true
+                }
+              } catch (e) {
+                errors.newsletter = e?.message ?? String(e)
+              }
+            }
+
+            const ok = channels.filter((c: string) => done[c])
+            const status = ok.length === channels.length ? 'publie' : ok.length ? 'partiel' : 'erreur'
+            const labels: Record<string, string> = { blog: 'Blog', slack: 'Slack', newsletter: 'Newsletter' }
+            const errorText = Object.keys(errors).map((c) => `${labels[c]} : ${errors[c]}`).join('\n')
+            await update(id, {
+              status, channel_errors: errorText || null,
+              ...(ok.length && !text(r.published_at) ? { published_at: new Date().toISOString() } : {}),
+            })
+            if (errorText) context.log.warn(`publication ${id}: ${errorText}`)
+            return { id, title, dryRun, status, channels, done: ok, errors, ...(dryRun ? { preview } : {}) }
+          }
+
+          // --- the scheduled run: every programmed publication now due
+          if (isCron) {
+            const now = Date.now()
+            const rows = (await list('publications', [{ field: 'status', operator: 'equals', value: 'programme' }]))
+              .filter((r: any) => { const t = dueAt(r); return t !== null && t <= now })
+            if (!rows.length) return { due: 0 }
+            const results: any[] = []
+            for (const r of rows) {
+              try { results.push(await publish(r)) } catch (e) {
+                await update(String(r.id), { status: 'erreur', channel_errors: e?.message ?? String(e) })
+                results.push({ id: String(r.id), status: 'erreur', errors: { all: e?.message ?? String(e) } })
+              }
+            }
+            const failed = results.filter((x: any) => x.status !== 'publie')
+            if (failed.length) throw new Error(`Publication programmée incomplète : ${failed.map((x: any) => `#${x.id} ${x.status} ${JSON.stringify(x.errors)}`).join(' ; ')}`)
+            return { due: rows.length, results }
+          }
+
+          // --- a button
+          const id = text(inp.publicationId)
+          if (!id) throw new Error('publicationId manquant.')
+          const row = (await list('publications')).find((r: any) => String(r.id) === id)
+          if (!row) throw new Error(`Publication ${id} introuvable.`)
+
+          if (mode === 'schedule') {
+            const t = dueAt(row)
+            if (t === null) throw new Error('Choisis d\'abord le jour (et l\'heure) de publication, puis enregistre.')
+            if (t <= Date.now()) throw new Error('Cette date est passée : choisis une date à venir ou « Publier maintenant ».')
+            if (!channelsOf(row).length) throw new Error('Aucun canal choisi : coche Blog, Slack ou Newsletter, puis enregistre.')
+            if (!['brouillon', 'programme'].includes(text(row.status))) throw new Error('Seul un brouillon peut être programmé.')
+            await update(id, { status: 'programme', publish_at: new Date(t).toISOString() })
+            return { id, dryRun, status: 'programme', publish_at: new Date(t).toISOString(), message: `Programmée pour le ${longDate(t)}.` }
+          }
+          if (mode === 'unschedule') {
+            if (text(row.status) !== 'programme') return { id, status: text(row.status), message: 'Pas programmée.' }
+            await update(id, { status: 'brouillon' })
+            return { id, dryRun, status: 'brouillon' }
+          }
+          if (text(row.status) === 'en-cours') throw new Error('Une publication est déjà en cours pour ce contenu.')
+          return await publish(row)
+        }

@@ -1,0 +1,24 @@
+# Form: publication-new — start a new publication, placed on
+# /administration/contenu/publications/nouvelle.
+#
+# The title and the channels only: the draft is created at once and the
+# redirect opens it on its page (admin-publication.yaml), where the text,
+# each channel's version and the date are written. A declared form because
+# the page form never creates a row (same reason as post-new). Admin and
+# editor, like the table.
+id: 33
+name: publication-new
+title: Nouvelle publication
+description: "Un titre et les canaux où elle paraîtra. Le brouillon s'ouvre ensuite : tu y écris le texte, chaque version et la date."
+display:
+  submitLabel: Commencer à écrire →
+access: { require: [editor, admin], redirectTo: /connexion }
+submitTo:
+  table: publications
+fields:
+  - { kind: table-field, column: title, placeholder: "NewSlack de la semaine du 4 janvier", required: true }
+  - { kind: table-field, column: channels, helpText: "Blog, Slack #01-annonces-coworking, newsletter Brevo : un, deux ou les trois. LinkedIn viendra quand LinkedIn aura ouvert l'accès à la page." }
+  - { kind: table-field, column: status, defaultValue: brouillon, hidden: true }
+onSuccess:
+  type: redirect
+  url: /administration/contenu/publications/$record.id

@@ -1,0 +1,9 @@
+# sovrium-library: connection/brevo@0.50.0
+name: brevo
+type: apiKey
+label: Brevo
+description: "Brevo API, authenticated with an API key"
+baseUrl: https://api.brevo.com/v3
+props:
+  key: $env.BREVO_API_KEY
+  header: api-key

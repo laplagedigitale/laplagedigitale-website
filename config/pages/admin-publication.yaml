@@ -1,0 +1,311 @@
+# Page: admin-publication — one publication: the text written once, then one
+# card per channel with its own version, a preview and its result, and the
+# buttons that publish it.
+#
+# The text form (title, chapô, channels, day, time, image, body) has a save
+# button: on 0.48.2 an auto-saving form holding a multi-select (`channels`)
+# saves in a loop, and one holding a `time` saves twice a second once edited.
+# The channel cards hold long texts only and save themselves.
+#
+# The buttons all run publication-publish, await it and reload the page
+# (onSuccess.reload), so the status, the results and the errors show at once:
+# - « Publier maintenant » (brouillon, programmée): every chosen channel now;
+# - « Programmer » (brouillon): status programme, for the day and time saved
+#   in the form — the every-5-minutes run publishes it then;
+# - « Annuler la programmation » (programmée): back to brouillon;
+# - « Réessayer » (publiée en partie, erreur): the failed channels only — a
+#   channel holding its result is never published twice.
+# Programming needs the form saved first: the run reads the stored day.
+#
+# LinkedIn has its card for drafting only: posting as the company page waits
+# for LinkedIn's approval (CLAUDE.md, « Publications »).
+#
+# TODO(events): once the events table is merged, add the `event` field to the
+# text form.
+name: admin-publication
+path: /administration/contenu/publications/:id
+sitemap: false
+access: { require: [editor, admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Publication — Administration"
+  description: "Écrire une publication et la publier sur le blog, Slack et la newsletter."
+  noindex: true
+dataSource: { table: publications, mode: single, param: id }
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - { type: link, content: '← Publications', props: { href: /administration/contenu/publications, className: 'text-sm text-text-muted hover:text-navy' } }
+
+          # --- heading, status and the buttons
+          - type: flex
+            props:
+              className: 'flex flex-col xl:flex-row xl:items-start xl:justify-between gap-4'
+            children:
+              - type: container
+                children:
+                  - { type: text, element: h1, content: $record.title, props: { className: 'text-3xl font-bold text-navy' } }
+                  - type: flex
+                    props:
+                      className: 'flex flex-wrap items-center gap-3 mt-2 text-text-muted'
+                    children:
+                      - { type: record-field, props: { field: status } }
+                      - { type: record-field, props: { field: channels } }
+                  - type: flex
+                    visibility: { record: { field: status, eq: programme } }
+                    props:
+                      className: 'flex flex-wrap items-baseline gap-2 mt-2 text-sm'
+                    children:
+                      - { type: text, element: span, content: 'Programmée pour le', props: { className: 'text-text-muted' } }
+                      - { type: record-field, format: datetime, props: { field: publish_at, className: 'font-semibold text-navy' } }
+                  - type: flex
+                    visibility: { record: { field: published_at, isNotEmpty: true } }
+                    props:
+                      className: 'flex flex-wrap items-baseline gap-2 mt-2 text-sm'
+                    children:
+                      - { type: text, element: span, content: 'Publiée le', props: { className: 'text-text-muted' } }
+                      - { type: record-field, format: datetime, props: { field: published_at, className: 'font-semibold text-navy' } }
+              - type: flex
+                props:
+                  className: 'flex flex-wrap gap-3'
+                children:
+                  - type: button
+                    content: Publier maintenant
+                    visibility: { record: { field: status, in: [brouillon, programme] } }
+                    props:
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                    action:
+                      type: automation
+                      name: publication-publish
+                      await: true
+                      pendingLabel: Publication…
+                      inputData:
+                        publicationId: $record.id
+                      onSuccess:
+                        reload: true
+                      onError:
+                        toast: { variant: error, message: "La publication n'a pas pu partir. Recharge la page pour voir ce qui a été publié." }
+                  - type: button
+                    content: Programmer
+                    visibility: { record: { field: status, eq: brouillon } }
+                    props:
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                    action:
+                      type: automation
+                      name: publication-publish
+                      await: true
+                      pendingLabel: Enregistrement…
+                      inputData:
+                        publicationId: $record.id
+                        mode: schedule
+                      onSuccess:
+                        reload: true
+                      onError:
+                        toast: { variant: error, message: "Pas programmée : enregistre d'abord un jour à venir (et une heure) et au moins un canal." }
+                  - type: button
+                    content: Annuler la programmation
+                    visibility: { record: { field: status, eq: programme } }
+                    props:
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                    action:
+                      type: automation
+                      name: publication-publish
+                      await: true
+                      pendingLabel: Enregistrement…
+                      inputData:
+                        publicationId: $record.id
+                        mode: unschedule
+                      onSuccess:
+                        reload: true
+                      onError:
+                        toast: { variant: error, message: "La programmation n'a pas pu être annulée." }
+                  - type: button
+                    content: Réessayer
+                    visibility: { record: { field: status, in: [partiel, erreur] } }
+                    props:
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                    action:
+                      type: automation
+                      name: publication-publish
+                      await: true
+                      pendingLabel: Publication…
+                      inputData:
+                        publicationId: $record.id
+                      onSuccess:
+                        reload: true
+                      onError:
+                        toast: { variant: error, message: "La nouvelle tentative a échoué. Recharge la page pour voir les erreurs." }
+
+          # --- what went wrong, one line per channel
+          - type: container
+            visibility: { record: { field: channel_errors, isNotEmpty: true } }
+            props:
+              role: alert
+              className: 'p-4 rounded-panel bg-orange-100 text-navy max-w-4xl space-y-1'
+            children:
+              - { type: text, element: p, content: "Certains canaux n'ont pas été publiés. Corrige ce qui est indiqué puis « Réessayer » : les canaux déjà publiés ne repartent pas.", props: { className: 'font-semibold' } }
+              - { type: record-field, props: { field: channel_errors, className: 'text-sm whitespace-pre-line' } }
+
+          # --- the text, written once
+          - type: card
+            props:
+              className: 'p-4 sm:p-6 space-y-3'
+            children:
+              - { type: text, element: h2, content: Le texte, props: { className: 'text-xl font-semibold text-navy' } }
+              - { type: text, element: p, content: "La version complète, celle du blog. Concret : quoi, quand (jour, date, heure), où, avec qui, comment s'inscrire. Le chapô (160 caractères) sert de résumé à l'article et de pré-en-tête à la newsletter. Laisse le jour vide pour publier tout de suite ; sans heure, c'est 9 h.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+              - type: form
+                dataSource: { table: publications, mode: single, param: id }
+                layout: main-aside
+                asideWidth: 22rem
+                showHeader: false
+                # A save button, not auto-save: a multi-select (channels) and a
+                # time (publish_time) make an auto-saving form save in a loop.
+                autoSave: { saveMode: manual }
+                props:
+                  className: "[&_.rte]:min-h-[40vh] [&_.rte]:bg-white [&_.rte]:px-5 [&_.rte]:py-4 [&_.ProseMirror]:min-h-[36vh] [&_.ProseMirror]:outline-none [&_.ProseMirror]:prose [&_.ProseMirror]:max-w-none [&_.ProseMirror]:prose-headings:text-navy [&_.ProseMirror]:prose-a:text-magenta [&_.ProseMirror]:text-text"
+                action:
+                  type: crud
+                  operation: update
+                  table: publications
+                  onSuccess:
+                    type: message
+                    toast: { variant: success, message: Publication enregistrée. }
+                fields:
+                  - { field: title, label: Titre }
+                  - { field: body, label: Texte, placeholder: 'Commencez à écrire…' }
+                  - { field: channels, region: aside }
+                  - { field: publish_day, region: aside, description: "Vide : publication immédiate avec « Publier maintenant »." }
+                  - { field: publish_time, region: aside }
+                  - { field: summary, control: textarea, region: aside }
+                  - { field: cover, region: aside }
+
+          # --- one card per channel: its version, a preview, its result
+          - type: grid
+            props:
+              className: 'grid grid-cols-1 xl:grid-cols-2 gap-6 items-start'
+            children:
+              # Blog
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: Blog, props: { className: 'text-xl font-semibold text-navy' } }
+                  - { type: text, element: p, content: "Le texte ci-dessus devient un article publié dans Actualités, avec son titre, son chapô et son image (pas d'emoji dans le titre). Le lien de l'article est ajouté au message Slack et au bouton de la newsletter.", props: { className: 'text-sm text-text-muted' } }
+                  - type: container
+                    visibility: { record: { field: blog_post, isNotEmpty: true } }
+                    props:
+                      className: 'p-3 rounded-panel bg-blue-100 text-sm text-navy space-y-1'
+                    children:
+                      - { type: text, element: p, content: Publié sur le blog, props: { className: 'font-semibold' } }
+                      - { type: record-field, props: { field: blog_post } }
+                      - type: link
+                        content: "Voir les articles →"
+                        props:
+                          href: /administration/contenu/articles/publies
+                          className: 'inline-flex font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
+                  - type: container
+                    props:
+                      className: 'p-4 rounded-panel bg-white border border-navy-100 max-h-96 overflow-y-auto'
+                    children:
+                      - { type: text, element: p, content: Aperçu, props: { className: 'text-xs uppercase tracking-wide text-text-muted mb-2' } }
+                      - { type: record-field, props: { field: title, className: 'block text-xl font-bold text-navy mb-2' } }
+                      - { type: record-field, props: { field: summary, className: 'block text-text-muted mb-3' } }
+                      - { type: record-field, props: { field: body, className: 'prose max-w-none prose-headings:text-navy prose-a:text-magenta text-text' } }
+
+              # Slack
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: 'Slack · #01-annonces-coworking', props: { className: 'text-xl font-semibold text-navy' } }
+                  - { type: text, element: p, content: "La version complète, comme une NewSlack : 🏖️ + titre en gras, l'événement phare, l'agenda en puces (• *Jour date à HHhMM en salle X* : titre — présentation. 👉 inscription : lien), les infos pratiques, SAVE THE DATE, belle semaine ☀️. Mise en forme Slack : *gras*, _italique_, <https://lien|texte>. Vide : le texte du blog, converti, suivi du lien de l'article.", props: { className: 'text-sm text-text-muted' } }
+                  - type: form
+                    dataSource: { table: publications, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action: { type: crud, operation: update, table: publications }
+                    fields:
+                      - { field: slack_text, control: textarea, label: Version Slack }
+                  - type: container
+                    visibility: { record: { field: slack_ts, isNotEmpty: true } }
+                    props:
+                      className: 'p-3 rounded-panel bg-blue-100 text-sm text-navy'
+                    children:
+                      - { type: text, element: p, content: Publié dans Slack, props: { className: 'font-semibold' } }
+                      - type: link
+                        content: 'Ouvrir le message ↗'
+                        visibility: { record: { field: slack_permalink, isNotEmpty: true } }
+                        props:
+                          href: $record.slack_permalink
+                          target: _blank
+                          className: 'inline-flex font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
+                  - type: container
+                    visibility: { record: { field: slack_text, isNotEmpty: true } }
+                    props:
+                      className: 'p-4 rounded-panel bg-white border border-navy-100 max-h-96 overflow-y-auto'
+                    children:
+                      - { type: text, element: p, content: Aperçu (texte brut), props: { className: 'text-xs uppercase tracking-wide text-text-muted mb-2' } }
+                      - { type: record-field, props: { field: slack_text, className: 'text-sm text-text whitespace-pre-line' } }
+
+              # Newsletter
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: Newsletter (Brevo), props: { className: 'text-xl font-semibold text-navy' } }
+                  - { type: text, element: p, content: "Le blog en plus court : le chapô (pré-en-tête), 3 à 6 points forts, un seul bouton vers l'article. Objet de 60 caractères au plus. Le mail part à la liste Brevo de la newsletter, avec l'image en tête. Vide : le texte du blog en entier.", props: { className: 'text-sm text-text-muted' } }
+                  - type: form
+                    dataSource: { table: publications, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action: { type: crud, operation: update, table: publications }
+                    fields:
+                      - { field: newsletter_subject }
+                      - { field: newsletter_body, control: textarea }
+                  - type: container
+                    visibility: { record: { field: newsletter_sent_at, isNotEmpty: true } }
+                    props:
+                      className: 'p-3 rounded-panel bg-blue-100 text-sm text-navy space-y-1'
+                    children:
+                      - { type: text, element: p, content: Newsletter envoyée, props: { className: 'font-semibold' } }
+                      - { type: record-field, format: datetime, props: { field: newsletter_sent_at } }
+                  - type: flex
+                    visibility: { record: { field: brevo_campaign_id, isNotEmpty: true } }
+                    props:
+                      className: 'flex flex-wrap items-baseline gap-2 text-sm'
+                    children:
+                      - { type: text, element: span, content: 'Campagne Brevo n°', props: { className: 'text-text-muted' } }
+                      - { type: record-field, props: { field: brevo_campaign_id, className: 'font-semibold text-navy' } }
+                  - type: container
+                    visibility: { record: { field: newsletter_body, isNotEmpty: true } }
+                    props:
+                      className: 'p-4 rounded-panel bg-white border border-navy-100 max-h-96 overflow-y-auto'
+                    children:
+                      - { type: text, element: p, content: Aperçu, props: { className: 'text-xs uppercase tracking-wide text-text-muted mb-2' } }
+                      - { type: record-field, props: { field: newsletter_subject, className: 'block font-semibold text-navy mb-2' } }
+                      - { type: record-field, props: { field: newsletter_body, className: 'text-sm text-text whitespace-pre-line' } }
+
+              # LinkedIn — drafting only, until LinkedIn grants access to the page.
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: LinkedIn (bientôt), props: { className: 'text-xl font-semibold text-navy' } }
+                  - { type: text, element: p, content: "Pas encore publié par l'application : LinkedIn doit d'abord ouvrir l'accès à la page de l'association. En attendant, prépare le post ici et copie-le sur LinkedIn. 1 300 caractères au plus, texte brut, les deux premières lignes donnent envie de cliquer sur « voir plus », 3 à 5 emojis, #Strasbourg #Coworking #TiersLieu. Pas d'événement réservé aux membres.", props: { className: 'text-sm text-text-muted' } }
+                  - type: form
+                    dataSource: { table: publications, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action: { type: crud, operation: update, table: publications }
+                    fields:
+                      - { field: linkedin_text, control: textarea }

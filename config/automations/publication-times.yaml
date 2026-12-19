@@ -1,0 +1,57 @@
+# Automation: publication-times — writes a publication's publish_at from the
+# day and the time typed on its page, read in Europe/Paris (daylight saving
+# included). Same workaround as room-booking-times (Sovrium issues 1060 and
+# 1061: no form holds a datetime). A day without a time is 09:00; no day
+# empties publish_at (« maintenant »).
+#
+# publish_at is what the list shows and sorts on; publication-publish
+# recomputes the instant from the same two fields itself, so a publication
+# programmed a second after its date was saved is still published on time.
+#
+# The trigger watches the two typed fields only, so its own write starts
+# nothing.
+name: publication-times
+trigger:
+  type: record
+  table: publications
+  events: [create, update]
+  watchFields: [publish_day, publish_time]
+actions:
+  - name: convert
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        id: '{{trigger.data.record.id}}'
+        day: '{{trigger.data.record.publish_day}}'
+        time: '{{trigger.data.record.publish_time}}'
+        publishAt: '{{trigger.data.record.publish_at}}'
+      code: |
+        async function execute(context) {
+          const id = String(context.inputData.id)
+          const day = String(context.inputData.day ?? '').slice(0, 10)
+          const current = String(context.inputData.publishAt ?? '').trim()
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) {
+            if (!current) return { outcome: 'unchanged', publish_at: null }
+            await context.actions.record.update({ table: 'publications', id, data: { publish_at: null } })
+            return { outcome: 'cleared' }
+          }
+          const m = /^(\d{1,2}):(\d{2})/.exec(String(context.inputData.time ?? ''))
+          const h = m && Number(m[1]) < 24 ? Number(m[1]) : 9
+          const min = m && Number(m[2]) < 60 ? Number(m[2]) : 0
+          // The instant a wall-clock time in Europe/Paris names.
+          const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Paris', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+          const wallAsUtc = (t: number) => {
+            const p: Record<string, number> = {}
+            for (const x of parts.formatToParts(new Date(t))) if (x.type !== 'literal') p[x.type] = Number(x.value)
+            return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute)
+          }
+          const [y, mo, d] = day.split('-').map(Number)
+          const wall = Date.UTC(y, mo - 1, d, h, min)
+          let t = wall - (wallAsUtc(wall) - wall)
+          t = wall - (wallAsUtc(t) - t)
+          const publishAt = new Date(t).toISOString()
+          if (Date.parse(current) === t) return { outcome: 'unchanged', publish_at: publishAt }
+          await context.actions.record.update({ table: 'publications', id, data: { publish_at: publishAt } })
+          return { outcome: 'written', publish_at: publishAt }
+        }
