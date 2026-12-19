@@ -1,6 +1,9 @@
 # Page: portal-salles — the meeting rooms a Fixe member books (Crevette,
 # Requin, Baleine, Tortue; Narval is not booked from here), who has which room
-# this week, and how to book:
+# this week, and how to book. Order: the rooms, the calendar (full width, for
+# everyone, with a legend in the rooms' colours), then — Fixe only — the form
+# beside « Mes réservations », the two other ways in folded under « Autres
+# façons de réserver », and the request and house rules for all:
 #
 # - « Réserver une salle » (Fixe only): an endpoint form posting to the
 #   room-book automation, not to a table — the run identifies the caller from
@@ -61,7 +64,7 @@ components:
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:
-                      - { type: text, element: h3, content: $t:pricing.room.crevette.name, props: { className: 'text-lg font-semibold text-navy' } }
+                      - { type: text, element: h2, content: $t:pricing.room.crevette.name, props: { className: 'text-lg font-semibold text-navy' } }
                       - { type: flex, props: { className: 'inline-flex items-center gap-1 self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-navy' }, children: [{ type: icon, props: { name: users, size: 14 } }, { type: text, element: span, content: $t:member.rooms.cap.crevette }] }
               - type: container
                 element: article
@@ -71,7 +74,7 @@ components:
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:
-                      - { type: text, element: h3, content: $t:pricing.room.requin.name, props: { className: 'text-lg font-semibold text-navy' } }
+                      - { type: text, element: h2, content: $t:pricing.room.requin.name, props: { className: 'text-lg font-semibold text-navy' } }
                       - { type: flex, props: { className: 'inline-flex items-center gap-1 self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-navy' }, children: [{ type: icon, props: { name: users, size: 14 } }, { type: text, element: span, content: $t:member.rooms.cap.requin }] }
               - type: container
                 element: article
@@ -81,12 +84,12 @@ components:
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:
-                      - { type: text, element: h3, content: $t:pricing.room.baleine.name, props: { className: 'text-lg font-semibold text-navy' } }
+                      - { type: text, element: h2, content: $t:pricing.room.baleine.name, props: { className: 'text-lg font-semibold text-navy' } }
                       - { type: flex, props: { className: 'inline-flex items-center gap-1 self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-navy' }, children: [{ type: icon, props: { name: users, size: 14 } }, { type: text, element: span, content: $t:member.rooms.cap.baleine }] }
               # No photo of Tortue yet: a coloured panel of the same size.
               - type: container
                 element: article
-                props: { className: 'flex flex-col bg-white rounded-panel shadow-md overflow-hidden border-t-4 border-green-600' }
+                props: { className: 'flex flex-col bg-white rounded-panel shadow-md overflow-hidden border-t-4 border-sage' }
                 children:
                   - type: flex
                     props: { className: 'w-full aspect-[16/9] items-center justify-center bg-blue-100 text-navy', aria-hidden: 'true' }
@@ -95,7 +98,7 @@ components:
                   - type: container
                     props: { className: 'flex flex-col flex-1 p-4 gap-2' }
                     children:
-                      - { type: text, element: h3, content: $t:member.rooms.tortue.name, props: { className: 'text-lg font-semibold text-navy' } }
+                      - { type: text, element: h2, content: $t:member.rooms.tortue.name, props: { className: 'text-lg font-semibold text-navy' } }
                       - { type: flex, props: { className: 'inline-flex items-center gap-1 self-start rounded-full bg-blue-100 px-3 py-1 text-xs font-bold text-navy' }, children: [{ type: icon, props: { name: users, size: 14 } }, { type: text, element: span, content: $t:member.rooms.cap.tortue }] }
 
           - type: card
@@ -105,11 +108,38 @@ components:
               - { type: text, element: h2, content: $t:member.rooms.fixe.title, props: { className: 'text-xl font-semibold text-navy' } }
               - { type: text, element: p, content: $t:member.rooms.fixe.text, props: { className: 'text-sm text-navy' } }
 
+          - type: card
+            props: { className: 'p-4 sm:p-6 space-y-3' }
+            children:
+              - { type: text, element: h2, content: $t:member.rooms.calendar.title, props: { className: 'text-xl font-semibold text-navy' } }
+              - { type: text, element: p, content: $t:member.rooms.calendar.lead, props: { className: 'text-sm text-text-muted' } }
+              # Legend: the same colour as each room's card tab and its events
+              # (room_occupancy.room_key options).
+              - type: flex
+                props: { className: 'flex flex-wrap gap-x-5 gap-y-2 text-sm font-semibold text-navy', role: group, aria-label: $t:member.rooms.legend }
+                children:
+                  - { type: flex, props: { className: 'inline-flex items-center gap-2' }, children: [{ type: text, element: span, content: '', props: { className: 'size-3 shrink-0 rounded-full bg-blue', aria-hidden: 'true' } }, { type: text, element: span, content: $t:pricing.room.crevette.name }] }
+                  - { type: flex, props: { className: 'inline-flex items-center gap-2' }, children: [{ type: text, element: span, content: '', props: { className: 'size-3 shrink-0 rounded-full bg-orange', aria-hidden: 'true' } }, { type: text, element: span, content: $t:pricing.room.requin.name }] }
+                  - { type: flex, props: { className: 'inline-flex items-center gap-2' }, children: [{ type: text, element: span, content: '', props: { className: 'size-3 shrink-0 rounded-full bg-navy', aria-hidden: 'true' } }, { type: text, element: span, content: $t:pricing.room.baleine.name }] }
+                  - { type: flex, props: { className: 'inline-flex items-center gap-2' }, children: [{ type: text, element: span, content: '', props: { className: 'size-3 shrink-0 rounded-full bg-sage', aria-hidden: 'true' } }, { type: text, element: span, content: $t:member.rooms.tortue.name }] }
+              - type: event-calendar
+                dataSource:
+                  table: room_occupancy
+                dateField: starts_at
+                endDateField: ends_at
+                labelField: label
+                colorField: room_key
+                defaultView: week
+                maxEventsPerDay: 4
+                calendarInteraction: { timeSlotInterval: 30, showCurrentTimeIndicator: true }
+
+          # Fixe only: the booking form, and the member's coming bookings
+          # beside it. Under the calendar, so a member sees what is free first.
           - type: grid
+            visibility: { record: { field: formules, contains: fixe } }
             props: { className: 'grid grid-cols-1 xl:grid-cols-3 gap-6 items-start' }
             children:
               - type: card
-                visibility: { record: { field: formules, contains: fixe } }
                 props: { className: 'p-5 sm:p-6 space-y-4' }
                 children:
                   - { type: text, element: h2, content: $t:member.rooms.book.title, props: { className: 'text-xl font-semibold text-navy' } }
@@ -238,103 +268,93 @@ components:
               - type: card
                 props: { className: 'xl:col-span-2 p-4 sm:p-6 space-y-3' }
                 children:
-                  - { type: text, element: h2, content: $t:member.rooms.calendar.title, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.calendar.lead, props: { className: 'text-sm text-text-muted' } }
-                  - type: event-calendar
+                  - { type: text, element: h2, content: $t:member.rooms.mine.title, props: { className: 'text-xl font-semibold text-navy' } }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: $t:member.rooms.mine.title
+                      className: '[&_[data-slot=data-table-session-controls]]:hidden'
                     dataSource:
-                      table: room_occupancy
-                    dateField: starts_at
-                    endDateField: ends_at
-                    labelField: label
-                    colorField: room_key
-                    defaultView: week
-                    maxEventsPerDay: 4
-                    calendarInteraction: { timeSlotInterval: 30, showCurrentTimeIndicator: true }
+                      table: room_bookings
+                      filter:
+                        - { field: member_email, operator: eq, value: $currentUser.email }
+                        - { field: status, operator: eq, value: confirmed }
+                        - { field: ends_at, operator: gte, value: $now }
+                      sort:
+                        - { field: starts_at, direction: asc }
+                      pagination: { pageSize: 10, style: numbered }
+                    emptyMessage: $t:member.rooms.mine.none
+                    columns:
+                      - { field: starts_at, label: $t:member.rooms.col.start, format: datetime }
+                      - { field: ends_at, label: $t:member.rooms.col.end, format: datetime }
+                      - field: room_key
+                        label: $t:member.rooms.col.room
+                        valueLabels:
+                          crevette: Crevette
+                          requin: Requin
+                          baleine: Baleine
+                          tortue: Tortue
+                      - { field: title, label: $t:member.rooms.col.title }
+                      - field: source
+                        label: $t:member.rooms.col.source
+                        valueLabels:
+                          app: $t:member.rooms.source.app
+                          google: $t:member.rooms.source.google
+                      - type: actions
+                        actions:
+                          - label: $t:member.rooms.cancel
+                            variant: ghost
+                            visibleWhen: { field: source, eq: app }
+                            confirm:
+                              title: $t:member.rooms.cancel.title
+                              message: $t:member.rooms.cancel.message
+                              confirmLabel: $t:member.rooms.cancel.confirm
+                              cancelLabel: $t:member.rooms.cancel.keep
+                            action:
+                              type: automation
+                              name: room-cancel
+                              await: true
+                              inputData:
+                                bookingId: $record.id
+                                language: $t:member.lang
+                              onSuccess:
+                                toast: { variant: success, message: $t:member.rooms.cancel.done }
+                              onError:
+                                toast: { variant: error, message: $t:member.rooms.cancel.error }
 
+
+          # Fixe: the two other ways in, folded so the calendar and the form lead.
           - type: card
             visibility: { record: { field: formules, contains: fixe } }
-            props: { className: 'p-4 sm:p-6 space-y-3' }
+            props: { className: 'p-5 sm:p-6 space-y-3' }
             children:
-              - { type: text, element: h2, content: $t:member.rooms.mine.title, props: { className: 'text-xl font-semibold text-navy' } }
-              - type: table
-                readOnly: true
-                props:
-                  aria-label: $t:member.rooms.mine.title
-                dataSource:
-                  table: room_bookings
-                  filter:
-                    - { field: member_email, operator: eq, value: $currentUser.email }
-                    - { field: status, operator: eq, value: confirmed }
-                    - { field: ends_at, operator: gte, value: $now }
-                  sort:
-                    - { field: starts_at, direction: asc }
-                  pagination: { pageSize: 10, style: numbered }
-                emptyMessage: $t:member.rooms.mine.none
-                columns:
-                  - { field: starts_at, label: $t:member.rooms.col.start, format: datetime }
-                  - { field: ends_at, label: $t:member.rooms.col.end, format: datetime }
-                  - field: room_key
-                    label: $t:member.rooms.col.room
-                    valueLabels:
-                      crevette: Crevette
-                      requin: Requin
-                      baleine: Baleine
-                      tortue: Tortue
-                  - { field: title, label: $t:member.rooms.col.title }
-                  - field: source
-                    label: $t:member.rooms.col.source
-                    valueLabels:
-                      app: $t:member.rooms.source.app
-                      google: $t:member.rooms.source.google
-                  - type: actions
-                    actions:
-                      - label: $t:member.rooms.cancel
-                        variant: ghost
-                        visibleWhen: { field: source, eq: app }
-                        confirm:
-                          title: $t:member.rooms.cancel.title
-                          message: $t:member.rooms.cancel.message
-                          confirmLabel: $t:member.rooms.cancel.confirm
-                          cancelLabel: $t:member.rooms.cancel.keep
-                        action:
-                          type: automation
-                          name: room-cancel
-                          await: true
-                          inputData:
-                            bookingId: $record.id
-                            language: $t:member.lang
-                          onSuccess:
-                            toast: { variant: success, message: $t:member.rooms.cancel.done }
-                          onError:
-                            toast: { variant: error, message: $t:member.rooms.cancel.error }
+              - { type: text, element: h2, content: $t:member.rooms.other.title, props: { className: 'text-xl font-semibold text-navy' } }
+              - type: collapsible
+                triggerLabel: $t:member.rooms.gcal.title
+                props: { className: 'rounded-tile border border-navy-100 px-4 py-1 [&_summary]:min-h-11 [&_summary]:text-base [&_summary]:font-semibold [&_summary]:text-navy [&_summary:hover]:underline [&_summary]:underline-offset-4 [&_[data-slot=collapsible-content]]:space-y-2 [&_[data-slot=collapsible-content]]:pb-3' }
+                children:
+                  - { type: text, element: p, content: $t:member.rooms.gcal.1, props: { className: 'text-sm text-navy' } }
+                  - { type: text, element: p, content: $t:member.rooms.gcal.2, props: { className: 'text-sm text-navy' } }
+                  - { type: text, element: p, content: $t:member.rooms.gcal.3, props: { className: 'text-sm text-navy' } }
+                  - { type: text, element: p, content: $t:member.rooms.gcal.access, props: { className: 'text-sm text-text-muted' } }
+              - type: collapsible
+                triggerLabel: $t:member.rooms.ai.title
+                props: { className: 'rounded-tile border border-navy-100 px-4 py-1 [&_summary]:min-h-11 [&_summary]:text-base [&_summary]:font-semibold [&_summary]:text-navy [&_summary:hover]:underline [&_summary]:underline-offset-4 [&_[data-slot=collapsible-content]]:space-y-2 [&_[data-slot=collapsible-content]]:pb-3' }
+                children:
+                  - { type: text, element: p, content: $t:member.rooms.ai.1, props: { className: 'text-sm text-navy' } }
+                  - { type: text, element: p, content: $t:member.rooms.ai.2, props: { className: 'text-sm text-navy' } }
+                  - { type: text, element: p, content: $t:member.rooms.ai.3, props: { className: 'text-sm text-navy' } }
+                  - { type: text, element: p, content: $t:member.rooms.ai.example, props: { className: 'text-sm text-text-muted italic' } }
 
           - type: grid
             props: { className: 'grid grid-cols-1 lg:grid-cols-2 gap-6' }
             children:
               - type: card
-                visibility: { record: { field: formules, contains: fixe } }
-                props: { className: 'p-5 sm:p-6 space-y-3' }
-                children:
-                  - { type: text, element: h2, content: $t:member.rooms.ai.title, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.ai.1, props: { className: 'text-sm text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.ai.2, props: { className: 'text-sm text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.ai.3, props: { className: 'text-sm text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.ai.example, props: { className: 'text-sm text-text-muted italic' } }
-              - type: card
-                visibility: { record: { field: formules, contains: fixe } }
-                props: { className: 'p-5 sm:p-6 space-y-3' }
-                children:
-                  - { type: text, element: h2, content: $t:member.rooms.gcal.title, props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.gcal.1, props: { className: 'text-sm text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.gcal.2, props: { className: 'text-sm text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.gcal.3, props: { className: 'text-sm text-navy' } }
-                  - { type: text, element: p, content: $t:member.rooms.gcal.access, props: { className: 'text-sm text-text-muted' } }
-              - type: card
                 props: { className: 'p-5 sm:p-6 space-y-3' }
                 children:
                   - { type: text, element: h2, content: $t:member.rooms.request.title, props: { className: 'text-xl font-semibold text-navy' } }
                   - { type: text, element: p, content: $t:member.rooms.request.text, props: { className: 'text-sm text-navy' } }
-                  - { type: link, content: $t:member.rooms.request.cta, props: { href: $t:member.link.rooms.request, target: _blank, rel: noopener, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors' } }
+                  - { type: link, content: $t:member.rooms.request.cta, props: { href: $t:member.link.rooms.request, target: _blank, rel: noopener, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
               - type: card
                 props: { className: 'p-5 sm:p-6 space-y-3' }
                 children:
