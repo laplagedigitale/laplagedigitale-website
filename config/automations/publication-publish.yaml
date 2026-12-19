@@ -306,12 +306,12 @@ actions:
                   done.newsletter = true
                 } else {
                   const key = text(env.BREVO_API_KEY)
-                  const listId = Number(text(env.BREVO_LIST_ID))
-                  const missing = [!key ? 'BREVO_API_KEY' : '', !(listId > 0) ? 'BREVO_LIST_ID' : ''].filter(Boolean)
+                  const listIds = text(env.BREVO_LIST_ID).split(/[,;\s]+/).map(Number).filter((n) => Number.isInteger(n) && n > 0)
+                  const missing = [!key ? 'BREVO_API_KEY' : '', !listIds.length ? 'BREVO_LIST_ID' : ''].filter(Boolean)
                   const subject = text(r.newsletter_subject) || title
                   const html = emailHtml(r, done.blog ? blogUrl : '')
                   preview.newsletter = {
-                    subject, listId: listId || null, sender: { name: text(env.BREVO_SENDER_NAME) || 'La Plage Digitale', email: text(env.BREVO_SENDER_EMAIL) || 'contact@laplagedigitale.fr' },
+                    subject, listIds, sender: { name: text(env.BREVO_SENDER_NAME) || 'La Plage Digitale', email: text(env.BREVO_SENDER_EMAIL) || 'contact@laplagedigitale.fr' },
                     previewText: text(r.summary), htmlLength: html.length, configured: !missing.length,
                     ...(missing.length ? { missing } : {}),
                   }
@@ -324,7 +324,7 @@ actions:
                         subject,
                         sender: (preview.newsletter as any).sender,
                         htmlContent: html,
-                        recipients: { listIds: [listId] },
+                        recipients: { listIds },
                         ...(text(r.summary) ? { previewText: text(r.summary) } : {}),
                       })
                       campaignId = text(created?.id)
