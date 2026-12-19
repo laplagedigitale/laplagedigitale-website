@@ -9,6 +9,9 @@ name: contact
 title: $t:contact.form.title
 submitTo:
   table: leads
+# A CTA links here with ?sujet=<subject> (href.form.* keys) to preselect the subject.
+prefill:
+  subject: $query.sujet
 fields:
   - { kind: table-field, column: name, label: $t:contact.form.name.label, placeholder: $t:contact.form.name.placeholder, required: true }
   - { kind: table-field, column: email, label: $t:contact.form.email.label, placeholder: $t:contact.form.email.placeholder, required: true }

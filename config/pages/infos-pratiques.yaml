@@ -1,7 +1,8 @@
 # Page: infos-pratiques — Infos pratiques (requests 808–811): address,
 # hours, phones and e-mail, access, the map and the general contact form.
-# « Réserver une visite » is a mailto/tel (decision 2026-11-04); the form is
-# for other questions, and every submission is mailed to the team
+# « Réserver une visite » and the other CTAs of the site land on this page's
+# form with the subject preselected (?sujet=…, GT feedback 2026-12-08, which
+# replaced the 2026-11-04 mailto); every submission is mailed to the team
 # (lead-notify). How to get there by tram or bus is left out until confirmed.
 name: infos-pratiques
 path:
@@ -63,7 +64,7 @@ components:
               - type: link
                 content: $t:cta.visit
                 props:
-                  href: "mailto:contact@laplagedigitale.fr?subject=Visite%20de%20la%20Plage"
+                  href: $t:href.form.visit
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
                 content: $t:cta.call
