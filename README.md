@@ -686,11 +686,12 @@ froze for 10–50 s at each Pennylane sync (503s on every route) and was killed
 for memory on 2026-12-07 during `pennylane-treasury-sync`. Two variables keep
 the process under the limit: `BUN_JSC_forceRAMSize` (the size the heap is
 sized against: three quarters of the container, `805306368` on L; change it
-with the size) and `ECO_PAGE_CACHE_MAX_MB=32` (the page cache). Both are in
+with the size) and `ECO_PAGE_CACHE_MAX_MB=48` (the page cache; 32 until the
+2026-12 review). Both are in
 the manifest; on the running app set them once:
 
 ```bash
-scalingo --app la-plage-digitale env-set BUN_JSC_forceRAMSize=805306368 ECO_PAGE_CACHE_MAX_MB=32
+scalingo --app la-plage-digitale env-set BUN_JSC_forceRAMSize=805306368 ECO_PAGE_CACHE_MAX_MB=48
 ```
 
 `scalingo --app la-plage-digitale stats` shows the current and highest memory.
