@@ -9,7 +9,8 @@ Contact : contact@laplagedigitale.fr · 03 67 10 42 16 · 06 24 41 32 03. Les vi
 
 - [Accueil](/fr/): ce qu'est la Plage, les formules, le tiers-lieu, les salles de réunion
 - [Formules et tarifs](/fr/formules-et-tarifs): Flex, Nomade, Bureau fixe, Domiciliation, salles de réunion, adhésion, questions fréquentes
-- [Tiers-lieu](/fr/tiers-lieu): l'association, son histoire, les rendez-vous, les communautés accueillies, les soutiens
+- [Tiers-lieu](/fr/tiers-lieu): l'association, son histoire, les rendez-vous, les communautés accueillies, le petit lexique de la Plage, les soutiens
+- [Événements](/fr/evenements): l'agenda public (Fail Club, Regards, meetups, ateliers), à venir et passés
 - [Infos pratiques](/fr/infos-pratiques): adresse, horaires, accès, contact
 - [Flex](/flex): le poste à la journée et l'inscription en ligne
 
@@ -17,7 +18,8 @@ Contact : contact@laplagedigitale.fr · 03 67 10 42 16 · 06 24 41 32 03. Les vi
 
 - [Home](/en/): what the Plage is, the plans, the third place, the meeting rooms
 - [Plans and pricing](/en/pricing): Flex, Nomade, fixed desk, business address, meeting rooms, membership, frequent questions
-- [Third place](/en/third-place): the association, its history, the regular events, the communities it hosts, its supporters
+- [Third place](/en/third-place): the association, its history, the regular events, the communities it hosts, a glossary of the Plage's words, its supporters
+- [Events](/en/events): the public agenda (Fail Club, Regards, meetups, workshops), coming up and past
 - [Practical info](/en/practical-info): address, opening hours, access, contact
 - [Flex](/en/flex): the day pass and online sign-up
 

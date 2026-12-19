@@ -43,6 +43,8 @@ children:
                 href: $t:href.pricing
               - label: $t:nav.tierslieu
                 href: $t:href.thirdPlace
+              - label: $t:nav.events
+                href: $t:href.events
               - label: $t:nav.blog
                 href: $t:href.blog
               - label: $t:nav.infos
@@ -81,6 +83,10 @@ children:
                     action:
                       type: navigate
                       path: $t:href.thirdPlace
+                  - label: $t:nav.events
+                    action:
+                      type: navigate
+                      path: $t:href.events
                   - label: $t:nav.blog
                     action:
                       type: navigate

@@ -1599,6 +1599,29 @@ def build_grants():
                 category=cat, amount_ht=ht, amount_ttc=r2(ht * 1.2), quote_date=date, sort_order=(i + 1) * 10)
 
 
+
+# ─── Événements: the public agenda ──────────────────────────────────────────
+# The same events as the production back-fill: read from the JSON list between
+# the EVENTS markers of config/automations/events-seed.yaml, so the two never
+# drift. They are the public announcements of real events (public speakers
+# only, no e-mail, no phone), which is why they may sit beside the fictional
+# cast. Rooms link by name, as events-seed does.
+def build_events():
+    path = os.path.join(ROOT, "config", "automations", "events-seed.yaml")
+    with open(path, encoding="utf-8") as f:
+        code = yaml.safe_load(f)["actions"][0]["props"]["code"]
+    body = code.split("// EVENTS-BEGIN", 1)[1].split("// EVENTS-END", 1)[0]
+    events = json.loads(body.split("=", 1)[1])
+    room_keys = {name.lower(): key for key, name, _, _ in ROOMS}
+    for e in events:
+        room = room_keys.get((e.get("room") or "").lower())
+        rec("events", e["key"], title=e["title"], slug=e["slug"], day=e["day"], start_time=e.get("start"),
+            end_time=e.get("end"), end_day=e.get("endDay"), place=e.get("place"),
+            room=ref("rooms", room) if room else None, organiser=e.get("organiser"), kind=e["kind"],
+            audience=e["audience"], summary=e.get("summary"), description=e.get("description"),
+            registration_url=e.get("url"), published=bool(e.get("published")), source="slack", event_key=e["key"])
+
+
 def main():
     build_members()
     build_community()
@@ -1612,6 +1635,7 @@ def main():
     build_leads()
     build_deadlines()
     build_governance()
+    build_events()
     build_transactions()
     emit_treasury_static()
     build_scenarios()

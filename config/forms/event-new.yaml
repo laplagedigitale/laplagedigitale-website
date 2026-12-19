@@ -1,0 +1,31 @@
+# Form: event-new — a new event, placed on
+# /administration/contenu/evenements/nouveau. A declared form because a page
+# form never creates a row; the redirect opens the event's page, where every
+# field stays editable and « Publié sur le site » puts it online. No datetime
+# (Sovrium issues 1060/1061): a day and two clock times, Strasbourg time.
+id: 27
+name: event-new
+title: Nouvel événement
+description: "Un meetup, un Fail Club, un atelier, une soirée accueillie à la Plage. Il reste en brouillon tant que « Publié sur le site » n'est pas coché, sur sa page."
+display:
+  submitLabel: Créer l'événement
+access: { require: [admin, editor], redirectTo: /connexion }
+submitTo:
+  table: events
+fields:
+  - { kind: table-field, column: title, placeholder: "Fail Club avec …", required: true }
+  - { kind: table-field, column: slug, placeholder: "2027-01-14-fail-club", required: true, helpText: "En minuscules, avec des tirets : la date puis le nom suffisent." }
+  - { kind: table-field, column: kind, required: true }
+  - { kind: table-field, column: day, required: true }
+  - { kind: table-field, column: start_time }
+  - { kind: table-field, column: end_time, helpText: "Heure de Strasbourg." }
+  - { kind: table-field, column: place, placeholder: "Salle Narval" }
+  - { kind: table-field, column: organiser, placeholder: "Software Crafters Strasbourg" }
+  - { kind: table-field, column: audience, required: true }
+  - { kind: table-field, column: summary, helpText: "Une ou deux phrases : ce qu'on y fait, pour qui." }
+  - { kind: table-field, column: registration_url }
+  - { kind: table-field, column: source, defaultValue: manual, hidden: true }
+  - { kind: table-field, column: published, defaultValue: false, hidden: true }
+onSuccess:
+  type: redirect
+  url: /administration/contenu/evenements/$record.id

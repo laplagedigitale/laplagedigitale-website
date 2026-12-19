@@ -107,6 +107,7 @@ children:
             items:
               - { label: Blog, href: /administration/contenu, icon: newspaper }
               - { label: Articles, href: /administration/contenu/articles, icon: files, activeMatch: prefix }
+              - { label: Événements, href: /administration/contenu/evenements, icon: calendar-days, activeMatch: prefix }
           # Below lg only: from lg up the same three links sit in the pinned footer.
           - label: Compte
             items:
@@ -128,6 +129,7 @@ children:
               - { label: Brouillons, href: /administration/contenu/articles/brouillons, icon: pencil-line }
               - { label: Publiés, href: /administration/contenu/articles/publies, icon: globe }
               - { label: Nouvel article, href: /administration/contenu/articles/nouveau, icon: square-pen }
+              - { label: Événements, href: /administration/contenu/evenements, icon: calendar-days, activeMatch: prefix }
           - label: Compte
             items:
               - { label: Mon compte, href: /administration/compte, icon: user-round }

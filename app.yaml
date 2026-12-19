@@ -179,6 +179,9 @@ tables:
   - $ref: ./config/tables/meetings.yaml
   - $ref: ./config/tables/decisions.yaml
   - $ref: ./config/tables/attendances.yaml
+  # Événements: the public agenda (/fr/evenements), written by admins and
+  # editors, back-filled from the Slack announcements by events-seed.
+  - $ref: ./config/tables/events.yaml
 
 buckets:
   $ref: ./config/buckets.yaml
@@ -223,6 +226,8 @@ forms:
   - $ref: ./config/forms/meeting-new.yaml
   - $ref: ./config/forms/decision-new.yaml
   - $ref: ./config/forms/attendance-new.yaml
+  # Contenu › Événements: a new event.
+  - $ref: ./config/forms/event-new.yaml
 
 pages:
   - $ref: ./config/pages/home.yaml
@@ -233,6 +238,9 @@ pages:
   - $ref: ./config/pages/flex.yaml
   - $ref: ./config/pages/blog.yaml
   - $ref: ./config/pages/blog-post.yaml
+  # Événements: the public agenda, then one event (collection on its slug).
+  - $ref: ./config/pages/evenements.yaml
+  - $ref: ./config/pages/evenement.yaml
   - $ref: ./config/pages/mentions-legales.yaml
   - $ref: ./config/pages/confidentialite.yaml
   - $ref: ./config/pages/not-found.yaml
@@ -309,6 +317,10 @@ pages:
   - $ref: ./config/pages/admin-posts-published.yaml
   - $ref: ./config/pages/admin-post-new.yaml
   - $ref: ./config/pages/admin-post-edit.yaml
+  # Contenu › Événements: the list, a new event (before :id), one event.
+  - $ref: ./config/pages/admin-events.yaml
+  - $ref: ./config/pages/admin-event-new.yaml
+  - $ref: ./config/pages/admin-event.yaml
   - $ref: ./config/pages/admin-account.yaml
   # the Espace Membre, the coworker space — gated, never indexed.
   - $ref: ./config/pages/portal.yaml
@@ -429,3 +441,6 @@ automations:
   - $ref: ./config/automations/grant-application-init.yaml
   - $ref: ./config/automations/grant-export.yaml
   - $ref: ./config/automations/grant-seed.yaml
+  # Événements: the one-off back-fill of the public events announced on Slack
+  # (manual, dry run unless {"dryRun": "false"}).
+  - $ref: ./config/automations/events-seed.yaml

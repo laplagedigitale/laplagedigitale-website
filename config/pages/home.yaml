@@ -274,11 +274,20 @@ components:
                         content: $t:accueil.community.i4
                         props:
                           className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text"
-              - type: link
-                content: $t:accueil.community.cta
+              - type: flex
                 props:
-                  href: $t:href.thirdPlace
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors mt-8"
+                  className: "flex flex-wrap gap-3 mt-8"
+                children:
+                  - type: link
+                    content: $t:accueil.community.cta
+                    props:
+                      href: $t:href.thirdPlace
+                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors"
+                  - type: link
+                    content: $t:accueil.community.events
+                    props:
+                      href: $t:href.events
+                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 transition-colors"
           - type: container
             props:
               className: relative

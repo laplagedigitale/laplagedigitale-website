@@ -1,0 +1,246 @@
+# Page: admin-events — « Événements », in the Administration's Contenu
+# section (admins and editors): the events of the public agenda
+# (/fr/evenements), drafts included. Pattern A: four tabs with an address
+# (?onglet=a-venir|passes|brouillons|tous), each table on its own
+# shared-filter channel (admin-events, -2, -3, -4). « À venir » / « Passés »
+# compare the day with $today, so the export (one eq filter) sits on
+# « Brouillons » (published = false) and « Tous ».
+#
+# The back-fill of the Slack announcements is the manual automation
+# events-seed (admin): POST /api/automations/events-seed/trigger
+# {"dryRun": "true"}, then {"dryRun": "false"}.
+name: admin-events
+path: /administration/contenu/evenements
+sitemap: false
+access: { require: [admin, editor], redirectTo: /connexion }
+query:
+  onglet:
+    default: a-venir
+    enum: [a-venir, passes, brouillons, tous]
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Événements — Administration"
+  description: "L'agenda public de la Plage : à venir, passés, brouillons."
+  noindex: true
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - type: flex
+            props:
+              className: 'flex flex-col sm:flex-row sm:items-end justify-between gap-4'
+            children:
+              - type: container
+                children:
+                  - { type: text, element: h1, content: Événements, props: { className: 'text-3xl font-bold text-navy' } }
+                  - { type: text, element: p, content: "L'agenda public de la Plage, sur /fr/evenements. Un événement n'y apparaît qu'une fois « Publié sur le site » coché. Clique sur une ligne pour l'ouvrir.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - type: flex
+                props: { className: 'flex flex-wrap gap-2 self-start sm:self-auto' }
+                children:
+                  - type: link
+                    content: "Voir l'agenda ↗"
+                    props:
+                      href: /fr/evenements
+                      target: _blank
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                  - type: link
+                    content: '+ Nouvel événement'
+                    props:
+                      href: /administration/contenu/evenements/nouveau
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+
+          - type: tabs
+            defaultTab: $query.onglet
+            panels:
+              - { id: a-venir, label: À venir }
+              - { id: passes, label: Passés }
+              - { id: brouillons, label: Brouillons }
+              - { id: tous, label: Tous }
+            children:
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un événement…
+                        props: { aria-label: Rechercher un événement, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-events, param: q }
+                      - type: filter-bar
+                        publishes: { bindTo: admin-events }
+                        fieldsFrom: { table: events }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Événements à venir
+                    dataSource:
+                      bindTo: admin-events
+                      sharedFilter: {}
+                      table: events
+                      filter:
+                        - { field: day, operator: gte, value: $today }
+                      sort:
+                        - { field: day, direction: asc }
+                        - { field: start_time, direction: asc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun événement à venir : ajoute le prochain avec « Nouvel événement »."
+                    onRowClick: { type: navigate, path: /administration/contenu/evenements/$record.id }
+                    columns:
+                      - { field: day, label: Jour, format: short-date }
+                      - { field: hours, label: Horaires }
+                      - { field: title, label: Événement, truncate: true }
+                      - { field: kind, label: Type }
+                      - { field: place, label: Lieu }
+                      - { field: audience, label: Public }
+                      - { field: published, label: En ligne }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un événement…
+                        props: { aria-label: Rechercher un événement, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-events-2, param: q }
+                      - type: filter-bar
+                        publishes: { bindTo: admin-events-2 }
+                        fieldsFrom: { table: events }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Événements passés
+                    dataSource:
+                      bindTo: admin-events-2
+                      sharedFilter: {}
+                      table: events
+                      filter:
+                        - { field: day, operator: lt, value: $today }
+                      sort:
+                        - { field: day, direction: desc }
+                        - { field: start_time, direction: desc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun événement passé pour le moment : events-seed recopie les annonces Slack."
+                    onRowClick: { type: navigate, path: /administration/contenu/evenements/$record.id }
+                    columns:
+                      - { field: day, label: Jour, format: short-date }
+                      - { field: hours, label: Horaires }
+                      - { field: title, label: Événement, truncate: true }
+                      - { field: kind, label: Type }
+                      - { field: place, label: Lieu }
+                      - { field: audience, label: Public }
+                      - { field: published, label: En ligne }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un événement…
+                        props: { aria-label: Rechercher un événement, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-events-3, param: q }
+                      - type: filter-bar
+                        publishes: { bindTo: admin-events-3 }
+                        fieldsFrom: { table: events }
+                      - type: button
+                        label: Exporter en CSV
+                        variant: outline
+                        size: sm
+                        props: { className: 'sm:ml-auto' }
+                        action: { type: fetch, mode: download, url: '/api/tables/events/export?format=csv&filterField=published&filterValue=false', filename: evenements-brouillons.csv }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Brouillons
+                    dataSource:
+                      bindTo: admin-events-3
+                      sharedFilter: {}
+                      table: events
+                      filter:
+                        - { field: published, operator: eq, value: false }
+                      sort:
+                        - { field: day, direction: asc }
+                        - { field: start_time, direction: asc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun brouillon : tous les événements sont en ligne."
+                    onRowClick: { type: navigate, path: /administration/contenu/evenements/$record.id }
+                    columns:
+                      - { field: day, label: Jour, format: short-date }
+                      - { field: hours, label: Horaires }
+                      - { field: title, label: Événement, truncate: true }
+                      - { field: kind, label: Type }
+                      - { field: place, label: Lieu }
+                      - { field: audience, label: Public }
+                      - { field: published, label: En ligne }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher un événement…
+                        props: { aria-label: Rechercher un événement, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-events-4, param: q }
+                      - type: filter-bar
+                        publishes: { bindTo: admin-events-4 }
+                        fieldsFrom: { table: events }
+                      - type: button
+                        label: Exporter en CSV
+                        variant: outline
+                        size: sm
+                        props: { className: 'sm:ml-auto' }
+                        action: { type: fetch, mode: download, url: '/api/tables/events/export?format=csv', filename: evenements.csv }
+                  - type: table
+                    readOnly: true
+                    props:
+                      aria-label: Tous les événements
+                    dataSource:
+                      bindTo: admin-events-4
+                      sharedFilter: {}
+                      table: events
+                      sort:
+                        - { field: day, direction: desc }
+                        - { field: start_time, direction: desc }
+                      pagination: { pageSize: 50, style: numbered }
+                    emptyMessage: "Aucun événement pour le moment : ajoute le premier avec « Nouvel événement »."
+                    onRowClick: { type: navigate, path: /administration/contenu/evenements/$record.id }
+                    columns:
+                      - { field: day, label: Jour, format: short-date }
+                      - { field: hours, label: Horaires }
+                      - { field: title, label: Événement, truncate: true }
+                      - { field: kind, label: Type }
+                      - { field: place, label: Lieu }
+                      - { field: audience, label: Public }
+                      - { field: published, label: En ligne }
