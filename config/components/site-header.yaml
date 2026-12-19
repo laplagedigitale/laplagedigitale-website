@@ -1,7 +1,7 @@
 # Reusable component template: site-header.
-# Sticky white bar: logo · the four pages · language switcher · Espace Membre (/app, which forwards each role to its own space) ·
-# the one main action « Réserver une visite » (a mailto to the team, visible at
-# every width). Below lg the navigation folds into the « Menu » dropdown; below
+# Sticky white bar: logo · the four pages + Actualités · language switcher · Espace Membre (/app, which forwards each role to its own space) ·
+# the one main action « Réserver une visite » (the contact form on Infos
+# pratiques, subject preselected with ?sujet=visite; visible at every width). Below lg the navigation folds into the « Menu » dropdown; below
 # sm the language switcher moves to the footer. « Adhérer » lives in the footer
 # and on the Tiers-lieu page.
 name: site-header
@@ -43,6 +43,8 @@ children:
                 href: $t:href.pricing
               - label: $t:nav.tierslieu
                 href: $t:href.thirdPlace
+              - label: $t:nav.blog
+                href: $t:href.blog
               - label: $t:nav.infos
                 href: $t:href.contact
           - type: flex
@@ -60,7 +62,7 @@ children:
               - type: link
                 content: $t:cta.visit
                 props:
-                  href: "mailto:contact@laplagedigitale.fr?subject=Visite%20de%20la%20Plage"
+                  href: $t:href.form.visit
                   className: "inline-flex items-center min-h-11 px-4 sm:px-5 rounded-full text-sm font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors whitespace-nowrap"
               - type: dropdown-menu
                 triggerLabel: $t:nav.menu
@@ -79,6 +81,10 @@ children:
                     action:
                       type: navigate
                       path: $t:href.thirdPlace
+                  - label: $t:nav.blog
+                    action:
+                      type: navigate
+                      path: $t:href.blog
                   - label: $t:nav.infos
                     action:
                       type: navigate

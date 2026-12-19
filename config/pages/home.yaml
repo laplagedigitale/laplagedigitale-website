@@ -1,6 +1,6 @@
 # Page: home — Accueil of the 4-page site (request 786): coworking first, the
 # tiers-lieu as the reason to choose it. Hero with the one main action
-# « Réserver une visite » (a mailto to the team, no form), key figures, the four
+# « Réserver une visite » (the contact form, ?sujet=visite), key figures, the four
 # formules, the tiers-lieu, three Plagistes, the rooms, the contact band.
 # Generated layout; figures and rules come from the 2026 contracts and the RIA.
 name: home
@@ -67,7 +67,7 @@ components:
               - type: link
                 content: $t:cta.visit
                 props:
-                  href: "mailto:contact@laplagedigitale.fr?subject=Visite%20de%20la%20Plage"
+                  href: $t:href.form.visit
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
               - type: link
                 content: $t:cta.thirdPlace
@@ -588,7 +588,7 @@ components:
               - type: link
                 content: $t:cta.room
                 props:
-                  href: "mailto:contact@laplagedigitale.fr?subject=Salle%20de%20r%C3%A9union"
+                  href: $t:href.form.room
                   className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors"
               - type: link
                 content: $t:accueil.rooms.more
@@ -631,7 +631,7 @@ components:
                   - type: link
                     content: $t:cta.visit
                     props:
-                      href: "mailto:contact@laplagedigitale.fr?subject=Visite%20de%20la%20Plage"
+                      href: $t:href.form.visit
                       className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-magenta bg-white hover:bg-navy-100 transition-colors"
                   - type: link
                     content: $t:cta.call
