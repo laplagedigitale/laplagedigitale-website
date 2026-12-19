@@ -14,7 +14,7 @@
 # members see (who booked and the title they gave), never an e-mail address:
 # `booked_by_email` is admin-only. `label` is « title — name », the calendar's
 # line. Rows that ended more than 30 days ago are removed by the sync.
-id: 45
+id: 48
 name: room_occupancy
 description: "Who has which meeting room when (Crevette, Requin, Baleine, Tortue), mirrored from the rooms' Google calendars and the app's own bookings. Readable by every coworker."
 fields:

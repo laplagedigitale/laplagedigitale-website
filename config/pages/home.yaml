@@ -274,11 +274,25 @@ components:
                         content: $t:accueil.community.i4
                         props:
                           className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text"
-              - type: link
-                content: $t:accueil.community.cta
+              - type: flex
                 props:
-                  href: $t:href.thirdPlace
-                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors mt-8"
+                  className: "flex flex-wrap items-center gap-x-6 gap-y-3 mt-8"
+                children:
+                  - type: link
+                    content: $t:accueil.community.cta
+                    props:
+                      href: $t:href.thirdPlace
+                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 transition-colors"
+                  - type: link
+                    content: $t:accueil.community.events
+                    props:
+                      href: $t:href.events
+                      className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 transition-colors"
+                  - type: link
+                    content: $t:community.link
+                    props:
+                      href: $t:href.community
+                      className: "inline-flex items-center min-h-11 font-bold text-navy underline decoration-magenta decoration-2 underline-offset-4 hover:decoration-navy"
           - type: container
             props:
               className: relative
@@ -296,6 +310,41 @@ components:
                   height: 1024
                   className: "relative w-full h-auto aspect-[4/3] object-cover rounded-panel shadow-md"
                   loading: lazy
+      # Up to three testimonials from the public profiles (Communauté); the
+      # whole block is drawn only once a member has published one.
+      - type: list
+        dataSource:
+          table: public_profiles
+          view: temoignages
+          limit: 3
+        props:
+          aria-label: $t:community.home.quotes
+          className: "list-none m-0 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pb-20 sm:pb-24 grid grid-cols-1 md:grid-cols-3 gap-6"
+        listDisplay:
+          hideWhenEmpty: true
+        children:
+          - type: container
+            element: article
+            props:
+              className: "h-full bg-white rounded-panel shadow-md p-6 flex flex-col gap-4"
+            children:
+              - type: text
+                element: blockquote
+                content: $record.testimonial
+                props:
+                  className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text italic whitespace-pre-line border-l-4 border-magenta pl-4"
+              - type: flex
+                props:
+                  className: "flex items-center gap-3 mt-auto"
+                children:
+                  - { type: avatar, src: $record.photo, label: $record.display_name, size: lg }
+                  - type: container
+                    children:
+                      - { type: text, element: p, content: $record.display_name, props: { className: 'font-semibold text-navy' } }
+                      - { type: text, element: p, content: $record.title, props: { className: '[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted' } }
+  # (This section's `- type: container` line was missing: YAML's duplicate
+  # keys let it overwrite the community section above, which never showed.)
+  - type: container
     element: section
     props:
       className: bg-background

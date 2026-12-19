@@ -1,0 +1,125 @@
+# Automation: public-profiles-import — files the public profiles the app does
+# not have yet. Two sources, one run:
+#
+#   - `backfill: "true"`: one private profile (`visible` off, the member's
+#     name) for every members row without one — run once after the feature is
+#     deployed; new members get theirs from public-profile-on-member;
+#   - `rows`: the answers of the Tally « trombinoscope » (tally.so/r/ODjqQ7,
+#     November 2026), exported to CSV by an admin and pasted as one line per
+#     person, fields separated by `|`:
+#         email|Nom affiché|Ce que je fais|Témoignage
+#     (a line break inside the testimonial is written `\n`). Tally has no
+#     connection here, and the photos stay in Tally: each member uploads
+#     theirs on /espace-membre/profil-public.
+#
+#   POST /api/automations/public-profiles-import/trigger
+#        {"dryRun": "true", "backfill": "true", "rows": "a@b.fr|Ana B.|Graphiste|J'adore…"}
+#   then the same with {"dryRun": "false"}
+#
+# Rules: a Tally line fills only the empty fields of an existing profile
+# (never what the member wrote), or creates one; a created or imported profile
+# is never made visible — members opt in themselves. A line whose e-mail is no
+# member's is still filed (source `tally`, no member link) and listed in the
+# run's output; it reaches the member's page once their members row exists
+# with that e-mail. Idempotent: a re-run writes nothing new.
+# Dry run unless {"dryRun": "false"}.
+name: public-profiles-import
+trigger:
+  type: manual
+  label: Profils publics — créer et importer
+  requiredRole: admin
+  inputSchema:
+    dryRun: { type: string }
+    backfill: { type: string }
+    rows: { type: string }
+timeout: 300000
+concurrency:
+  limit: 1
+tags: [communaute, import]
+actions:
+  - name: import
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        dryRun: '{{trigger.input.dryRun}}'
+        backfill: '{{trigger.input.backfill}}'
+        rows: '{{trigger.input.rows}}'
+      code: |
+        async function execute(context) {
+          const dryRun = String(context.inputData.dryRun ?? '').trim().toLowerCase() !== 'false'
+          const backfill = String(context.inputData.backfill ?? '').trim().toLowerCase() === 'true'
+          const st = { members: 0, profiles: 0, backfilled: 0, lines: 0, invalid: 0, created: 0, filled: 0, unchanged: 0, unmatched: [] as string[] }
+          const norm = (s: unknown) => String(s ?? '').trim()
+          const list = async (table: string): Promise<any[]> => {
+            const res: any = await context.actions.record.list({ table, limit: 10000 })
+            return (res?.records ?? []) as any[]
+          }
+          const fieldsOf = (r: any): any => r?.fields ?? r ?? {}
+
+          const members = new Map<string, { id: string; name: string }>()
+          for (const r of await list('members')) {
+            const f = fieldsOf(r)
+            const e = norm(f.email).toLowerCase()
+            if (e) members.set(e, { id: String(r.id ?? f.id), name: norm(f.name) })
+          }
+          const profiles = new Map<string, { id: string; f: any }>()
+          for (const r of await list('public_profiles')) {
+            const f = fieldsOf(r)
+            const e = norm(f.member_email).toLowerCase()
+            if (e) profiles.set(e, { id: String(r.id ?? f.id), f })
+          }
+          st.members = members.size
+          st.profiles = profiles.size
+
+          const toCreate = new Map<string, Record<string, unknown>>()
+          const toUpdate: { id: string; data: Record<string, unknown> }[] = []
+
+          // Tally lines first: they carry more than the backfill.
+          for (const line of String(context.inputData.rows ?? '').split(/\r?\n/)) {
+            const t = line.trim()
+            if (t === '') continue
+            st.lines++
+            const [e, name, title, quote] = t.split('|').map((x: string) => norm(x))
+            const email = (e ?? '').toLowerCase()
+            if (!email.includes('@')) { st.invalid++; continue }
+            const data: Record<string, unknown> = {}
+            if (name) data.display_name = name.slice(0, 60)
+            if (title) data.title = title.slice(0, 80)
+            if (quote) data.testimonial = quote.replace(/\\n/g, '\n').slice(0, 600)
+            const m = members.get(email)
+            if (!m) st.unmatched.push(email)
+            const p = profiles.get(email)
+            if (p) {
+              const patch: Record<string, unknown> = {}
+              for (const [k, v] of Object.entries(data)) if (norm(p.f[k]) === '') patch[k] = v
+              if (Object.keys(patch).length) { toUpdate.push({ id: p.id, data: patch }); st.filled++ } else st.unchanged++
+              continue
+            }
+            const prev = toCreate.get(email) ?? {}
+            toCreate.set(email, { ...prev, ...data, member_email: email, visible: false, source: 'tally', ...(m ? { member: m.id } : {}) })
+          }
+
+          if (backfill) {
+            for (const [email, m] of members) {
+              if (profiles.has(email) || toCreate.has(email)) continue
+              toCreate.set(email, { member: m.id, member_email: email, display_name: m.name || null, visible: false, source: 'app' })
+              st.backfilled++
+            }
+          }
+
+          if (!dryRun) {
+            const items = [...toCreate.values()]
+            for (let i = 0; i < items.length; i += 100) {
+              const res: any = await context.actions.record.batchCreate({ table: 'public_profiles', items: items.slice(i, i + 100), continueOnItemError: true })
+              const failed = Array.isArray(res?.errors) ? res.errors.length : Number(res?.failed ?? 0) || 0
+              st.created += Math.min(100, items.length - i) - failed
+              if (failed > 0) context.log.warn(`Échecs : ${JSON.stringify(res.errors ?? res.failed).slice(0, 2000)}`)
+            }
+            for (const u of toUpdate) await context.actions.record.update({ table: 'public_profiles', id: u.id, data: u.data })
+          } else {
+            st.created = toCreate.size
+          }
+          context.log.info(`${dryRun ? 'DRY RUN — ' : ''}${JSON.stringify(st)}`)
+          return { dryRun, profiles: st }
+        }

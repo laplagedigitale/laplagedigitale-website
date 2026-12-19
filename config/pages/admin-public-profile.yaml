@@ -1,0 +1,82 @@
+# Page: admin-public-profile — one member's public profile as the team sees
+# it: what the member wrote (read-only here — it is theirs to change, on
+# /espace-membre/profil-public) and the two moderation fields the team owns:
+# « Masqué par l'équipe » (off the public page whatever the member chose) and
+# « Ordre » (inside its rank, lower first).
+#
+# The moderation form auto-saves: it holds two plain fields, no multi-select.
+name: admin-public-profile
+path: /administration/profils-publics/:id
+sitemap: false
+access: { require: [admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Profil public — Administration"
+  description: "Le profil public d'un membre."
+  noindex: true
+dataSource: { table: public_profiles, mode: single, param: id }
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - { type: link, content: '← Profils publics', props: { href: /administration/profils-publics, className: 'inline-flex items-center min-h-11 text-sm text-text-muted hover:text-navy' } }
+          - type: container
+            children:
+              - { type: text, element: h1, content: $record.display_name, props: { className: 'text-3xl font-bold text-navy' } }
+              - { type: text, element: p, content: $record.member_email, props: { className: 'text-text-muted mt-1' } }
+              - { type: text, element: p, content: "Masqué par l'équipe : ce profil n'apparaît pas sur la page Communauté, même si le membre l'affiche.", visibility: { record: { field: hidden_by_admin, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-orange-100 max-w-2xl' } }
+              - { type: text, element: p, content: "Privé : le membre n'a pas choisi d'afficher son profil.", visibility: { record: { field: visible, eq: false } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
+
+          - type: grid
+            props:
+              className: 'grid grid-cols-1 xl:grid-cols-3 gap-6 items-start'
+            children:
+              - type: card
+                props:
+                  className: 'xl:col-span-2 p-4 sm:p-6 space-y-4'
+                children:
+                  - { type: text, element: h2, content: Ce que le membre a écrit, props: { className: 'text-xl font-semibold text-navy' } }
+                  - type: flex
+                    props: { className: 'flex items-center gap-4' }
+                    children:
+                      - { type: avatar, src: $record.photo, label: $record.display_name, size: lg, props: { className: 'size-20 [&_[data-avatar-initials]]:text-2xl' } }
+                      - type: container
+                        children:
+                          - { type: record-field, props: { field: title, className: 'text-navy font-medium' } }
+                          - { type: record-field, props: { field: company, className: 'text-sm text-text-muted' } }
+                  - type: container
+                    props: { className: 'grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-x-4 gap-y-3 text-sm' }
+                    children:
+                      - { type: text, element: span, content: Rôles, props: { className: 'text-text-muted' } }
+                      - { type: record-field, props: { field: roles, className: 'text-navy' } }
+                      - { type: text, element: span, content: Site, props: { className: 'text-text-muted' } }
+                      - { type: record-field, props: { field: website, className: 'text-navy' } }
+                      - { type: text, element: span, content: Affiché par le membre, props: { className: 'text-text-muted' } }
+                      - { type: record-field, format: yes-no, props: { field: visible, className: 'text-navy' } }
+                      - { type: text, element: span, content: Témoignage, props: { className: 'text-text-muted' } }
+                      - { type: record-field, props: { field: testimonial, className: 'text-navy whitespace-pre-line' } }
+                      - { type: text, element: span, content: Modifié, props: { className: 'text-text-muted' } }
+                      - { type: record-field, format: long-date, props: { field: updated_at, className: 'text-navy' } }
+
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: Modération, props: { className: 'text-xl font-semibold text-navy' } }
+                  - type: form
+                    dataSource: { table: public_profiles, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action: { type: crud, operation: update, table: public_profiles }
+                    fields:
+                      - { field: hidden_by_admin, control: switch, label: "Masqué par l'équipe", description: "Retire le profil de la page Communauté, quoi que le membre ait choisi. Préviens-le : il voit le message dans son Espace Membre." }
+                      - { field: sort_order, label: Ordre, description: "Dans son rang (bureau, CA, salarié·es, puis tout le monde), le plus petit d'abord. 100 par défaut." }

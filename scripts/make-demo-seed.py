@@ -592,6 +592,54 @@ def build_leads():
             subject=subject, message=msg, created_at=created, status=status)
 
 
+# ─── Publications (blog, Slack, newsletter) ──────────────────────────────────
+def build_publications():
+    """Two publications, in the voice of docs/ligne-editoriale.md: a draft
+    NewSlack for Slack and the newsletter, and an open-day announcement
+    programmed for the blog only — the one channel that stays inside the app,
+    so a dev server whose clock passes its date publishes nothing outside."""
+    week = TODAY + dt.timedelta(days=5)  # the Monday after TODAY
+    rec("publications", "newslack-semaine",
+        title=f"NewSlack de la semaine du {week.day} novembre",
+        summary="Un meetup Dev with AI, un quiz sur la retraite des indépendant·es et le Fail Club : la semaine est bien remplie.",
+        body=("<p>Bonjour à toutes et à tous,</p>"
+              "<p>Cette semaine, trois rendez-vous à La Plage Digitale :</p>"
+              "<ul><li><p><strong>Mardi à 18h30, salle Narval</strong> : meetup Dev with AI, retours d'expérience sur les assistants de code.</p></li>"
+              "<li><p><strong>Jeudi à 12h30, cuisine</strong> : quiz sur la retraite des indépendant·es. S'il y a moins de cinq inscrit·es, on reporte.</p></li>"
+              "<li><p><strong>Vendredi à 17h, salle Baleine</strong> : Fail Club, on raconte un échec et ce qu'il nous a appris.</p></li></ul>"
+              "<p>Belle semaine à toutes et à tous ☀️</p>"),
+        channels=["slack", "newsletter"],
+        slack_text=(f"🏖️ *NewSlack de la semaine du {week.day} novembre*\n\n"
+                    "Hello, hello ! Une semaine bien remplie à La Plage :\n\n"
+                    "• *Mardi à partir de 18h30 en salle Narval* : Meetup Dev with AI — retours d'expérience sur les assistants de code. 👉 inscription : <https://example.org/dev-with-ai|ici>\n"
+                    "• *Jeudi à 12h30 en cuisine* : Quiz sur la retraite des indépendant·es. Moins de cinq inscrit·es, on reporte. 👉 inscription : <https://example.org/quiz-retraite|ici>\n"
+                    "• *Vendredi à 17h en salle Baleine* : Fail Club — un échec, ce qu'il nous a appris.\n\n"
+                    "👷 Mercredi matin, intervention sur le chauffage du premier étage.\n"
+                    "🎄 Merci à Hugo pour le sapin !\n\n"
+                    "SAVE THE DATE : fête de fin d'année le jeudi 17 décembre.\n\n"
+                    "Belle semaine à toutes et à tous ☀️"),
+        newsletter_subject="Dev with AI, retraite des indés et Fail Club",
+        newsletter_body=("Trois rendez-vous cette semaine à La Plage Digitale.\n\n"
+                         "- Mardi 18h30 : meetup Dev with AI\n"
+                         "- Jeudi 12h30 : quiz sur la retraite des indépendant·es\n"
+                         "- Vendredi 17h : Fail Club\n\n"
+                         "Inscriptions sur https://example.org/agenda"),
+        linkedin_text=("Trois rendez-vous ouverts à toutes et à tous cette semaine à La Plage Digitale 🏖️\n\n"
+                       "🤖 Mardi, meetup Dev with AI\n💬 Vendredi, le Fail Club\n\n"
+                       "#Strasbourg #Coworking #TiersLieu"),
+        status="brouillon")
+    day = (TODAY + dt.timedelta(days=14)).isoformat()
+    rec("publications", "portes-ouvertes",
+        title="Portes ouvertes de décembre",
+        summary="Viens visiter le tiers-lieu, rencontrer les coworker·euses et découvrir les formules, autour d'un café.",
+        body=("<p>La Plage Digitale ouvre ses portes : visite des espaces, présentation des formules (fixe, nomade, Flex) "
+              "et des salles de réunion, rencontre avec les coworker·euses.</p>"
+              "<h2>Infos pratiques</h2><p>Entrée libre, café offert. Adresse et accès : page Infos pratiques.</p>"),
+        channels=["blog"],
+        publish_day=day, publish_time="10:00", publish_at=f"{day}T09:00:00Z",
+        status="programme")
+
+
 # ─── Calendrier de gestion ──────────────────────────────────────────────────
 def build_deadlines():
     rows = [
@@ -1685,6 +1733,53 @@ def build_grants():
                 category=cat, amount_ht=ht, amount_ttc=r2(ht * 1.2), quote_date=date, sort_order=(i + 1) * 10)
 
 
+
+# ─── Événements: the public agenda ──────────────────────────────────────────
+# The same events as the production back-fill: read from the JSON list between
+# the EVENTS markers of config/automations/events-seed.yaml, so the two never
+# drift. They are the public announcements of real events (public speakers
+# only, no e-mail, no phone), which is why they may sit beside the fictional
+# cast. Rooms link by name, as events-seed does.
+def build_events():
+    path = os.path.join(ROOT, "config", "automations", "events-seed.yaml")
+    with open(path, encoding="utf-8") as f:
+        code = yaml.safe_load(f)["actions"][0]["props"]["code"]
+    body = code.split("// EVENTS-BEGIN", 1)[1].split("// EVENTS-END", 1)[0]
+    events = json.loads(body.split("=", 1)[1])
+    room_keys = {name.lower(): key for key, name, _, _ in ROOMS}
+    for e in events:
+        room = room_keys.get((e.get("room") or "").lower())
+        rec("events", e["key"], title=e["title"], slug=e["slug"], day=e["day"], start_time=e.get("start"),
+            end_time=e.get("end"), end_day=e.get("endDay"), place=e.get("place"),
+            room=ref("rooms", room) if room else None, organiser=e.get("organiser"), kind=e["kind"],
+            audience=e["audience"], summary=e.get("summary"), description=e.get("description"),
+            registration_url=e.get("url"), published=bool(e.get("published")), source="slack", event_key=e["key"])
+# ─── public profiles (page Communauté) ──────────────────────────────────────
+# One per member, as public-profile-on-member files them; a few switched on.
+# key: (title, roles, testimonial, visible, hidden_by_admin, sort_order)
+PUBLIC_PROFILES = {
+    "admin": ("Coordination du lieu", ["salarie", "coworker-fixe"], None, True, False, 10),
+    "camille": ("Photographe et directrice artistique", ["bureau", "coworker-fixe"],
+                "Je suis arrivée pour un bureau, je suis restée pour les gens. Le Conseil de la Plage du jeudi est devenu mon rendez-vous du mois.", True, False, 10),
+    "ines": ("Designer UX chez Verso Studio", ["membre-ca", "coworker-fixe"],
+             "Ici, un voisin de bureau peut devenir un client, un associé ou un ami. Souvent les trois.", True, False, 20),
+    "lea": ("Développeuse web indépendante", ["coworker-nomade", "benevole"],
+            "L'accès 24 h/24 colle à mes horaires de freelance, et il y a toujours quelqu'un pour relire une ligne de code.", True, False, 100),
+    "nora": ("Traductrice technique", ["flexeur"], None, True, False, 100),
+    "sarah": ("Illustratrice", ["coworker-nomade"], "Le meilleur café de la Krutenau, et des Mardis gourmands qui tiennent leurs promesses.", True, True, 100),
+    "hugo": ("Consultant data", ["coworker-fixe"], None, False, False, 100),
+    "theo": (None, [], None, False, False, 100),
+}
+
+
+def build_public_profiles():
+    for key, name, email, *_ in MEMBERS:
+        title, roles, quote, visible, hidden, order = PUBLIC_PROFILES.get(key, (None, [], None, False, False, 100))
+        rec("public_profiles", key, member=ref("members", key), member_email=email, display_name=name,
+            title=title, roles=roles or None, testimonial=quote, visible=visible, hidden_by_admin=hidden,
+            sort_order=order, source="app")
+
+
 def main():
     build_members()
     build_community()
@@ -1697,8 +1792,11 @@ def main():
     build_bookings()
     build_room_booking()
     build_leads()
+    build_publications()
     build_deadlines()
     build_governance()
+    build_events()
+    build_public_profiles()
     build_transactions()
     emit_treasury_static()
     build_scenarios()

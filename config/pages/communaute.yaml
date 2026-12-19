@@ -1,0 +1,222 @@
+# Page: communaute — « Les Plagistes »: the members who chose to show
+# themselves (photo, name, what they do, roles at La Plage), the Bureau and the
+# CA first, then their testimonials. Each member writes their own profile on
+# /espace-membre/profil-public and switches it on; an admin can only hide one
+# (/administration/profils-publics).
+#
+# Both lists read the table's public views (`annuaire`, `temoignages`): a
+# visitor never reads the table itself, only the rows a member made visible
+# and the team did not hide, and only their public fields. Not in the header
+# menu: reached from the footer, the Tiers-lieu page and the Accueil.
+name: communaute
+path:
+  fr: "/communaute"
+  en: "/community"
+  de: "/gemeinschaft"
+meta:
+  favicons:
+    $ref: "../favicons.yaml"
+  title: $t:community.meta.title
+  description: $t:community.meta.description
+  openGraph:
+    type: website
+    siteName: La Plage Digitale
+    image: "/images/og/tiers-lieu.jpg"
+    imageAlt: $t:og.tierslieu.alt
+  twitter:
+    card: summary_large_image
+  schema:
+    fil:
+      '@context': https://schema.org
+      '@type': BreadcrumbList
+      itemListElement:
+        - { '@type': ListItem, position: 1, name: $t:nav.home, item: $t:schema.url.home }
+        - { '@type': ListItem, position: 2, name: $t:community.nav, item: $t:schema.url.community }
+sitemap: { priority: 0.7, changefreq: weekly }
+components:
+  - component: site-header
+  - type: container
+    element: section
+    props:
+      className: "relative overflow-hidden bg-navy text-white"
+    children:
+      - type: container
+        props:
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24 pb-16"
+        children:
+          - type: text
+            element: p
+            content: $t:community.hero.eyebrow
+            props:
+              className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-orange-300 mb-5"
+          - type: text
+            element: h1
+            content: $t:community.hero.title
+            props:
+              className: "[font-size:var(--text-h1)] [line-height:var(--text-h1--line-height)] [font-weight:var(--text-h1--font-weight)] [letter-spacing:var(--text-h1--letter-spacing)] text-white max-w-4xl"
+          - type: text
+            element: p
+            content: $t:community.hero.lead
+            props:
+              className: "[font-size:var(--text-lead)] [line-height:var(--text-lead--line-height)] [font-weight:var(--text-lead--font-weight)] text-navy-100 max-w-2xl mt-6"
+          - type: flex
+            props:
+              className: "flex flex-wrap gap-3 mt-10"
+            children:
+              - type: link
+                content: $t:cta.visit
+                props:
+                  href: $t:href.form.visit
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+              - type: link
+                content: $t:cta.thirdPlace
+                props:
+                  href: $t:href.thirdPlace
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors"
+
+  # The Plagistes: one card per visible profile.
+  - type: container
+    element: section
+    props:
+      className: bg-background
+      aria-labelledby: community-people
+    children:
+      - type: container
+        props:
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24"
+        children:
+          - type: text
+            element: p
+            content: $t:community.people.eyebrow
+            props:
+              className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-magenta mb-3"
+          - type: text
+            element: h2
+            content: $t:community.people.title
+            props:
+              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              id: community-people
+          - type: text
+            element: p
+            content: $t:community.people.lead
+            props:
+              className: "[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] text-text-muted max-w-2xl mt-4"
+          - type: list
+            dataSource:
+              table: public_profiles
+              view: annuaire
+              limit: 100
+            props:
+              aria-label: $t:community.people.title
+              className: "list-none p-0 m-0 mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+            listDisplay:
+              emptyMessage: $t:community.people.empty
+            children:
+              - type: container
+                element: article
+                props:
+                  className: "h-full bg-white rounded-panel shadow-md border-t-4 border-magenta p-6 text-center flex flex-col items-center gap-2"
+                children:
+                  - { type: avatar, src: $record.photo, label: $record.display_name, size: lg, props: { className: 'size-28 mb-2 [&_[data-avatar-initials]]:text-3xl [&_[data-avatar-initials]]:font-bold [&_[data-avatar-initials]]:text-navy [&_[data-avatar-initials]]:bg-magenta-100' } }
+                  - type: text
+                    element: h3
+                    content: $record.display_name
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $record.title
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text"
+                  - type: text
+                    element: p
+                    content: $record.company
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted"
+                  - { type: record-field, props: { field: roles, className: 'flex flex-wrap justify-center gap-1 text-xs mt-2' } }
+
+  # Their words: hidden altogether while nobody wrote one.
+  - type: container
+    element: section
+    props:
+      className: bg-magenta-100
+      aria-labelledby: community-quotes
+    children:
+      - type: container
+        props:
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24"
+        children:
+          - type: text
+            element: h2
+            content: $t:community.quotes.title
+            props:
+              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              id: community-quotes
+          - type: list
+            dataSource:
+              table: public_profiles
+              view: temoignages
+              limit: 24
+            props:
+              aria-label: $t:community.quotes.title
+              className: "list-none p-0 m-0 mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            listDisplay:
+              emptyMessage: $t:community.quotes.empty
+            children:
+              - type: container
+                element: article
+                props:
+                  className: "h-full bg-white rounded-panel shadow-md p-6 flex flex-col gap-4"
+                children:
+                  - type: text
+                    element: blockquote
+                    content: $record.testimonial
+                    props:
+                      className: "[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] text-text italic whitespace-pre-line border-l-4 border-magenta pl-4"
+                  - type: flex
+                    props:
+                      className: "flex items-center gap-3 mt-auto"
+                    children:
+                      - { type: avatar, src: $record.photo, label: $record.display_name, size: lg }
+                      - type: container
+                        children:
+                          - { type: text, element: p, content: $record.display_name, props: { className: 'font-semibold text-navy' } }
+                          - { type: text, element: p, content: $record.title, props: { className: '[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted' } }
+
+  # Join them.
+  - type: container
+    element: section
+    props:
+      className: "bg-navy text-white"
+      aria-labelledby: community-join
+    children:
+      - type: container
+        props:
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20"
+        children:
+          - type: text
+            element: h2
+            content: $t:community.join.title
+            props:
+              className: "[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-white max-w-3xl"
+              id: community-join
+          - type: text
+            element: p
+            content: $t:community.join.text
+            props:
+              className: "[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] text-navy-100 max-w-2xl mt-4"
+          - type: flex
+            props:
+              className: "flex flex-wrap gap-3 mt-8"
+            children:
+              - type: link
+                content: $t:cta.visit
+                props:
+                  href: $t:href.form.visit
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+              - type: link
+                content: $t:community.join.member
+                props:
+                  href: /espace-membre/profil-public
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors"
+  - component: site-footer

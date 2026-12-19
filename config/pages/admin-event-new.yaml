@@ -1,0 +1,34 @@
+# Page: admin-event-new — pattern C: the back link, then one card holding the
+# declared form event-new, which creates the event (unpublished) and opens it.
+# Declared in app.yaml before admin-event.yaml, so this address is never read
+# as an :id.
+name: admin-event-new
+path: /administration/contenu/evenements/nouveau
+sitemap: false
+access: { require: [admin, editor], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Nouvel événement — Administration"
+  description: "Ajouter un événement à l'agenda public."
+  noindex: true
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-6'
+        children:
+          - { type: link, content: '← Événements', props: { href: '/administration/contenu/evenements', className: 'inline-flex items-center min-h-11 text-sm text-text-muted hover:text-navy' } }
+          - type: card
+            props:
+              className: 'p-6 sm:p-8 max-w-2xl'
+            children:
+              - type: form
+                formRef: event-new
+                props: { headingLevel: h1 }

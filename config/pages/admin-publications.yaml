@@ -1,0 +1,214 @@
+# Page: admin-publications — « Publications »: one text published on the
+# blog, in Slack #01-annonces-coworking and as a Brevo newsletter
+# (publication-publish). Four tabs, one read-only table each, each with its own
+# search channel: Brouillons, Programmées (en-cours included), Publiées,
+# Erreurs (partiel and erreur — published on some channels only, or none).
+# A row opens the publication's page. Admin and editor, like the blog.
+name: admin-publications
+path: /administration/contenu/publications
+sitemap: false
+access: { require: [editor, admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Publications — Administration"
+  description: "Publier une annonce sur le blog, Slack et la newsletter."
+  noindex: true
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - type: flex
+            props:
+              className: 'flex flex-col sm:flex-row sm:items-end justify-between gap-4'
+            children:
+              - type: container
+                children:
+                  - { type: text, element: h1, content: Publications, props: { className: 'text-3xl font-bold text-navy' } }
+                  - { type: text, element: p, content: "Écris une annonce une fois, choisis où elle paraît — blog, Slack #01-annonces-coworking, newsletter Brevo — et publie-la tout de suite ou à la date de ton choix. LinkedIn viendra quand LinkedIn aura ouvert l'accès à la page de l'association.", props: { className: 'text-text-muted mt-2 max-w-3xl' } }
+              - type: link
+                content: '+ Nouvelle publication'
+                props:
+                  href: /administration/contenu/publications/nouvelle
+                  className: 'inline-flex items-center self-start sm:self-auto px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+
+          - type: tabs
+            defaultTab: $query.onglet
+            panels:
+              - { id: brouillons, label: Brouillons }
+              - { id: programmees, label: Programmées }
+              - { id: publiees, label: Publiées }
+              - { id: erreurs, label: Erreurs }
+            children:
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher une publication…
+                        props: { aria-label: Rechercher une publication, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-publications, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      id: publications-drafts
+                      aria-label: Brouillons
+                    dataSource:
+                      bindTo: admin-publications
+                      sharedFilter: {}
+                      table: publications
+                      filter: [{ field: status, operator: eq, value: brouillon }]
+                      sort:
+                        - { field: updated_at, direction: desc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: "Aucun brouillon."
+                    columns:
+                      - { field: title, label: Titre }
+                      - field: channels
+                        label: Canaux
+                        valueLabels: { blog: Blog, slack: Slack, newsletter: Newsletter }
+                      - field: status
+                        label: Statut
+                        valueLabels: { brouillon: Brouillon, programme: Programmée, en-cours: En cours, publie: Publiée, partiel: Publiée en partie, erreur: Erreur }
+                      - { field: publish_at, label: Prévue le, format: datetime }
+                      - { field: published_at, label: Publiée le, format: short-date }
+                      - { field: updated_at, label: Modifiée, format: short-date }
+                    onRowClick: { type: navigate, path: '/administration/contenu/publications/$record.id' }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher une publication…
+                        props: { aria-label: Rechercher une publication, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-publications-2, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      id: publications-scheduled
+                      aria-label: Programmées
+                    dataSource:
+                      bindTo: admin-publications-2
+                      sharedFilter: {}
+                      table: publications
+                      filter: [{ field: status, operator: in, value: [programme, en-cours] }]
+                      sort:
+                        - { field: publish_at, direction: asc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: "Aucune publication programmée."
+                    columns:
+                      - { field: title, label: Titre }
+                      - field: channels
+                        label: Canaux
+                        valueLabels: { blog: Blog, slack: Slack, newsletter: Newsletter }
+                      - field: status
+                        label: Statut
+                        valueLabels: { brouillon: Brouillon, programme: Programmée, en-cours: En cours, publie: Publiée, partiel: Publiée en partie, erreur: Erreur }
+                      - { field: publish_at, label: Prévue le, format: datetime }
+                      - { field: published_at, label: Publiée le, format: short-date }
+                      - { field: updated_at, label: Modifiée, format: short-date }
+                    onRowClick: { type: navigate, path: '/administration/contenu/publications/$record.id' }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher une publication…
+                        props: { aria-label: Rechercher une publication, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-publications-3, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      id: publications-published
+                      aria-label: Publiées
+                    dataSource:
+                      bindTo: admin-publications-3
+                      sharedFilter: {}
+                      table: publications
+                      filter: [{ field: status, operator: eq, value: publie }]
+                      sort:
+                        - { field: published_at, direction: desc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: "Aucune publication pour le moment."
+                    columns:
+                      - { field: title, label: Titre }
+                      - field: channels
+                        label: Canaux
+                        valueLabels: { blog: Blog, slack: Slack, newsletter: Newsletter }
+                      - field: status
+                        label: Statut
+                        valueLabels: { brouillon: Brouillon, programme: Programmée, en-cours: En cours, publie: Publiée, partiel: Publiée en partie, erreur: Erreur }
+                      - { field: publish_at, label: Prévue le, format: datetime }
+                      - { field: published_at, label: Publiée le, format: short-date }
+                      - { field: updated_at, label: Modifiée, format: short-date }
+                    onRowClick: { type: navigate, path: '/administration/contenu/publications/$record.id' }
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6'
+                children:
+                  - type: container
+                    element: div
+                    props:
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher une publication…
+                        props: { aria-label: Rechercher une publication, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-publications-4, param: q }
+                  - type: table
+                    readOnly: true
+                    props:
+                      id: publications-errors
+                      aria-label: Erreurs
+                    dataSource:
+                      bindTo: admin-publications-4
+                      sharedFilter: {}
+                      table: publications
+                      filter: [{ field: status, operator: in, value: [partiel, erreur] }]
+                      sort:
+                        - { field: updated_at, direction: desc }
+                      pagination: { pageSize: 25, style: numbered }
+                    emptyMessage: "Aucune erreur."
+                    columns:
+                      - { field: title, label: Titre }
+                      - field: channels
+                        label: Canaux
+                        valueLabels: { blog: Blog, slack: Slack, newsletter: Newsletter }
+                      - field: status
+                        label: Statut
+                        valueLabels: { brouillon: Brouillon, programme: Programmée, en-cours: En cours, publie: Publiée, partiel: Publiée en partie, erreur: Erreur }
+                      - { field: publish_at, label: Prévue le, format: datetime }
+                      - { field: published_at, label: Publiée le, format: short-date }
+                      - { field: updated_at, label: Modifiée, format: short-date }
+                    onRowClick: { type: navigate, path: '/administration/contenu/publications/$record.id' }

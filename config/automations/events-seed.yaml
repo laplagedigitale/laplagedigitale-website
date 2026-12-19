@@ -1,0 +1,538 @@
+# Automation: events-seed — the back-fill of the public agenda (`events`)
+# from the announcements of Slack #01-annonces-coworking (C084V0BGVSS, the
+# weekly « NewSlack ») and #événements (C03HA6M443Y), read on 2026-12-19. Run
+# it once after the deploy, and again harmlessly:
+#
+#   POST /api/automations/events-seed/trigger {"dryRun": "true"}    counts, writes nothing
+#   POST /api/automations/events-seed/trigger {"dryRun": "false"}   then for real
+#
+# Anything but {"dryRun": "false"} is a dry run. Each event is upserted on
+# `event_key`: a missing one is created; an existing one only gets its EMPTY
+# fields filled, so an admin's or editor's edit is never overwritten (and
+# `published` is never touched on an existing row). The room is linked by
+# name (« Narval », « Baleine », « Cuisine ») when the rooms table has it.
+#
+# What is in it: the events open to the public or hosted for outside
+# communities, from 2026-09-21 — the free Slack keeps 90 days, nothing older
+# is readable — to the next announced date. Internal life (Secret Santa,
+# Saint-Nicolas, works, absences) is left out; the members' Christmas party
+# and a coworkers' lunch are kept as unpublished drafts, audience « membres ».
+# Two dates announced then postponed for want of registrations (the Réseau
+# Tiers-Lieux training of 2026-09-30, the retirement quiz of 2026-11-26) are
+# left out. LinkedIn was not read (not reachable from where this was
+# written). Speaker names are those of the public announcements; no e-mail,
+# no phone. Times are Strasbourg time; an empty time was not announced.
+#
+# scripts/make-demo-seed.py reads the list between the EVENTS markers below
+# (a JSON array) to build seed/events.yaml: keep it valid JSON.
+name: events-seed
+label: Recopier les événements annoncés sur Slack
+description: >-
+  Crée dans l'agenda public les événements annoncés sur Slack depuis
+  septembre 2026, sans jamais écraser un champ déjà rempli.
+trigger:
+  type: manual
+  label: Recopier les événements
+  requiredRole: admin
+  inputSchema:
+    dryRun: { type: string }
+timeout: 120000
+concurrency:
+  limit: 1
+tags: [evenements, import]
+actions:
+  - name: seed
+    label: Créer ou compléter les événements
+    type: code
+    operator: runTypescript
+    props:
+      timeout: 90000
+      inputData:
+        dryRun: '{{trigger.input.dryRun}}'
+      code: |
+        async function execute(context) {
+          const dryRun = String(context.inputData?.dryRun ?? '').trim().toLowerCase() !== 'false'
+          // EVENTS-BEGIN
+          const EVENTS: any[] =
+          [
+            {
+              "key": "2026-09-24-strasbourg-data-science",
+              "slug": "2026-09-24-strasbourg-data-science",
+              "title": "Strasbourg Data Science : due diligence et IA",
+              "day": "2026-09-24",
+              "start": null,
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Strasbourg Data Science",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Failles des modèles, métriques et marché : deux interventions pour le prix d'une (c'est gratuit).",
+              "description": "Deux interventions au programme de ce meetup :\n- « L'IA peut-elle prédire le COVID ? », avec Johannes Bracher, professeur assistant à l'Institut de statistique du KIT (Karlsruhe), en français ;\n- « Market Audit: Inside the Strasbourg Data Room », un portrait juridique et analytique avec Mohamed Naili, avocat en droit des affaires, en anglais.",
+              "url": "https://www.meetup.com/data-science-strasbourg/events/316435961/"
+            },
+            {
+              "key": "2026-09-28-regards",
+              "slug": "2026-09-28-regards",
+              "title": "Regards : nos décisions d'entrepreneur·e sont-elles rationnelles ?",
+              "day": "2026-09-28",
+              "start": "18:15",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "La Plage Digitale",
+              "kind": "regards",
+              "audience": "public",
+              "published": true,
+              "summary": "Recherche et entrepreneuriat croisent leurs regards sur les pièges cognitifs de la création d'entreprise.",
+              "description": "En créant une entreprise, on prend beaucoup de décisions sans avoir toutes les cartes en main. Nos choix sont-ils aussi rationnels qu'on le croit ? Quels pièges cognitifs guettent les entrepreneur·es ?\n\nAvec Marie Pfiffelmann, professeure des universités en finance (LaRGE, EM Strasbourg), et Warren Michel, Head of Operations & Innovation chez Goodweek et coach à la Ruche à projets de l'EM Strasbourg. Une soirée animée par Simon Thierry.",
+              "url": "https://luma.com/vx57j1s5"
+            },
+            {
+              "key": "2026-10-02-dejeuner-pro",
+              "slug": "2026-10-02-dejeuner-pro",
+              "title": "Déjeuner pro : une utilisation militante de l'IA",
+              "day": "2026-10-02",
+              "start": "12:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Baleine",
+              "room": "Baleine",
+              "organiser": "Un coworker de la Plage",
+              "kind": "vie-du-lieu",
+              "audience": "membres",
+              "published": false,
+              "summary": "Un déjeuner entre coworkers, chacun·e apporte son repas : retour d'expérience sur Mistral et sur des outils recréés pour garder la main sur ses données.",
+              "description": "Pour celles et ceux qui ratent les meetups du soir : un déjeuner pro en salle Baleine. Quelques slides pendant 15 à 20 minutes, puis on échange. Chacun·e apporte son déjeuner.",
+              "url": null
+            },
+            {
+              "key": "2026-10-06-merci-pour-ton-non",
+              "slug": "2026-10-06-merci-pour-ton-non",
+              "title": "Atelier Merci pour ton non",
+              "day": "2026-10-06",
+              "start": "18:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Association Merci pour ton non",
+              "kind": "atelier",
+              "audience": "public",
+              "published": true,
+              "summary": "Un atelier de l'association Merci pour ton non, autour de la question du consentement.",
+              "description": "L'association Merci pour ton non revient régulièrement à la Plage pour ses ateliers sur le consentement. Toutes les infos sur leur démarche et leurs prochaines dates sont sur leur site.",
+              "url": "https://mercipourtonnon.fr"
+            },
+            {
+              "key": "2026-10-08-software-crafters",
+              "slug": "2026-10-08-software-crafters",
+              "title": "Meetup Software Crafters Strasbourg",
+              "day": "2026-10-08",
+              "start": "18:45",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Software Crafters Strasbourg",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Le rendez-vous des développeuses et développeurs qui aiment le travail bien fait.",
+              "description": "La communauté Software Crafters Strasbourg se retrouve à la Plage pour un nouveau meetup autour de la qualité du code et des pratiques de développement.",
+              "url": "https://www.meetup.com/software-crafters-strasbourg/"
+            },
+            {
+              "key": "2026-10-09-ctrl-share",
+              "slug": "2026-10-09-ctrl-share",
+              "title": "CTRL + SHARE : échangez entre startupeurs",
+              "day": "2026-10-09",
+              "start": "12:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Baleine",
+              "room": "Baleine",
+              "organiser": "French Tech Est et La Plage Digitale",
+              "kind": "atelier",
+              "audience": "public",
+              "published": true,
+              "summary": "Un déjeuner entre entrepreneur·es pour s'entraider sur un problème de gestion d'entreprise. Première collaboration avec la French Tech Est.",
+              "description": "Tu es entrepreneur·e et tu bloques sur un problème dans la gestion de ton entreprise ? Tu as besoin d'avis extérieurs ou de conseils ? Rejoins CTRL + SHARE à l'heure du déjeuner, dans un cadre convivial et bienveillant, pour trouver une solution avec d'autres entrepreneur·es. Apporte ton repas : tu pourras le réchauffer sur place. Inscription obligatoire.",
+              "url": "https://airtable.com/appJwTe6y0K2C05PM/pagr0AdGEEEq0snvU/form"
+            },
+            {
+              "key": "2026-10-10-secours-populaire",
+              "slug": "2026-10-10-secours-populaire",
+              "title": "Journée du Secours populaire français",
+              "day": "2026-10-10",
+              "start": null,
+              "end": null,
+              "endDay": null,
+              "place": "Salles Narval et Baleine",
+              "room": "Narval",
+              "organiser": "Secours populaire français",
+              "kind": "autre",
+              "audience": "public",
+              "published": true,
+              "summary": "Le Secours populaire français investit les salles Narval et Baleine le temps d'une journée.",
+              "description": "La Plage prête ses salles Narval et Baleine, son accueil et sa cuisine au Secours populaire français pour une journée d'événement.",
+              "url": null
+            },
+            {
+              "key": "2026-10-21-fail-club-niu",
+              "slug": "2026-10-21-fail-club-niu",
+              "title": "Fail Club avec Hadrien Collot (NIU)",
+              "day": "2026-10-21",
+              "start": "18:45",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "La Plage Digitale",
+              "kind": "fail-club",
+              "audience": "public",
+              "published": true,
+              "summary": "D'un carnet de commandes à un million d'euros à la gestion de crise : l'histoire des crèmes solaires NIU.",
+              "description": "Hadrien Collot a cofondé en 2019 NIU, une entreprise de crèmes solaires à fort potentiel, stoppée net par la crise sanitaire : revendeurs en faillite, matières premières qui flambent, menace d'un nouveau confinement. Il raconte comment passer d'un carnet de commandes à un million d'euros à la gestion de crise quotidienne, et comment s'en relever. Une soirée animée par Simon Thierry. Inscription sur Luma, pour prévoir chips et boissons.",
+              "url": "https://luma.com/nqcyit4a"
+            },
+            {
+              "key": "2026-10-22-quand-viennent-les-racines",
+              "slug": "2026-10-22-quand-viennent-les-racines",
+              "title": "Cercle de parole « Quand viennent les racines »",
+              "day": "2026-10-22",
+              "start": "19:00",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Au-delà du pénal",
+              "kind": "autre",
+              "audience": "public",
+              "published": true,
+              "summary": "Un cercle de parole et d'écoute inspiré de l'accountability, pour une culture du consentement.",
+              "description": "« Quand viennent les racines » est un espace d'échange orienté sur les postures inspirées de l'accountability (la responsabilité), dans la suite du groupe de parole Fleurs Rouges. Œuvrer pour une culture du consentement et une perspective féministe anti-punitive, c'est aussi proposer des espaces où parler des actions néfastes que l'on a pu commettre, pour mieux comprendre les mécanismes à l'œuvre, (se) réparer et ne plus reproduire. Plus d'infos sur le compte Instagram audeladupenal.",
+              "url": null
+            },
+            {
+              "key": "2026-10-28-dev-with-ai",
+              "slug": "2026-10-28-dev-with-ai",
+              "title": "Dev with AI Strasbourg #1 : Claude Design",
+              "day": "2026-10-28",
+              "start": "18:45",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Dev with AI Strasbourg",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Première édition du meetup des développeuses et développeurs qui codent avec l'IA, sans hype ni catastrophisme.",
+              "description": "Ce nouveau meetup s'adresse aux développeuses et développeurs qui intègrent l'IA dans leur quotidien et veulent partager des retours d'expérience concrets. Pour cette première, Ayoub Hidri, développeur full-stack senior et ingénieur IA, présente Claude Design, l'outil d'Anthropic qui génère maquettes, prototypes et présentations à partir d'une simple description. Un meetup lancé par deux coworkers de la Plage.",
+              "url": "https://www.meetup.com/dev-with-ai-strasbourg/events/317049043/"
+            },
+            {
+              "key": "2026-11-06-aide-tempo",
+              "slug": "2026-11-06-aide-tempo",
+              "title": "Atelier Aidé × Tempo : insertion et création d'entreprise",
+              "day": "2026-11-06",
+              "start": "16:00",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Association Aidé et Tempo",
+              "kind": "atelier",
+              "audience": "public",
+              "published": true,
+              "summary": "Un atelier conjoint de l'association Aidé (insertion) et de Tempo (accompagnement à la création et à la reprise d'entreprise dans le Bas-Rhin).",
+              "description": "L'association Aidé, qui œuvre dans le domaine de l'insertion, et Tempo, opérateur spécialisé dans l'accompagnement individuel à la création et à la reprise d'entreprise dans le Bas-Rhin, animent ensemble un atelier à la Plage.",
+              "url": null
+            },
+            {
+              "key": "2026-11-12-software-crafters",
+              "slug": "2026-11-12-software-crafters",
+              "title": "Software Crafters : la programmation fonctionnelle, pas un truc de matheux",
+              "day": "2026-11-12",
+              "start": "18:45",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Software Crafters Strasbourg",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Avec Pierre Thierry : des fonctions qui font une seule chose, sans effet de bord, faciles à tester et à composer.",
+              "description": "Si tu as déjà écrit un map ou un filter, ou évité de modifier une variable de peur de casser quelque chose ailleurs, tu as déjà fait un peu de programmation fonctionnelle. Ce qui change quand on y va vraiment, c'est la façon de penser le code. Avec Pierre Thierry en invité.",
+              "url": "https://www.meetup.com/software-crafters-strasbourg/events/316355998/"
+            },
+            {
+              "key": "2026-11-17-conseil-de-la-plage-barometre",
+              "slug": "2026-11-17-conseil-de-la-plage-barometre",
+              "title": "Conseil de la Plage : retour sur le baromètre",
+              "day": "2026-11-17",
+              "start": "12:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Baleine",
+              "room": "Baleine",
+              "organiser": "La Plage Digitale",
+              "kind": "conseil-de-la-plage",
+              "audience": "membres",
+              "published": true,
+              "summary": "Une séance spéciale du Conseil de la Plage sur les retours des coworkers et les pistes d'amélioration du lieu.",
+              "description": "Le baromètre de La Plage Digitale recueille l'avis des coworkers sur les espaces. Cette séance du Conseil de la Plage, la réunion des coworkers, présente la synthèse des réponses et cherche ensemble les pistes d'amélioration.",
+              "url": null
+            },
+            {
+              "key": "2026-11-19-impact-positif-facilitation-graphique",
+              "slug": "2026-11-19-impact-positif-facilitation-graphique",
+              "title": "Formation à la facilitation graphique",
+              "day": "2026-11-19",
+              "start": null,
+              "end": null,
+              "endDay": "2026-11-20",
+              "place": "Salle Baleine",
+              "room": "Baleine",
+              "organiser": "Impact Positif",
+              "kind": "atelier",
+              "audience": "public",
+              "published": true,
+              "summary": "Deux jours de formation à la facilitation graphique, proposés par Impact Positif.",
+              "description": "Impact Positif, coworker de la Plage, propose deux journées de formation à la facilitation graphique : dessiner pour animer une réunion, clarifier une idée ou garder la trace d'un atelier.",
+              "url": null
+            },
+            {
+              "key": "2026-11-22-cisv",
+              "slug": "2026-11-22-cisv",
+              "title": "Journée d'échanges du CISV",
+              "day": "2026-11-22",
+              "start": "10:00",
+              "end": "18:00",
+              "endDay": null,
+              "place": "Salles Narval et Baleine",
+              "room": "Narval",
+              "organiser": "CISV Alsace",
+              "kind": "autre",
+              "audience": "public",
+              "published": true,
+              "summary": "L'association CISV réunit ses membres à la Plage pour une grande journée d'échanges.",
+              "description": "La Plage prête ses salles Narval et Baleine et sa cuisine à l'association CISV, qui y organise un grand temps d'échange avec ses membres.",
+              "url": null
+            },
+            {
+              "key": "2026-11-25-dev-with-ai",
+              "slug": "2026-11-25-dev-with-ai",
+              "title": "Meetup Dev with AI Strasbourg",
+              "day": "2026-11-25",
+              "start": "18:45",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Dev with AI Strasbourg",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Deuxième rendez-vous du meetup des développeuses et développeurs qui codent avec l'IA.",
+              "description": "Dev with AI Strasbourg revient à la Plage : des retours d'expérience concrets sur l'IA dans le quotidien des développeuses et développeurs.",
+              "url": "https://www.meetup.com/strasbourg-dev/events/317313681/"
+            },
+            {
+              "key": "2026-11-27-fail-club-visible-patient",
+              "slug": "2026-11-27-fail-club-visible-patient",
+              "title": "Fail Club avec Luc Soler (Visible Patient)",
+              "day": "2026-11-27",
+              "start": "18:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "La Plage Digitale",
+              "kind": "fail-club",
+              "audience": "public",
+              "published": true,
+              "summary": "L'ancien dirigeant de Visible Patient raconte l'échec d'une start-up considérée comme un fleuron alsacien.",
+              "description": "Visible Patient avait le vent en poupe pour réussir durablement, et pourtant l'entreprise n'a pas tenu. Luc Soler, son ancien dirigeant, revient sur ce qui s'est passé. Inscription sur Luma.",
+              "url": "https://luma.com/vg6ea71f"
+            },
+            {
+              "key": "2026-12-09-software-crafters",
+              "slug": "2026-12-09-software-crafters",
+              "title": "Meetup Software Crafters Strasbourg",
+              "day": "2026-12-09",
+              "start": "18:45",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Software Crafters Strasbourg",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Le meetup mensuel des Software Crafters, à la Plage.",
+              "description": "La communauté Software Crafters Strasbourg se retrouve à la Plage pour son meetup de décembre. Le programme est annoncé sur la page Meetup du groupe.",
+              "url": "https://www.meetup.com/software-crafters-strasbourg/"
+            },
+            {
+              "key": "2026-12-10-edtech-ia-sante-mentale",
+              "slug": "2026-12-10-edtech-ia-sante-mentale",
+              "title": "EdTech Grand Est : IA et santé mentale",
+              "day": "2026-12-10",
+              "start": "18:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "EdTech Grand Est",
+              "kind": "meetup",
+              "audience": "public",
+              "published": true,
+              "summary": "Un nouveau rendez-vous EdTech Grand Est autour de la question « IA et santé mentale ».",
+              "description": "EdTech Grand Est réunit enseignant·es, chercheur·es et entrepreneur·es de l'éducation. Ce soir, la question de l'intelligence artificielle et de la santé mentale.",
+              "url": "https://www.meetup.com/fr-fr/strasbourg-deep-learning-meetup/events/317324831/"
+            },
+            {
+              "key": "2026-12-10-nous-sommes",
+              "slug": "2026-12-10-nous-sommes",
+              "title": "Cercle de parole de l'association Nous Sommes",
+              "day": "2026-12-10",
+              "start": "19:00",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Association Nous Sommes",
+              "kind": "autre",
+              "audience": "public",
+              "published": true,
+              "summary": "Un cercle de parole ouvert aux hommes, pour interroger leurs comportements et leurs façons de penser.",
+              "description": "L'association Nous Sommes anime un cercle de parole ouvert aux hommes, pour interroger leurs comportements et leurs modes de pensée.",
+              "url": null
+            },
+            {
+              "key": "2026-12-11-fete-de-noel",
+              "slug": "2026-12-11-fete-de-noel",
+              "title": "Fête de Noël de La Plage Digitale",
+              "day": "2026-12-11",
+              "start": "17:00",
+              "end": null,
+              "endDay": null,
+              "place": "Cuisine de la Plage",
+              "room": "Cuisine",
+              "organiser": "La Plage Digitale",
+              "kind": "vie-du-lieu",
+              "audience": "membres",
+              "published": false,
+              "summary": "La fête de fin d'année des coworkers et des membres de l'association.",
+              "description": "La fête de Noël de la Plage, ouverte aux coworkers fixes et Flex et aux membres de l'association. Chacun·e apporte quelque chose à grignoter ou à boire.",
+              "url": null
+            },
+            {
+              "key": "2026-12-11-fail-club",
+              "slug": "2026-12-11-fail-club",
+              "title": "Fail Club avec Thomas Jeanneau",
+              "day": "2026-12-11",
+              "start": "18:30",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "La Plage Digitale",
+              "kind": "fail-club",
+              "audience": "public",
+              "published": true,
+              "summary": "Un coworker de la Plage raconte sa carrière et un échec qui l'a fait grandir.",
+              "description": "Thomas Jeanneau travaille tous les jours dans l'espace de coworking : l'occasion d'échanger avec lui sur son parcours professionnel et sur un échec vécu il y a quelques années. Inscription sur Luma.",
+              "url": "https://luma.com/c3uua538"
+            },
+            {
+              "key": "2026-12-12-merci-pour-ton-non",
+              "slug": "2026-12-12-merci-pour-ton-non",
+              "title": "Atelier Merci pour ton non",
+              "day": "2026-12-12",
+              "start": "14:00",
+              "end": null,
+              "endDay": null,
+              "place": "Salle Narval",
+              "room": "Narval",
+              "organiser": "Association Merci pour ton non",
+              "kind": "atelier",
+              "audience": "public",
+              "published": true,
+              "summary": "Un nouvel atelier de Merci pour ton non, toujours autour de la question du consentement.",
+              "description": "L'association Merci pour ton non revient à la Plage pour un atelier sur le consentement. Infos complémentaires et inscription sur leur site.",
+              "url": "https://mercipourtonnon.fr/#events"
+            },
+            {
+              "key": "2027-01-14-conseil-de-la-plage-espace-flex",
+              "slug": "2027-01-14-conseil-de-la-plage-espace-flex",
+              "title": "Conseil de la Plage spécial : l'espace Flex",
+              "day": "2027-01-14",
+              "start": "12:15",
+              "end": "13:15",
+              "endDay": null,
+              "place": null,
+              "room": null,
+              "organiser": "La Plage Digitale",
+              "kind": "conseil-de-la-plage",
+              "audience": "membres",
+              "published": true,
+              "summary": "Une séance spéciale du Conseil de la Plage pour améliorer l'espace Flex, à partir des idées déposées par les coworkers.",
+              "description": "Suite au baromètre des coworkers, un groupe de travail planche sur l'amélioration de l'espace Flex. Ce Conseil de la Plage passe en revue les idées de la boîte à idées et en discute ensemble, à l'heure du déjeuner.",
+              "url": null
+            }
+          ]
+          // EVENTS-END
+          const empty = (v: unknown) => v === null || v === undefined || v === ''
+          const list = async (table: string): Promise<any[]> => {
+            const res: any = await context.actions.record.list({ table, limit: 10000 })
+            return (res?.records ?? []) as any[]
+          }
+          const rooms = new Map<string, string>()
+          for (const r of await list('rooms')) rooms.set(String(r.name ?? '').trim().toLowerCase(), String(r.id))
+          const existing = new Map<string, any>()
+          for (const r of await list('events')) if (!empty(r.event_key)) existing.set(String(r.event_key), r)
+
+          const stats = { created: 0, updated: 0, unchanged: 0, failed: 0 }
+          const lines: string[] = []
+          const failures: string[] = []
+          for (const e of EVENTS) {
+            const roomId = e.room ? rooms.get(String(e.room).toLowerCase()) : undefined
+            const data: Record<string, unknown> = {
+              title: e.title, slug: e.slug, day: e.day, start_time: e.start, end_time: e.end, end_day: e.endDay,
+              place: e.place, room: roomId, organiser: e.organiser, kind: e.kind, audience: e.audience,
+              summary: e.summary, description: e.description, registration_url: e.url, source: 'slack', event_key: e.key,
+            }
+            for (const k of Object.keys(data)) if (empty(data[k])) delete data[k]
+            const row = existing.get(e.key)
+            try {
+              if (!row) {
+                stats.created++
+                lines.push(`+ ${e.day} · ${e.title}${e.published ? '' : ' (brouillon)'}`)
+                if (!dryRun) await context.actions.record.create({ table: 'events', data: { ...data, published: !!e.published } })
+                continue
+              }
+              const patch: Record<string, unknown> = {}
+              for (const [k, v] of Object.entries(data)) {
+                const cur = k === 'room' ? (row.room?.id ?? row.room) : row[k]
+                if (empty(cur)) patch[k] = v
+              }
+              if (Object.keys(patch).length === 0) { stats.unchanged++; continue }
+              stats.updated++
+              lines.push(`~ ${e.day} · ${e.title}: ${Object.keys(patch).join(', ')}`)
+              if (!dryRun) await context.actions.record.update({ table: 'events', id: String(row.id), data: patch })
+            } catch (err) {
+              stats.failed++
+              failures.push(`${e.key}: ${String((err as any)?.message ?? err)}`)
+            }
+          }
+          context.log.info(`events-seed${dryRun ? ' (dry run)' : ''}: ${JSON.stringify(stats)}`)
+          if (stats.failed > 0 && !dryRun) throw new Error(`events-seed: ${stats.failed} event(s) failed — ${failures.join(' | ')}`)
+          return { dryRun, events: EVENTS.length, ...stats, lines, failures }
+        }

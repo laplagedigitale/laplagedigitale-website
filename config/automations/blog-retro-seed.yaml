@@ -1,0 +1,188 @@
+# Automation: blog-retro-seed — the blog back-fill of the last four months
+# (2026-08-19 → 2026-12-19), written on 2026-12-19 from the four monthly
+# newsletters (Notion « Newsletters mensuelles », sent 7 Sept, 6 Oct, 9 Nov and
+# 2 Dec) and the La Plage Digitale LinkedIn page. Run it once after the deploy,
+# and again harmlessly:
+#
+#   POST /api/automations/blog-retro-seed/trigger {"dryRun": "true"}    counts, writes nothing
+#   POST /api/automations/blog-retro-seed/trigger {"dryRun": "false"}   then for real
+#
+# Anything but {"dryRun": "false"} is a dry run. Each post is upserted on its
+# `slug`: a missing one is created PUBLISHED, dated the day it went out; an
+# existing one only gets its EMPTY fields filled, so an editor's change is
+# never overwritten and `status` is never touched on an existing row.
+#
+# What is in it: one « L'agenda de <mois> » post per newsletter (category
+# newsletter, like the WordPress ones), and the four LinkedIn posts the
+# newsletters do not already carry — the Fail Club's return, the « Regards »
+# write-up on cognitive biases, Fail Club #8 and the available desks. Reminders,
+# reshares and posts older than four months are left out, and so is what only
+# concerns the members (the Conseil de la Plage, the members' barometer) and
+# any personal e-mail or phone number. The covers are photos of the place from
+# public/images, made absolute on BASE_URL (a url field refuses a path): the
+# newsletters' visuals live in Notion and are not public.
+name: blog-retro-seed
+label: Publier les articles des quatre derniers mois
+description: >-
+  Publie sur le blog les newsletters et les posts LinkedIn de septembre à
+  décembre 2026, sans jamais écraser un champ déjà rempli.
+trigger:
+  type: manual
+  label: Publier les articles
+  requiredRole: admin
+  inputSchema:
+    dryRun: { type: string }
+timeout: 120000
+concurrency:
+  limit: 1
+tags: [blog, import]
+actions:
+  - name: seed
+    label: Créer ou compléter les articles
+    type: code
+    operator: runTypescript
+    props:
+      timeout: 90000
+      inputData:
+        dryRun: '{{trigger.input.dryRun}}'
+        baseUrl: $env.BASE_URL
+      code: |
+        async function execute(context) {
+          const dryRun = String(context.inputData?.dryRun ?? '').trim().toLowerCase() !== 'false'
+          const POSTS: any[] =
+          [
+            {
+              "slug": "agenda-septembre-2026",
+              "title": "L'agenda de septembre 2026",
+              "date": "2026-09-07",
+              "cats": [
+                "actualites",
+                "newsletter"
+              ],
+              "cover": "/images/pages/les-formules/salle-narval.webp",
+              "excerpt": "Fail Club, Software Craft, Data Science, la première soirée Regards et les cercles de parole : la rentrée est chargée à La Plage Digitale.",
+              "body": "<p>C'est la rentrée, et la salle Narval ne désemplit pas. Voici ce qui s'est passé à La Plage Digitale en septembre 2026, du Fail Club à la toute première soirée Regards.</p><h2>Jeudi 10 septembre, 18h15 : Fail Club avec Adrien Jussak</h2><p>Le Fail Club, c'est une soirée où l'on parle de ce qui n'a pas marché plutôt que des réussites, pour apprendre ensemble de la manière dont on rebondit. Adrien Jussak y a raconté sa première création d'entreprise, à 19 ans, et comment il s'est brûlé les ailes. Inscription : <a href=\"https://luma.com/0cy47bbk\">luma.com/0cy47bbk</a>.</p><h2>Mardi 15 septembre, 19h : cercle Nous Sommes</h2><p>Cercle d'écoute pour hommes de l'association <strong>Nous Sommes</strong>, sur le thème « le consentement ». Comment être attentif·ve aux émotions et aux limites de l'autre comme aux siennes, et faire de l'accord explicite une source de respect et de confiance ? Inscription : <a href=\"https://www.helloasso.com/associations/noussommes/evenements/strasbourg-cercle-d-ecoute-pour-hommes-le-consentement-1\">HelloAsso</a>.</p><h2>Mercredi 16 septembre, 18h45 : Software Craft Strasbourg</h2><p>Pas de conférence pour la rentrée des Software Crafters, mais un débat ouvert sur le sujet qui divise : ce qu'il reste du <em>craft</em> quand une machine écrit une partie du code. Présentation du nouveau code de conduite, échange, puis moment convivial. <a href=\"https://www.meetup.com/software-crafters-strasbourg/events/316298082/\">Page du meetup</a>.</p><h2>Jeudi 17 septembre, 19h : Quand viennent les racines</h2><p><em>Quand viennent les racines</em> est un espace d'échange orienté sur le développement de postures inspirées de l'<em>accountability</em> (la responsabilité de ses actes), dans la continuité du groupe de parole Fleurs Rouges. L'idée : pouvoir parler des actions néfastes que l'on a pu commettre, pour mieux comprendre les mécanismes à l'œuvre, réparer et ne plus reproduire, dans une perspective féministe et anti-punitive. Contact : le compte Instagram audeladupenal.</p><h2>Samedi 19 septembre, 14h : Merci pour ton non !</h2><p>Atelier de l'association <strong>Merci pour ton non !</strong>, pour explorer le consentement dans un cadre bienveillant et participatif. Infos et inscription : <a href=\"https://mercipourtonnon.fr\">mercipourtonnon.fr</a>.</p><h2>Jeudi 24 septembre, 19h : Strasbourg Data Science</h2><p>Deux interventions : « L'IA peut-elle prédire le COVID ? » avec Johannes Bracher (Institut de technologie de Karlsruhe), qui a réanalysé une étude de Google Research sur la prévision des hospitalisations, et « Market Audit: Inside the Strasbourg Data Room », un portrait juridique et analytique du Grand Est et du Bade-Wurtemberg par Mohamed Naili, avocat en droit des affaires (en anglais).</p><h2>Lundi 28 septembre, 18h15 : Regards, les biais cognitifs des entrepreneur·euses</h2><p>Premier rendez-vous de Regards, avec Marie Pfiffelmann, professeure des universités en finance (EM Strasbourg), et Warren Michel (Goodweek). Nos choix d'entrepreneur·e sont-ils aussi rationnels qu'on le croit ? <a href=\"/blog/regards-biais-cognitifs-entrepreneurs\">Lire le compte rendu de la soirée</a>.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "agenda-octobre-2026",
+              "title": "L'agenda d'octobre 2026",
+              "date": "2026-10-06",
+              "cats": [
+                "actualites",
+                "newsletter"
+              ],
+              "cover": "/images/pages/nos-activites/meetups.webp",
+              "excerpt": "Ctrl+Share avec la French Tech Est, le Fail Club d'Hadrien Collot, deux ateliers sur le consentement et les cercles de parole : l'agenda d'octobre.",
+              "body": "<p>En octobre, on a déjeuné entre entrepreneur·es, parlé d'échec et de crèmes solaires, et continué le travail sur le consentement avec les associations que nous accueillons.</p><h2>Mardi 6 octobre, 18h30, et samedi 17 octobre, 14h : Merci pour ton non !</h2><p>Deux ateliers de l'association <strong>Merci pour ton non !</strong>, pour explorer le consentement dans un cadre bienveillant et participatif. Infos et inscription : <a href=\"https://mercipourtonnon.fr\">mercipourtonnon.fr</a>.</p><h2>Vendredi 9 octobre, 12h30 : Ctrl+Share</h2><p>Un problème dans la gestion de ton entreprise ? Ctrl+Share, en partenariat avec la French Tech Est, réunit des entrepreneur·es le temps d'un déjeuner pour chercher des solutions ensemble, avec bienveillance. Chacun·e apporte son repas, on peut le réchauffer sur place. Inscription obligatoire.</p><h2>Jeudi 15 octobre, 19h : cercle Nous Sommes</h2><p>Cercle d'écoute pour hommes de l'association <strong>Nous Sommes</strong>, sur le thème « la drague ». Quels codes utilise-t-on pour entrer en relation, à quoi est-on attentif, et qu'est-ce qu'une drague « réussie » ? Inscription : <a href=\"https://www.helloasso.com/associations/noussommes/evenements/strasbourg-cercle-d-ecoute-pour-hommes-la-drague\">HelloAsso</a>.</p><h2>Mercredi 21 octobre, 18h15 : Fail Club avec Hadrien Collot</h2><p>Hadrien Collot a co-créé en 2019 NIU, une marque de crèmes solaires au fort potentiel, stoppée net par la crise sanitaire : vendeurs en faillite, matières premières qui flambent, menace d'un nouveau confinement. Comment passe-t-on d'un carnet de commandes à un million d'euros à la gestion de crise quotidienne, et comment s'en relève-t-on ? En partenariat avec la French Tech Est, avec le soutien de la Ville et de l'Eurométropole de Strasbourg et de la Région Grand Est. <a href=\"https://luma.com/nqcyit4a\">Inscription</a>.</p><h2>Jeudi 22 octobre : Quand viennent les racines</h2><p><em>Quand viennent les racines</em> est un espace d'échange orienté sur le développement de postures inspirées de l'<em>accountability</em> (la responsabilité de ses actes), dans la continuité du groupe de parole Fleurs Rouges. L'idée : pouvoir parler des actions néfastes que l'on a pu commettre, pour mieux comprendre les mécanismes à l'œuvre, réparer et ne plus reproduire, dans une perspective féministe et anti-punitive. Contact : le compte Instagram audeladupenal.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "agenda-novembre-2026",
+              "title": "L'agenda de novembre 2026",
+              "date": "2026-11-09",
+              "cats": [
+                "actualites",
+                "newsletter"
+              ],
+              "cover": "/images/pages/les-formules/salle-baleine.webp",
+              "excerpt": "Programmation fonctionnelle, facilitation graphique, IA et santé mentale, Fail Club et cercles de parole : le mois de novembre à La Plage Digitale.",
+              "body": "<p>Novembre a été dense : deux meetups de développeur·euses, une formation de deux jours, la communauté EdTech et le huitième Fail Club.</p><h2>Jeudi 12 novembre, 18h45 : Software Craft Strasbourg avec Pierre Thierry</h2><p>La programmation fonctionnelle, ce n'est pas un truc de matheux. Si tu as déjà écrit un <code>map</code> ou un <code>filter</code>, tu en as déjà fait un peu. Pierre Thierry est venu montrer ce qui change quand on y va vraiment : des fonctions sans effet de bord, faciles à tester, et des types qui portent les contraintes métier, si bien qu'une bonne partie des bugs ne compile plus. <a href=\"https://www.meetup.com/fr-fr/software-crafters-strasbourg/events/316355998/\">Page du meetup</a>.</p><h2>Mardi 17 novembre, 19h : cercle Nous Sommes</h2><p>Cercle d'écoute pour hommes de l'association <strong>Nous Sommes</strong>, sur le thème « comment élever nos garçons ». Comment questionner les normes de genre en famille, et élever nos fils pour qu'ils grandissent libres, responsables et dignes ? Inscription : <a href=\"https://www.helloasso.com/associations/noussommes/evenements/strasbourg-cercle-d-ecoute-pour-hommes-comment-elever-nos-garcons\">HelloAsso</a>.</p><h2>Jeudi 19 et vendredi 20 novembre : formation à la facilitation graphique</h2><p>Impact Positif, une entreprise de notre espace de coworking, a proposé deux jours pour acquérir les bases de la facilitation graphique : représenter les idées par le dessin pour faciliter l'animation de réunions, d'entretiens ou d'événements. Formation éligible à la prise en charge au titre de la formation professionnelle.</p><h2>Jeudi 19 novembre, 19h : Quand viennent les racines</h2><p><em>Quand viennent les racines</em> est un espace d'échange orienté sur le développement de postures inspirées de l'<em>accountability</em> (la responsabilité de ses actes), dans la continuité du groupe de parole Fleurs Rouges. L'idée : pouvoir parler des actions néfastes que l'on a pu commettre, pour mieux comprendre les mécanismes à l'œuvre, réparer et ne plus reproduire, dans une perspective féministe et anti-punitive. Contact : le compte Instagram audeladupenal.</p><h2>Mercredi 25 novembre, 18h45 : Dev with AI Strasbourg #2</h2><p>Deuxième rencontre de la communauté Dev with AI, sur la place de l'IA dans le quotidien des développeur·euses. Le programme est sur leur page LinkedIn.</p><h2>Jeudi 26 novembre, 18h30 : EdTech Grand Est avec Florian Keck</h2><p>Santé mentale, formation et IA générative : qui ne s'est pas senti noyé face à la masse de travail que les nouveaux outils permettent d'abattre ? Florian Keck, intervenant à Epitech, s'appuie sur l'intelligence émotionnelle et l'analyse transactionnelle pour aider une génération à ne plus reléguer ses émotions derrière une solidité de façade.</p><h2>Vendredi 27 novembre, 18h30 : Fail Club avec Luc Soler</h2><p>Le huitième Fail Club, sur l'aventure de Visible Patient Lab. <a href=\"/blog/fail-club-luc-soler-visible-patient\">Tout savoir sur la soirée</a>.</p><h2>Samedi 28 novembre, 14h : Merci pour ton non !</h2><p>Atelier de l'association <strong>Merci pour ton non !</strong>, pour explorer le consentement dans un cadre bienveillant et participatif. Infos et inscription : <a href=\"https://mercipourtonnon.fr\">mercipourtonnon.fr</a>.</p><p>Le quiz sur la retraite des indépendant·es, annoncé pour le 26 novembre, a été reporté.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "agenda-decembre-2026",
+              "title": "L'agenda de décembre 2026",
+              "date": "2026-12-02",
+              "cats": [
+                "actualites",
+                "newsletter"
+              ],
+              "cover": "/images/pages/accueil/coworking-1.webp",
+              "excerpt": "Software Craft, Data Science, Dev with AI, EdTech, un Fail Club et trois ateliers sur le consentement : décembre finit l'année en beauté.",
+              "body": "<p>Avant la pause des fêtes, décembre a réuni toutes les communautés qui font vivre la salle Narval.</p><h2>Mercredi 9 décembre, 18h30 : Software Craft Strasbourg</h2><p>Le meetup mensuel des Software Crafters ; le thème et les invité·es sont annoncés sur leur page LinkedIn.</p><h2>Jeudi 10 décembre, 18h30 : EdTech Grand Est, « IA et santé mentale »</h2><p>Les outils abattent une masse de travail inédite, notre cerveau n'a pas reçu de mise à jour. Florian Keck, intervenant à Epitech, défend une idée : l'énergie dépensée à contenir ses émotions est mieux employée à apprendre à se connaître à travers elles.</p><h2>Jeudi 10 décembre, 19h : cercle Nous Sommes</h2><p>Cercle d'écoute pour hommes de l'association <strong>Nous Sommes</strong>, sur le thème « la performance sexuelle ». Quels repères et quels modèles derrière l'idée de « performer », et comment parler du plaisir et des besoins de chacun·e ? Inscription : <a href=\"https://www.helloasso.com/associations/noussommes/evenements/strasbourg-cercle-d-ecoute-pour-hommes-la-performance-sexuelle\">HelloAsso</a>.</p><h2>Vendredi 11 décembre, 18h30 : Fail Club avec Thomas Jeanneau</h2><p>Thomas Jeanneau est venu parler de sa troisième start-up, qu'il a dû quitter à cause d'un conflit entre associé·es. Accueil à 18h15, en partenariat avec la French Tech Est, gratuit sur inscription pour dimensionner l'apéro qui suit : <a href=\"https://luma.com/c3uua538\">luma.com/c3uua538</a>.</p><h2>Samedi 12 décembre, 14h, et jeudi 17 décembre, 18h30 : Merci pour ton non !</h2><p>Deux ateliers de l'association <strong>Merci pour ton non !</strong>, pour explorer le consentement dans un cadre bienveillant et participatif. Infos et inscription : <a href=\"https://mercipourtonnon.fr\">mercipourtonnon.fr</a>.</p><h2>Mardi 15 décembre, 19h : Strasbourg Data Science, « Sols et sons »</h2><p>Apprendre aux IA à nous entendre : Antoine Deleforge, chargé de recherche à Inria et à l'Université de Strasbourg, a présenté le traitement du signal audio, à la croisée de l'informatique, des mathématiques appliquées et de l'acoustique.</p><h2>Mercredi 16 décembre, 18h30 : Dev with AI</h2><p>Le dernier meetup Dev with AI de l'année ; programme sur leur page LinkedIn.</p><h2>Jeudi 17 décembre, 19h : Quand viennent les racines</h2><p><em>Quand viennent les racines</em> est un espace d'échange orienté sur le développement de postures inspirées de l'<em>accountability</em> (la responsabilité de ses actes), dans la continuité du groupe de parole Fleurs Rouges. L'idée : pouvoir parler des actions néfastes que l'on a pu commettre, pour mieux comprendre les mécanismes à l'œuvre, réparer et ne plus reproduire, dans une perspective féministe et anti-punitive. Contact : le compte Instagram audeladupenal.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "fail-club-la-rentree-2026",
+              "title": "C'est la rentrée : le Fail Club reprend",
+              "date": "2026-08-31",
+              "cats": [
+                "actualites",
+                "evenements"
+              ],
+              "cover": "/images/pages/nos-activites/meetups.webp",
+              "excerpt": "Une soirée pour parler de ce qui n'a pas marché, et de la manière dont on rebondit. Le Fail Club reprend le 10 septembre avec Adrien Jussak.",
+              "body": "<p>C'est la rentrée, on reprend les Fail Clubs !</p><h2>Le Fail Club, c'est quoi ?</h2><p>Une soirée où l'on vient parler de ce qui ne marche pas, de ce qui a échoué, de ce qui n'a pas donné les résultats attendus. On met l'accent sur les échecs plutôt que sur les <em>success stories</em>, on montre comment on rebondit, et on apprend collectivement. La soirée se termine autour d'un apéro.</p><h2>Le prochain</h2><p>Adrien Jussak viendra raconter sa première création d'entreprise, à 19 ans, et comment il s'est brûlé les ailes. Que vous soyez jeune entrepreneur·e, à l'université, en formation avec un projet de création, ou simplement curieux·se d'entendre un vécu d'entrepreneur, vous êtes les bienvenu·es.</p><ul><li><strong>Quand :</strong> jeudi 10 septembre 2026, accueil à 18h15, début à 18h30</li><li><strong>Où :</strong> La Plage Digitale, 13 rue Jacques Peirotes à Strasbourg (entrée côté rue de Genève pour la salle Narval)</li><li><strong>Combien :</strong> gratuit, sur inscription pour dimensionner le buffet : <a href=\"https://luma.com/0cy47bbk\">luma.com/0cy47bbk</a></li></ul><p>Le Fail Club est organisé par La Plage Digitale en partenariat avec la French Tech Est, avec le soutien de la Ville et de l'Eurométropole de Strasbourg, de la Région Grand Est et du réseau Tiers-Lieux en Grand Est.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "regards-biais-cognitifs-entrepreneurs",
+              "title": "Regards : les biais cognitifs des entrepreneur·euses",
+              "date": "2026-10-13",
+              "cats": [
+                "actualites",
+                "evenements"
+              ],
+              "cover": "/images/pages/les-formules/salle-narval.webp",
+              "excerpt": "Retour sur la première soirée Regards : cinq décisions d'entrepreneur·e, le biais qui déforme chacune, et pourquoi il faut d'autres yeux que les siens.",
+              "body": "<p>Vous pensez voir votre projet plus clairement que les autres entrepreneur·es ? C'est le premier biais de la liste.</p><p>Le 28 septembre, La Plage Digitale accueillait la première soirée <strong>Regards</strong>, organisée par Simon Thierry, avec deux regards croisés : celui de la recherche et celui du terrain. Marie Pfiffelmann, professeure des universités en finance (LaRGE, EM Strasbourg), a ouvert la soirée sous un titre qui dit tout : « Comment un biais devient… 1 € ! »</p><h2>Cinq décisions, cinq biais</h2><ul><li><strong>Je me lance.</strong> « Le marché est dur, je le sais. Mais moi, je vais y arriver. » C'est la surconfiance.</li><li><strong>Je valide mon marché.</strong> « J'ai parlé à dix clients potentiels, huit m'ont dit que c'était une très bonne idée. » C'est la loi des petits nombres.</li><li><strong>Je fixe mon prix.</strong> Le tarif des concurrents devient une ancre, et le prix bas un « bouclier émotionnel ».</li><li><strong>Je fais mon plan.</strong> L'<em>inside view</em> : un prévisionnel bâti sur son seul enthousiasme, dans un tableur qui accepte tous les chiffres sans résister.</li><li><strong>J'arrête ou je continue.</strong> L'escalade de l'engagement et les coûts irrécupérables : décider de l'avenir en regardant dans le rétroviseur, sans compter le temps passé, qui n'apparaît dans aucun bilan.</li></ul><p>La surconfiance reste la plus ambiguë : elle pousse à l'effort et rassure clients et investisseurs, mais elle fait aussi surestimer le gain et sous-estimer le risque. D'où la recommandation de Marie Pfiffelmann : calibrer la confiance, pas la brider.</p><h2>Le regard du terrain</h2><p>Warren Michel, Head of Operations chez Goodweek et coach à la Ruche à projets de l'EM Strasbourg, a apporté des cas que tout·e accompagnateur·rice connaît : l'entrepreneur qui a réussi dans un secteur et transpose la recette dans le suivant sans vérifier qu'elle y fonctionne, ou la marketplace copiée sur une <em>success story</em> sans regarder sa rentabilité réelle. Le raisonnement est propre, les chiffres sont là, mais un seul regard est posé sur le projet : le sien.</p><p>Face à l'<em>inside view</em>, l'<em>outside view</em> : regarder ce qu'ont réellement donné les projets comparables. Chez Réseau Entreprendre Alsace, par exemple, chaque lauréat est accompagné par un chef d'entreprise bénévole qui sait, pour l'avoir vécu, ce que coûte et ce que dure un projet.</p><h2>Ce qu'on en retient</h2><p>Connaître ses biais ne suffit pas : on ne corrige pas sa vue en la forçant. On convoque d'autres yeux : des seuils d'arrêt fixés à l'avance, un pré-mortem, des décisions majeures relues par des pairs. Pour vos angles morts, il vous faudra un autre regard que le vôtre.</p><p>Merci à Marie Pfiffelmann et Warren Michel pour ce double regard. Regards revient bientôt : suivez l'agenda pour la prochaine date.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "fail-club-luc-soler-visible-patient",
+              "title": "Fail Club #8 : Luc Soler et l'aventure Visible Patient Lab",
+              "date": "2026-11-13",
+              "cats": [
+                "actualites",
+                "evenements"
+              ],
+              "cover": "/images/pages/nos-activites/meetups.webp",
+              "excerpt": "Une start-up du Grand Est qui avait tout pour réussir finit en liquidation judiciaire. Luc Soler est venu raconter pourquoi, au 8e Fail Club.",
+              "body": "<p>Huitième séance du Fail Club, en partenariat avec la French Tech Est. Cette fois, Luc Soler est venu parler de l'aventure de <strong>Visible Patient Lab</strong> : un fleuron des start-up du Grand Est, avec tant d'indicateurs au vert, qui se retrouve pourtant en liquidation judiciaire. Pourquoi ? Que peut-on en apprendre ?</p><h2>Les Fail Clubs, c'est quoi ?</h2><p>Des soirées pour parler de tout ce qui coince, bloque ou ne marche pas dans les aventures entrepreneuriales, et apprendre ensemble de ces échecs.</p><ul><li><strong>Quand :</strong> vendredi 27 novembre 2026, accueil à 18h15, début à 18h30</li><li><strong>Où :</strong> La Plage Digitale, 13 rue Jacques Peirotes. La salle donne sur la rue de Genève, mais cette entrée n'est pas adaptée aux personnes à mobilité réduite. Pour un accès sans marche, prévenez-nous.</li><li><strong>Comment :</strong> gratuit, sur inscription pour dimensionner l'apéro qui suit : <a href=\"https://luma.com/vg6ea71f\">luma.com/vg6ea71f</a></li></ul><p>Avec le soutien de la Ville et de l'Eurométropole de Strasbourg, de la Région Grand Est et du réseau Tiers-Lieux en Grand Est.</p><p><a href=\"/fr/evenements\">Tout l'agenda de La Plage Digitale</a> est en ligne, mis à jour au fil des annonces.</p>"
+            },
+            {
+              "slug": "bureaux-disponibles-coworking-krutenau",
+              "title": "Des bureaux disponibles dans notre espace de coworking",
+              "date": "2026-11-23",
+              "cats": [
+                "actualites"
+              ],
+              "cover": "/images/pages/espace-cowork/open-space.webp",
+              "excerpt": "Des bureaux se libèrent à La Plage Digitale, dans la Krutenau à Strasbourg : un espace calme, équipé, et une association qui fait vivre la communauté.",
+              "body": "<p>Des bureaux sont disponibles dans notre espace de coworking, dans le quartier de la Krutenau à Strasbourg. On y vient facilement à pied, à vélo, en tram ou en bus.</p><h2>Un lieu calme et équipé</h2><p>Le mobilier ergonomique est mis à disposition par notre partenaire Kinnarps France, les plantes sont entretenues avec Les Jardins de Gally, et nos salles de réunion permettent de recevoir clients, prospects et collaborateur·ices.</p><h2>Une association, pas seulement des bureaux</h2><p>La Plage Digitale, c'est aussi une association qui fait vivre la communauté des coworker·euses : les mardis gourmands où chacun·e apporte le petit-déjeuner (sans obligation), des afterworks, des meetups et des rencontres autour du numérique et de l'entrepreneuriat.</p><p>Envie de visiter, de vérifier que le café est bon et que le baby-foot fonctionne ? <a href=\"/fr/infos-pratiques?sujet=visite#infos-form\">Réservez une visite</a>, ou découvrez <a href=\"/fr/formules-et-tarifs\">nos formules et tarifs</a>.</p><p>Merci à Naïs Massing pour les photographies du lieu.</p>"
+            }
+          ]
+          // `legacy_cover` is a url field: it takes an absolute address only.
+          const base = String(context.inputData?.baseUrl ?? '').trim().replace(/\/+$/, '')
+          if (!/^https?:\/\//.test(base)) throw new Error('blog-retro-seed: BASE_URL must be set (the covers are absolute addresses)')
+          const empty = (v: unknown) => v === null || v === undefined || v === '' || (Array.isArray(v) && v.length === 0)
+          const res: any = await context.actions.record.list({ table: 'posts', limit: 10000 })
+          const existing = new Map<string, any>()
+          for (const r of (res?.records ?? []) as any[]) if (!empty(r.slug)) existing.set(String(r.slug), r)
+
+          const stats = { created: 0, updated: 0, unchanged: 0, failed: 0 }
+          const lines: string[] = []
+          const failures: string[] = []
+          for (const p of POSTS) {
+            const data: Record<string, unknown> = {
+              title: p.title, slug: p.slug, excerpt: p.excerpt, body: p.body,
+              legacy_cover: base + p.cover, published_at: p.date, categories: p.cats,
+            }
+            const row = existing.get(p.slug)
+            try {
+              if (!row) {
+                stats.created++
+                lines.push(`+ ${p.date} · ${p.title}`)
+                if (!dryRun) await context.actions.record.create({ table: 'posts', data: { ...data, status: 'published' } })
+                continue
+              }
+              const patch: Record<string, unknown> = {}
+              for (const [k, v] of Object.entries(data)) if (empty(row[k])) patch[k] = v
+              if (Object.keys(patch).length === 0) { stats.unchanged++; continue }
+              stats.updated++
+              lines.push(`~ ${p.date} · ${p.title}: ${Object.keys(patch).join(', ')}`)
+              if (!dryRun) await context.actions.record.update({ table: 'posts', id: String(row.id), data: patch })
+            } catch (err) {
+              stats.failed++
+              failures.push(`${p.slug}: ${String((err as any)?.message ?? err)}`)
+            }
+          }
+          context.log.info(`blog-retro-seed${dryRun ? ' (dry run)' : ''}: ${JSON.stringify(stats)}`)
+          if (stats.failed > 0 && !dryRun) throw new Error(`blog-retro-seed: ${stats.failed} post(s) failed — ${failures.join(' | ')}`)
+          return { dryRun, posts: POSTS.length, ...stats, lines, failures }
+        }

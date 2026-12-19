@@ -118,6 +118,34 @@ env:
     description: OAuth client secret of the `google` connection
     required: false
     default: ''
+  # Publications (publication-publish): one text, published on the blog, in
+  # Slack #01-annonces-coworking and as a Brevo newsletter. All optional: the
+  # app boots without them, and a publication asking for a channel whose
+  # setting is missing fails that channel with a message saying which.
+  - key: PUBLICATIONS_SLACK_CHANNEL_ID
+    description: Channel id (C…) where publication-publish posts the Slack version (#01-annonces-coworking); the Slack bot must be invited there
+    required: false
+    default: C084V0BGVSS
+    secret: false
+  - key: BREVO_API_KEY
+    description: Brevo API key (v3) used to create and send the newsletter campaigns; empty makes the newsletter channel fail with a message
+    required: false
+    default: ''
+  - key: BREVO_LIST_ID
+    description: Id of the Brevo contact list the newsletter is sent to; empty makes the newsletter channel fail with a message
+    required: false
+    default: ''
+    secret: false
+  - key: BREVO_SENDER_EMAIL
+    description: Sender address of the newsletter, a sender validated in Brevo
+    required: false
+    default: contact@laplagedigitale.fr
+    secret: false
+  - key: BREVO_SENDER_NAME
+    description: Sender name of the newsletter
+    required: false
+    default: La Plage Digitale
+    secret: false
 
 design:
   $ref: ./config/design.yaml
@@ -199,6 +227,16 @@ tables:
   - $ref: ./config/tables/meetings.yaml
   - $ref: ./config/tables/decisions.yaml
   - $ref: ./config/tables/attendances.yaml
+  # Événements: the public agenda (/fr/evenements), written by admins and
+  # editors, back-filled from the Slack announcements by events-seed.
+  - $ref: ./config/tables/events.yaml
+  # Communauté: each member's public profile (photo, title, roles,
+  # testimonial), written by the member, shown on /fr/communaute when they
+  # switch it on. Visitors read it through its public views only.
+  - $ref: ./config/tables/public-profiles.yaml
+  # Publications: one text published on the blog, Slack and the Brevo
+  # newsletter (publication-publish). Admin and editor.
+  - $ref: ./config/tables/publications.yaml
 
 buckets:
   $ref: ./config/buckets.yaml
@@ -243,16 +281,25 @@ forms:
   - $ref: ./config/forms/meeting-new.yaml
   - $ref: ./config/forms/decision-new.yaml
   - $ref: ./config/forms/attendance-new.yaml
+  # Contenu › Événements: a new event.
+  - $ref: ./config/forms/event-new.yaml
+  # Publications: a new publication (blog, Slack, newsletter).
+  - $ref: ./config/forms/publication-new.yaml
 
 pages:
   - $ref: ./config/pages/home.yaml
   - $ref: ./config/pages/formules-et-tarifs.yaml
   - $ref: ./config/pages/tiers-lieu.yaml
   - $ref: ./config/pages/infos-pratiques.yaml
+  # Les Plagistes: the members' public profiles and testimonials.
+  - $ref: ./config/pages/communaute.yaml
   # Flex: how it works, and the first-visit sign-up.
   - $ref: ./config/pages/flex.yaml
   - $ref: ./config/pages/blog.yaml
   - $ref: ./config/pages/blog-post.yaml
+  # Événements: the public agenda, then one event (collection on its slug).
+  - $ref: ./config/pages/evenements.yaml
+  - $ref: ./config/pages/evenement.yaml
   - $ref: ./config/pages/mentions-legales.yaml
   - $ref: ./config/pages/confidentialite.yaml
   - $ref: ./config/pages/not-found.yaml
@@ -270,6 +317,9 @@ pages:
   - $ref: ./config/pages/admin-member.yaml
   - $ref: ./config/pages/admin-flex-signups.yaml
   - $ref: ./config/pages/admin-flex-signup.yaml
+  # Profils publics: the members' public profiles, and the moderation of one.
+  - $ref: ./config/pages/admin-public-profiles.yaml
+  - $ref: ./config/pages/admin-public-profile.yaml
   # Contacts & adhésions: the two lists, then each new-record page before
   # the :id page it would otherwise be read as.
   - $ref: ./config/pages/admin-contacts.yaml
@@ -329,6 +379,14 @@ pages:
   - $ref: ./config/pages/admin-posts-published.yaml
   - $ref: ./config/pages/admin-post-new.yaml
   - $ref: ./config/pages/admin-post-edit.yaml
+  # Contenu › Événements: the list, a new event (before :id), one event.
+  - $ref: ./config/pages/admin-events.yaml
+  - $ref: ./config/pages/admin-event-new.yaml
+  - $ref: ./config/pages/admin-event.yaml
+  # Publications: the list, a new one (before :id), one publication.
+  - $ref: ./config/pages/admin-publications.yaml
+  - $ref: ./config/pages/admin-publication-new.yaml
+  - $ref: ./config/pages/admin-publication.yaml
   - $ref: ./config/pages/admin-account.yaml
   # the Espace Membre, the coworker space — gated, never indexed.
   - $ref: ./config/pages/portal.yaml
@@ -339,6 +397,7 @@ pages:
   - $ref: ./config/pages/portal-salles.yaml
   - $ref: ./config/pages/portal-guide.yaml
   - $ref: ./config/pages/portal-communaute.yaml
+  - $ref: ./config/pages/portal-public-profile.yaml
   - $ref: ./config/pages/portal-documents.yaml
   - $ref: ./config/pages/portal-partenaires.yaml
   - $ref: ./config/pages/portal-account.yaml
@@ -359,6 +418,7 @@ connections:
   # Hand-written: this app's own admin API, for the Flex invitation.
   - $ref: ./config/connections/sovrium-admin.yaml
   - $ref: ./library/connection/google.yaml
+  - $ref: ./library/connection/brevo.yaml
 
 # Private files the document actions read (never served by any route).
 assets:
@@ -401,6 +461,10 @@ automations:
   - $ref: ./config/automations/update-billing-emails.yaml
   # Moves a member's rows to their new address once they confirmed it.
   - $ref: ./config/automations/member-email-sync.yaml
+  # Public profiles: one filed per new member; the backfill and the Tally
+  # import (manual, dry run unless {"dryRun": "false"}).
+  - $ref: ./config/automations/public-profile-on-member.yaml
+  - $ref: ./config/automations/public-profiles-import.yaml
   # Monthly subscriptions with an active mandate → Compte Pro direct debit
   - $ref: ./config/automations/pennylane-direct-debit.yaml
   # Flex: one row per member per day, then the monthly Pennylane invoice
@@ -461,3 +525,14 @@ automations:
   - $ref: ./config/automations/grant-application-init.yaml
   - $ref: ./config/automations/grant-export.yaml
   - $ref: ./config/automations/grant-seed.yaml
+  # Événements: the one-off back-fill of the public events announced on Slack
+  # (manual, dry run unless {"dryRun": "false"}).
+  - $ref: ./config/automations/events-seed.yaml
+  # Blog: the one-off back-fill of the newsletters and LinkedIn posts of
+  # September–December 2026 (manual, dry run unless {"dryRun": "false"}).
+  - $ref: ./config/automations/blog-retro-seed.yaml
+  # Publications: publish on the blog, Slack and the Brevo newsletter (the
+  # buttons, and every 5 minutes what is due), and the publication instant
+  # from the day and time typed on its page.
+  - $ref: ./config/automations/publication-publish.yaml
+  - $ref: ./config/automations/publication-times.yaml

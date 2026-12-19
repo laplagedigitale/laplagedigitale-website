@@ -1,0 +1,115 @@
+# Table: publications — one announcement written once and published on the
+# channels Mathieu picks: the blog (a `posts` row), Slack
+# #01-annonces-coworking, the Brevo newsletter — any one or several — and
+# LinkedIn once LinkedIn grants the app access to the company page.
+#
+# The text is written once (`title`, `summary`, `body`, `cover`); each
+# channel has its own version beside it (`slack_text`, `newsletter_subject` +
+# `newsletter_body`, `linkedin_text`), following docs/ligne-editoriale.md. An
+# empty channel version is derived from the body by publication-publish.
+#
+# When: `publish_day` + `publish_time`, typed in Europe/Paris; no form holds a
+# datetime (Sovrium issues 1060/1061), so publication-times writes
+# `publish_at` from them. « Publier maintenant » ignores them; « Programmer »
+# needs the day and sets the status `programme`; the every-5-minutes run of
+# publication-publish publishes what is due.
+#
+# Results, one channel at a time (a failure on one never stops the others,
+# and a channel holding its result is never published twice — « Réessayer »
+# only retries the failed ones): `blog_post`, `slack_ts` + `slack_permalink`,
+# `brevo_campaign_id` + `newsletter_sent_at`; `channel_errors` says what went
+# wrong, one line per channel. Written by the automation only.
+#
+# LinkedIn is not a channel yet: posting as the company page needs LinkedIn's
+# Community Management API approval (see CLAUDE.md). `linkedin_text` lets the
+# post be drafted — and copied by hand — meanwhile.
+#
+# `event` links a publication to the event it announces (set-null).
+#
+# Admin and editor, like the blog.
+id: 45
+name: publications
+description: "Announcements written once and published on the blog, in Slack #01-annonces-coworking and as a Brevo newsletter (LinkedIn later): the text, each channel's version, the date, the status and each channel's result."
+fields:
+  - { id: 1, name: title, label: Titre, type: single-line-text, required: true }
+  - id: 2
+    name: summary
+    label: Chapô
+    description: "160 caractères au plus : le résumé de l'article et le pré-en-tête de la newsletter."
+    type: long-text
+  - id: 3
+    name: body
+    label: Texte
+    description: "La version complète, telle qu'elle paraîtra sur le blog."
+    type: rich-text
+    placeholder: 'Commencez à écrire…'
+    toolbar: [bold, italic, strike, heading, list, ordered-list, blockquote, link, image, horizontal-rule]
+  - id: 4
+    name: cover
+    label: Image
+    type: single-attachment
+    bucket: blog-images
+    allowedFileTypes: [image/jpeg, image/png, image/webp]
+    maxFileSize: 5242880
+  - id: 5
+    name: channels
+    label: Canaux
+    type: multi-select
+    options:
+      - { value: blog, label: Blog, color: '#1E3A5F' }
+      - { value: slack, label: Slack, color: '#92AA58' }
+      - { value: newsletter, label: Newsletter, color: '#F29E4C' }
+  - id: 6
+    name: slack_text
+    label: Version Slack
+    description: "mrkdwn : *gras*, _italique_, puces •, <https://lien|texte>. Vide : le texte du blog, converti."
+    type: long-text
+  - id: 7
+    name: newsletter_subject
+    label: Objet du mail
+    description: "60 caractères au plus. Vide : le titre."
+    type: single-line-text
+  - id: 8
+    name: newsletter_body
+    label: Version newsletter
+    description: "Le blog en plus court : une ligne vide sépare deux paragraphes, « - » commence une puce. Vide : le texte du blog. Un bouton mène vers l'article quand il est publié sur le blog."
+    type: long-text
+  - id: 9
+    name: linkedin_text
+    label: Version LinkedIn
+    description: "1 300 caractères au plus, texte brut, 3 hashtags. Pas encore publié par l'application : à copier sur la page LinkedIn."
+    type: long-text
+  - { id: 10, name: publish_day, label: Jour de publication, type: date }
+  - { id: 11, name: publish_time, label: Heure, description: "Vide : 9 h.", type: time }
+  # Written by publication-times from the two fields above (Europe/Paris).
+  - { id: 12, name: publish_at, label: Publication prévue, type: datetime }
+  - id: 13
+    name: status
+    label: Statut
+    type: single-select
+    required: true
+    default: brouillon
+    options:
+      - { value: brouillon, label: Brouillon, color: '#C9CED7' }
+      - { value: programme, label: Programmée, color: '#5B8DEF' }
+      - { value: en-cours, label: En cours, color: '#F29E4C' }
+      - { value: publie, label: Publiée, color: '#92AA58' }
+      - { value: partiel, label: Publiée en partie, color: '#E8B04B' }
+      - { value: erreur, label: Erreur, color: '#D64545' }
+  # Each channel's result, written by publication-publish.
+  - { id: 14, name: blog_post, label: Article du blog, type: relationship, relatedTable: posts, relationType: many-to-one, displayField: title, onDelete: set-null }
+  - { id: 15, name: slack_ts, label: Message Slack, type: single-line-text }
+  - { id: 16, name: slack_permalink, label: Lien Slack, type: long-text }
+  - { id: 17, name: brevo_campaign_id, label: Campagne Brevo, type: single-line-text }
+  - { id: 18, name: newsletter_sent_at, label: Newsletter envoyée le, type: datetime }
+  - { id: 19, name: channel_errors, label: Erreurs, type: long-text }
+  - { id: 20, name: published_at, label: Publiée le, type: datetime }
+  - { id: 21, name: created_by, label: Créée par, type: created-by }
+  - { id: 24, name: event, label: Événement annoncé, type: relationship, relatedTable: events, relationType: many-to-one, displayField: title, onDelete: set-null }
+  - { id: 22, name: created_at, label: Créée le, type: created-at }
+  - { id: 23, name: updated_at, label: Modifiée le, type: updated-at }
+permissions:
+  read: [admin, editor]
+  create: [admin, editor]
+  update: [admin, editor]
+  delete: [admin, editor]

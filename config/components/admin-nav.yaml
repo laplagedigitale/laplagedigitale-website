@@ -78,6 +78,7 @@ children:
               - { label: Adhésions, href: /administration/adhesions, icon: id-card, activeMatch: prefix }
               - { label: Membres, href: /administration/membres, icon: users, activeMatch: prefix }
               - { label: Inscriptions Flex, href: /administration/inscriptions-flex, icon: user-plus, activeMatch: prefix }
+              - { label: Profils publics, href: /administration/profils-publics, icon: contact-round, activeMatch: prefix }
           # Occupation matches exactly: authored entries do not let the longest
           # href win, so a prefix would also mark it on Contrats and Salles. Its
           # Bureaux and Casiers pages say where you are with their pill sub-nav.
@@ -107,6 +108,8 @@ children:
             items:
               - { label: Blog, href: /administration/contenu, icon: newspaper }
               - { label: Articles, href: /administration/contenu/articles, icon: files, activeMatch: prefix }
+              - { label: Événements, href: /administration/contenu/evenements, icon: calendar-days, activeMatch: prefix }
+              - { label: Publications, href: /administration/contenu/publications, icon: send, activeMatch: prefix }
           # Below lg only: from lg up the same three links sit in the pinned footer.
           - label: Compte
             items:
@@ -128,6 +131,8 @@ children:
               - { label: Brouillons, href: /administration/contenu/articles/brouillons, icon: pencil-line }
               - { label: Publiés, href: /administration/contenu/articles/publies, icon: globe }
               - { label: Nouvel article, href: /administration/contenu/articles/nouveau, icon: square-pen }
+              - { label: Événements, href: /administration/contenu/evenements, icon: calendar-days, activeMatch: prefix }
+              - { label: Publications, href: /administration/contenu/publications, icon: send, activeMatch: prefix }
           - label: Compte
             items:
               - { label: Mon compte, href: /administration/compte, icon: user-round }
