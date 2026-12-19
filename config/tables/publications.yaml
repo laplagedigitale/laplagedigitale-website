@@ -62,7 +62,7 @@ fields:
   - id: 6
     name: slack_text
     label: Version Slack
-    description: "mrkdwn : *gras*, _italique_, puces •, <https://lien|texte>. Vide : le texte du blog, converti."
+    description: "Mise en forme Slack : *gras*, _italique_, puces •, <https://lien|texte>. Vide : le texte du blog, converti."
     type: long-text
   - id: 7
     name: newsletter_subject

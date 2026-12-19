@@ -81,6 +81,13 @@ components:
                     visibility: { record: { field: status, in: [brouillon, programme] } }
                     props:
                       className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                    # Slack and the newsletter cannot be taken back once sent:
+                    # ask first, naming the channels picked.
+                    confirm:
+                      title: Publier maintenant ?
+                      message: "Publication immédiate sur : $record.channels. Le message Slack et la newsletter partent tout de suite ; l'envoi ne peut pas être annulé."
+                      confirmLabel: Publier maintenant
+                      irreversible: true
                     action:
                       type: automation
                       name: publication-publish
@@ -96,7 +103,7 @@ components:
                     content: Programmer
                     visibility: { record: { field: status, eq: brouillon } }
                     props:
-                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                      className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
                     action:
                       type: automation
                       name: publication-publish
@@ -174,6 +181,7 @@ components:
                   type: crud
                   operation: update
                   table: publications
+                  submitLabel: Enregistrer le texte
                   onSuccess:
                     type: message
                     toast: { variant: success, message: Publication enregistrée. }
@@ -226,12 +234,12 @@ components:
                   className: 'p-4 sm:p-6 space-y-3'
                 children:
                   - { type: text, element: h2, content: 'Slack · #01-annonces-coworking', props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: "La version complète, comme une NewSlack : 🏖️ + titre en gras, l'événement phare, l'agenda en puces (• *Jour date à HHhMM en salle X* : titre — présentation. 👉 inscription : lien), les infos pratiques, SAVE THE DATE, belle semaine ☀️. Mise en forme Slack : *gras*, _italique_, <https://lien|texte>. Vide : le texte du blog, converti, suivi du lien de l'article.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "La version complète, comme une NewSlack : 🏖️ + titre en gras, l'événement phare, l'agenda en puces (• *Jour date à HHhMM en salle X* : titre — présentation. 👉 inscription : lien), les infos pratiques, SAVE THE DATE, belle semaine ☀️. Mise en forme : *gras*, _italique_, <https://lien|texte>. Vide : le texte du blog, converti, suivi du lien de l'article.", props: { className: 'text-sm text-text-muted' } }
                   - type: form
                     dataSource: { table: publications, mode: single, param: id }
                     showHeader: false
                     autoSave: { saveMode: auto, saveIndicatorPosition: inline }
-                    action: { type: crud, operation: update, table: publications }
+                    action: { type: crud, operation: update, table: publications, submitLabel: Enregistrer la version Slack }
                     fields:
                       - { field: slack_text, control: textarea, label: Version Slack }
                   - type: container
@@ -266,7 +274,7 @@ components:
                     dataSource: { table: publications, mode: single, param: id }
                     showHeader: false
                     autoSave: { saveMode: auto, saveIndicatorPosition: inline }
-                    action: { type: crud, operation: update, table: publications }
+                    action: { type: crud, operation: update, table: publications, submitLabel: Enregistrer la version newsletter }
                     fields:
                       - { field: newsletter_subject }
                       - { field: newsletter_body, control: textarea }
@@ -304,6 +312,6 @@ components:
                     dataSource: { table: publications, mode: single, param: id }
                     showHeader: false
                     autoSave: { saveMode: auto, saveIndicatorPosition: inline }
-                    action: { type: crud, operation: update, table: publications }
+                    action: { type: crud, operation: update, table: publications, submitLabel: Enregistrer le brouillon LinkedIn }
                     fields:
                       - { field: linkedin_text, control: textarea }

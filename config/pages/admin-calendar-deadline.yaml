@@ -1,9 +1,10 @@
 # Page: admin-calendar-deadline — one deadline of the Calendrier de gestion:
 # everything about it, editable, its procedure, what the reminders did, and
-# the button that closes an occurrence. A deadline is deleted from the list on
-# /administration/calendrier: in 0.37 a `crud delete` on a lone button renders
-# inside a hidden island, and a `fetch` can only answer with a toast, so
-# neither could leave this page once the row is gone.
+# the button that closes an occurrence. A deadline is deleted here too, with
+# « Supprimer l'échéance » at the foot of the page: since 0.50 a `crud delete`
+# button on its record's page asks first and leaves for the calendar once the
+# row is gone (in 0.37 it rendered inside a hidden island, so the delete sat
+# in the list).
 #
 # « Marquer comme fait » runs management-deadline-done, which moves due_date to
 # the next occurrence (or switches a one-off deadline off) and stamps
@@ -55,6 +56,21 @@ components:
                       - { type: record-field, format: long-date, props: { field: due_date, className: 'font-semibold text-navy' } }
                       - { type: record-field, props: { field: category } }
                       - { type: record-field, props: { field: recurrence } }
+                  # « En retard » when the date has passed and nobody marked it
+                  # done. A list, not a visibility gate: a component filter
+                  # resolves $today, a record gate does not.
+                  - type: list
+                    dataSource:
+                      table: management_deadlines
+                      filter:
+                        - { field: id, operator: eq, value: $param.id }
+                        - { field: active, operator: eq, value: true }
+                        - { field: due_date, operator: lt, value: $today }
+                      limit: 1
+                    listDisplay:
+                      hideWhenEmpty: true
+                    children:
+                      - { type: text, element: p, content: "En retard : la date est passée et l'échéance n'a pas été marquée comme faite. Fais-la, puis « Marquer comme fait » pour passer à la suivante.", props: { role: status, className: 'text-sm text-navy mt-4 p-3 rounded-panel border border-amber bg-orange-100 max-w-2xl' } }
                   - { type: text, element: p, content: "Désactivée : elle n'apparaît plus dans le calendrier et aucun rappel ne part.", visibility: { record: { field: active, eq: false } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
               - type: flex
                 props:
@@ -148,3 +164,29 @@ components:
                           href: $record.notion_card_url
                           target: _blank
                           className: 'inline-flex text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy'
+
+          # Deleting stops the reminders for good. Quiet and last on the page:
+          # pausing (« Active » off) is usually what is meant. The label is
+          # navy-700 on white with a red outline: the engine's destructive tint
+          # (#e83d3b on #fdeceb) is 3.6:1, under AA.
+          - type: container
+            props:
+              className: 'pt-6 border-t border-navy-100 flex flex-col sm:flex-row sm:items-center gap-3'
+            children:
+              - { type: text, element: p, content: "Pour seulement suspendre les rappels, décoche « Active » plutôt que de supprimer.", props: { className: 'text-sm text-text-muted max-w-prose' } }
+              - type: button
+                content: Supprimer l'échéance
+                props:
+                  className: 'sm:ml-auto self-start inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 hover:text-navy-700 bg-white border border-coral-red hover:bg-orange-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                # The confirm sits on the button: an action-level `confirm: true`
+                # on a lone button deleted at once without asking (0.50).
+                confirm:
+                  title: Supprimer cette échéance ?
+                  message: "« $record.title » disparaît du calendrier et ses rappels s'arrêtent."
+                  confirmLabel: Supprimer
+                action:
+                  type: crud
+                  operation: delete
+                  table: management_deadlines
+                  onSuccess: { type: navigate, navigate: /administration/calendrier }
+                  onError: { toast: { variant: error, message: "L'échéance n'a pas pu être supprimée." } }

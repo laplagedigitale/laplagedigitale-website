@@ -4,8 +4,8 @@
 # coloured by pôle, then the same rows as a list.
 #
 # Both open a deadline on its own page (admin-calendar-deadline.yaml), where it
-# is edited and marked done; the list is read-only so there is one place to
-# edit, and carries the one « Supprimer ». A new deadline is added on
+# is edited, marked done and deleted; the list is read-only so there is one
+# place to edit, and keeps only « Fait ». A new deadline is added on
 # /administration/calendrier/nouvelle.
 #
 # Only active rows are drawn on the calendar: a one-off deadline marked done
@@ -99,12 +99,25 @@ components:
                 props:
                   className: 'p-4 sm:p-6'
                 children:
-                  - type: search-input
-                    placeholder: Rechercher une échéance…
+                  - type: container
                     props:
-                      aria-label: Rechercher une échéance…
-                      className: 'mb-4 h-9 w-full sm:w-72'
-                    publishes: { bindTo: admin-calendar, param: q }
+                      role: toolbar
+                      aria-label: Outils du tableau
+                      className: 'mb-4 flex flex-wrap items-center gap-2'
+                    children:
+                      - type: search-input
+                        placeholder: Rechercher une échéance…
+                        props: { aria-label: Rechercher une échéance, className: 'h-9 w-full sm:w-72' }
+                        publishes: { bindTo: admin-calendar, param: q }
+                      - type: filter-bar
+                        publishes: { bindTo: admin-calendar }
+                        fieldsFrom: { table: management_deadlines }
+                      - type: button
+                        label: Exporter en CSV
+                        variant: outline
+                        size: sm
+                        props: { className: 'sm:ml-auto' }
+                        action: { type: fetch, mode: download, url: '/api/tables/management_deadlines/export?format=csv', filename: echeances.csv }
                   - type: table
                     readOnly: true
                     props:
@@ -119,11 +132,14 @@ components:
                       pagination: { pageSize: 50, style: numbered }
                     emptyMessage: "Aucune échéance pour le moment : ajoutez la première avec « Nouvelle échéance »."
                     columns:
-                      - { field: due_date, label: Date, format: short-date }
+                      # The title first: it is what a reader scans for, and the
+                      # cell a row click is read from.
                       - { field: title, label: Échéance }
+                      - { field: due_date, label: Date, format: short-date }
+                      # One colour per row: the pôle. The recurrence is a plain
+                      # outlined chip, its colour said nothing.
                       - { field: category, label: Pôle }
-                      - { field: recurrence, label: Récurrence }
-                      - { field: notice_days, label: Prévenir (j), align: right }
+                      - { field: recurrence, label: Récurrence, badgeForm: outline }
                       - { field: owner_email, label: Responsable }
                       - { field: active, label: Active, format: check-cross }
                       - type: actions
@@ -132,8 +148,11 @@ components:
                           # calendar and « En retard » all move to the new date
                           # (the calendar and a list drawn from children cannot
                           # be re-read alone, so a refetch of the grid was not enough).
+                          # `active` reaches the row as 1 on SQLite (true on
+                          # PostgreSQL): `eq: true` matched no row, so « Fait »
+                          # never showed. « Supprimer » is on the deadline's page.
                           - label: Fait
-                            visibleWhen: { field: active, eq: true }
+                            visibleWhen: { field: active, in: [true, 1, 'true'] }
                             action:
                               type: automation
                               name: management-deadline-done
@@ -145,12 +164,4 @@ components:
                                 reload: true
                               onError:
                                 toast: { variant: error, message: "L'échéance n'a pas pu être marquée comme faite." }
-                          - label: Supprimer
-                            variant: destructive
-                            action:
-                              type: crud
-                              operation: delete
-                              table: management_deadlines
-                              confirm: true
-                              confirmMessage: "Supprimer cette échéance ? Ses rappels s'arrêtent. Pour la mettre seulement en pause, décochez « Active » sur sa fiche."
                     onRowClick: { type: navigate, path: '/administration/calendrier/$record.id' }
