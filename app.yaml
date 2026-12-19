@@ -497,6 +497,9 @@ automations:
   # Événements: the one-off back-fill of the public events announced on Slack
   # (manual, dry run unless {"dryRun": "false"}).
   - $ref: ./config/automations/events-seed.yaml
+  # Blog: the one-off back-fill of the newsletters and LinkedIn posts of
+  # September–December 2026 (manual, dry run unless {"dryRun": "false"}).
+  - $ref: ./config/automations/blog-retro-seed.yaml
   # Publications: publish on the blog, Slack and the Brevo newsletter (the
   # buttons, and every 5 minutes what is due), and the publication instant
   # from the day and time typed on its page.
