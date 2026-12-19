@@ -64,12 +64,12 @@ actions:
           const lang = ((): 'fr' | 'en' | 'de' => { const l = String(context.inputData.language ?? '').trim().toLowerCase().slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
           const T = {
             fr: {
-              notLinked: 'Votre compte n’est pas encore relié à Pennylane. Contactez l’équipe de La Plage Digitale.',
-              none: 'Pennylane n’a encore aucun mandat à votre nom. Si vous venez de le signer, réessayez dans quelques minutes.',
-              active: 'Votre mandat est actif : vos prochaines factures seront prélevées automatiquement.',
-              pending: 'Votre mandat est en cours de validation chez Pennylane. Revérifiez dans quelques minutes.',
-              failed: 'Votre mandat n’a pas abouti. Vous pouvez refaire une demande avec « Mettre en place le prélèvement ».',
-              ended: 'Votre mandat est terminé. Vous pouvez en mettre un nouveau en place avec « Mettre en place le prélèvement ».',
+              notLinked: 'Ton compte n’est pas encore relié à Pennylane. Contacte l’équipe de La Plage Digitale.',
+              none: 'Pennylane n’a encore aucun mandat à ton nom. Si tu viens de le signer, réessaie dans quelques minutes.',
+              active: 'Ton mandat est actif : tes prochaines factures seront prélevées automatiquement.',
+              pending: 'Ton mandat est en cours de validation chez Pennylane. Revérifie dans quelques minutes.',
+              failed: 'Ton mandat n’a pas abouti. Tu peux refaire une demande avec « Mettre en place le prélèvement ».',
+              ended: 'Ton mandat est terminé. Tu peux en mettre un nouveau en place avec « Mettre en place le prélèvement ».',
             },
             en: {
               notLinked: 'Your account is not linked to Pennylane yet. Contact the La Plage Digitale team.',
