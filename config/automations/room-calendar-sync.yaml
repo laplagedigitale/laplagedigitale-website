@@ -6,8 +6,11 @@
 # and drops the rows that ended more than 30 days ago. The engine is
 # room-booking-core; only what changed is written.
 #
-# Each room is read since its last `sync_token` (Google's incremental read);
-# without one, or once Google answers 410, it is read in full from a week ago.
+# Each room is read in full over a bounded window, yesterday to 90 days ahead
+# (WINDOW_DAYS in room-booking-core, also the furthest a member may book),
+# recurring events expanded within it and handled one page at a time. No
+# syncToken: an open-ended read expands recurring events for years, and the
+# first production sync was killed for memory (2026-12-19).
 # A room without a google_calendar_id is skipped (booked in the app only).
 #
 # « Synchroniser » on /administration/lieu/salles runs it at once; or

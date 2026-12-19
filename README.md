@@ -403,7 +403,9 @@ Narval is never bookable by members. Other formules keep the request link.
   member cancels only what they booked from the app (a Google-made booking is
   cancelled in Google).
 - **Sync** — `room-calendar-sync` reads the four calendars every five minutes
-  (incremental, `syncToken`), also from the « Synchroniser avec Google » button
+  (each in full over yesterday → 90 days ahead, recurring events expanded in
+  that window only; a member books at most 90 days ahead), also from the
+  « Synchroniser avec Google » button
   on `/administration/lieu/salles`, and keeps the day list of the form.
 - **Without Google** — a room with no `google_calendar_id` is booked in the app
   only, checked against `room_occupancy`. That is how `sovrium dev` runs.

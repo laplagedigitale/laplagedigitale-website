@@ -60,6 +60,10 @@ action:
         const TZ = 'Europe/Paris'
         const DAY_MS = 86400000
         const HORIZON_DAYS = 60
+        // The mirrored window (days ahead) and the furthest a member may book: the
+        // same, so every booking stays inside what the sync reads.
+        const WINDOW_DAYS = 90
+        const MAX_PAGES = 10
         const op = String(context.inputData?.op ?? '').trim()
         // The JSON string may reach the step already parsed by the template layer.
         const raw: any = context.inputData?.payload
@@ -201,64 +205,31 @@ action:
           const occByKey = new Map(occ.map((o) => [s(o.occurrence_key), o] as [string, any]))
           const bookings = await list('room_bookings')
           const bookingByEvent = new Map(bookings.filter((b) => s(b.google_event_id)).map((b) => [s(b.google_event_id), b] as [string, any]))
-          const FIELDS = 'items(id,status,summary,start,end,organizer(email,displayName,self),creator(email,displayName),attendees(email,self,resource,responseStatus),extendedProperties/shared),nextPageToken,nextSyncToken'
+          // One bounded window per room, read in full every run: from yesterday to
+          // WINDOW_DAYS ahead, recurring events expanded (singleEvents) only within
+          // it. No syncToken: an open-ended read expands every recurring event for
+          // years, and the first one killed the production container (out of
+          // memory, 2026-12-19). Pages are handled one at a time, never kept.
+          const FIELDS = 'items(id,status,summary,start,end,organizer(email,displayName,self),creator(email,displayName),attendees(email,self,resource,responseStatus),extendedProperties/shared),nextPageToken'
+          const winStart = now - DAY_MS
+          const winEnd = now + WINDOW_DAYS * DAY_MS
+          const inWindow = (startIso: unknown, endIso: unknown) => Date.parse(s(endIso)) >= winStart && Date.parse(s(startIso)) <= winEnd
           let failed = 0
 
           for (const room of rooms.filter((r) => r.calendarId)) {
-            const stats = { full: false, events: 0, written: 0, removed: 0, bookings: 0 }
+            const stats = { events: 0, written: 0, removed: 0, bookings: 0 }
             try {
-              let full = !room.syncToken
-              let pageToken = ''
-              let nextSyncToken = ''
-              const events: any[] = []
-              for (let page = 0; page < 60; page++) {
-                const params: any = { calendarId: room.calendarId, singleEvents: true, showDeleted: true, maxResults: 80, fields: FIELDS }
-                if (full) params.timeMin = iso(now - 7 * DAY_MS)
-                else params.syncToken = room.syncToken
-                if (pageToken) params.pageToken = pageToken
-                let d: any
-                try {
-                  d = await google('list-events', params)
-                } catch (e) {
-                  // 410 Gone: the sync token expired — read the calendar again in full.
-                  if (!full && /\b410\b|gone|fullSyncRequired/i.test(errText(e))) {
-                    full = true; pageToken = ''; events.length = 0; page = -1
-                    continue
-                  }
-                  throw e
-                }
-                events.push(...((d?.items ?? []) as any[]))
-                pageToken = s(d?.nextPageToken)
-                if (s(d?.nextSyncToken)) nextSyncToken = s(d?.nextSyncToken)
-                if (!pageToken) break
-              }
-              stats.full = full
-              stats.events = events.length
-
               const seen = new Set<string>()
-              for (const ev of events) {
+              const seenEvents = new Set<string>()
+
+              // Applies one live event of the room (not cancelled, not declined).
+              const apply = async (ev: any, start: number, end: number) => {
                 const key = `${room.key}:${s(ev.id)}`
-                const selfAnswer = ((ev.attendees ?? []) as any[]).find((a) => a.self)
-                const gone = ev.status === 'cancelled' || selfAnswer?.responseStatus === 'declined'
+                seen.add(key)
+                seenEvents.add(s(ev.id))
                 const shared = ev.extendedProperties?.shared ?? {}
                 const fromApp = s(shared.lpdBooking) === '1'
                 const booking = bookingByEvent.get(s(ev.id))
-
-                if (gone) {
-                  const row = occByKey.get(key)
-                  if (row && !dryRun) await context.actions.record.delete({ table: 'room_occupancy', id: s(row.id) })
-                  if (row) stats.removed++
-                  if (booking && s(booking.status) !== 'cancelled') {
-                    if (!dryRun) await context.actions.record.update({ table: 'room_bookings', id: s(booking.id), data: { status: 'cancelled', title: `[Annulée] ${s(booking.title)}`.slice(0, 250) } })
-                    stats.bookings++
-                  }
-                  continue
-                }
-                const start = ev.start?.dateTime ? Date.parse(ev.start.dateTime) : ev.start?.date ? at(s(ev.start.date), 0) : NaN
-                const end = ev.end?.dateTime ? Date.parse(ev.end.dateTime) : ev.end?.date ? at(s(ev.end.date), 0) : NaN
-                if (!Number.isFinite(start) || !Number.isFinite(end)) continue
-                seen.add(key)
-
                 const organizer = norm(ev.organizer?.email)
                 const madeOnRoom = organizer === norm(room.calendarId) || ev.organizer?.self === true
                 const email = fromApp ? norm(shared.lpdMember) : madeOnRoom ? norm(ev.creator?.email) : organizer
@@ -281,15 +252,15 @@ action:
                     if (!dryRun) await context.actions.record.update({ table: 'room_bookings', id: bookingId, data: { title, starts_at: data.starts_at, ends_at: data.ends_at, status: 'confirmed' } })
                     stats.bookings++
                   }
-                } else if (fromApp && booking && (Date.parse(s(booking.starts_at)) !== start || Date.parse(s(booking.ends_at)) !== end)) {
-                  // Someone moved the app's event in Google: the booking follows.
+                } else if (booking && (Date.parse(s(booking.starts_at)) !== start || Date.parse(s(booking.ends_at)) !== end)) {
+                  // Someone moved the event in Google: the booking follows.
                   if (!dryRun) await context.actions.record.update({ table: 'room_bookings', id: bookingId, data: { starts_at: iso(start), ends_at: iso(end) } })
                   stats.bookings++
                 }
 
                 const row: any = {
                   occurrence_key: key, room_key: room.key, starts_at: iso(start), ends_at: iso(end), title, booked_by: who,
-                  label: occLabel(title, who), source: fromApp || member ? (fromApp ? 'app' : 'google') : 'google',
+                  label: occLabel(title, who), source: fromApp ? 'app' : 'google',
                   booked_by_email: email || null, google_event_id: s(ev.id), booking: bookingId || null,
                 }
                 const existing = occByKey.get(key)
@@ -301,18 +272,62 @@ action:
                   stats.written++
                 }
               }
-              // A full read is the whole truth from a week ago on: what it did not
-              // return is gone from the room.
-              if (full) {
-                for (const o of occ) {
-                  if (s(o.room_key) !== room.key || seen.has(s(o.occurrence_key))) continue
-                  if (Date.parse(s(o.ends_at)) < now - 7 * DAY_MS) continue
-                  if (!dryRun) await context.actions.record.delete({ table: 'room_occupancy', id: s(o.id) })
-                  stats.removed++
+
+              let pageToken = ''
+              let complete = false
+              for (let page = 0; page < MAX_PAGES; page++) {
+                const params: any = {
+                  calendarId: room.calendarId, singleEvents: true, orderBy: 'startTime', showDeleted: false,
+                  timeMin: iso(winStart), timeMax: iso(winEnd), maxResults: 100, fields: FIELDS,
                 }
+                if (pageToken) params.pageToken = pageToken
+                const d: any = await google('list-events', params)
+                for (const ev of (d?.items ?? []) as any[]) {
+                  stats.events++
+                  const selfAnswer = ((ev.attendees ?? []) as any[]).find((a) => a.self)
+                  if (ev.status === 'cancelled' || selfAnswer?.responseStatus === 'declined') continue
+                  const start = ev.start?.dateTime ? Date.parse(ev.start.dateTime) : ev.start?.date ? at(s(ev.start.date), 0) : NaN
+                  const end = ev.end?.dateTime ? Date.parse(ev.end.dateTime) : ev.end?.date ? at(s(ev.end.date), 0) : NaN
+                  if (!Number.isFinite(start) || !Number.isFinite(end)) continue
+                  await apply(ev, start, end)
+                }
+                pageToken = s(d?.nextPageToken)
+                if (!pageToken) { complete = true; break }
               }
-              if (nextSyncToken && nextSyncToken !== room.syncToken && !dryRun) {
-                await context.actions.record.update({ table: 'rooms', id: room.id, data: { sync_token: nextSyncToken, ...(stats.written || stats.removed || stats.bookings ? { synced_at: iso(now) } : {}) } })
+              // Only a complete read may say what is gone.
+              if (!complete) throw new Error(`more than ${MAX_PAGES * 100} events in ${WINDOW_DAYS} days: window not read in full, nothing removed`)
+
+              // Rows loaded before the read whose event the read did not return:
+              // the event was cancelled, declined by the room, or moved away.
+              for (const o of occ) {
+                if (s(o.room_key) !== room.key || seen.has(s(o.occurrence_key))) continue
+                if (!inWindow(o.starts_at, o.ends_at)) continue
+                if (!dryRun) await context.actions.record.delete({ table: 'room_occupancy', id: s(o.id) })
+                stats.removed++
+              }
+              for (const b of bookings) {
+                const eventId = s(b.google_event_id)
+                if (!eventId || seenEvents.has(eventId) || s(b.status) === 'cancelled') continue
+                if (s(b.room_key) !== room.key || !inWindow(b.starts_at, b.ends_at)) continue
+                // Ask Google about this one event before cancelling: it may only
+                // have moved outside the window.
+                let ev: any = null
+                try { ev = await google('get-event', { calendarId: room.calendarId, eventId }) } catch (e) {
+                  if (!/\b(404|410)\b|not ?found|deleted/i.test(errText(e))) throw e
+                }
+                const roomAnswer = ((ev?.attendees ?? []) as any[]).find((a) => a.self || norm(a.email) === norm(room.calendarId))
+                const live = ev && ev.status !== 'cancelled' && roomAnswer?.responseStatus !== 'declined'
+                const start = live && ev.start?.dateTime ? Date.parse(ev.start.dateTime) : NaN
+                const end = live && ev.end?.dateTime ? Date.parse(ev.end.dateTime) : NaN
+                if (live && Number.isFinite(start) && Number.isFinite(end)) {
+                  if (!dryRun) await context.actions.record.update({ table: 'room_bookings', id: s(b.id), data: { starts_at: iso(start), ends_at: iso(end) } })
+                } else if (!live) {
+                  if (!dryRun) await context.actions.record.update({ table: 'room_bookings', id: s(b.id), data: { status: 'cancelled', title: `[Annulée] ${s(b.title)}`.slice(0, 250) } })
+                } else continue
+                stats.bookings++
+              }
+              if ((stats.written || stats.removed || stats.bookings) && !dryRun) {
+                await context.actions.record.update({ table: 'rooms', id: room.id, data: { synced_at: iso(now) } })
               }
             } catch (e) {
               failed++
@@ -459,7 +474,7 @@ action:
           const start = at(day, startMin)
           const end = at(day, endMin)
           if (start < now - 5 * 60000) return refuse('Ce créneau est déjà passé.')
-          if (day > addDays(today, 365)) return refuse('On réserve au plus un an à l’avance.')
+          if (day > addDays(today, WINDOW_DAYS)) return refuse(`On réserve au plus ${WINDOW_DAYS} jours à l’avance.`)
 
           const busy = (await busyBetween([room], start, end)).get(room.key) ?? []
           if (busy.length > 0) {

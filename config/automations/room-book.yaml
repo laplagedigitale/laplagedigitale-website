@@ -19,8 +19,8 @@
 name: room-book
 description: >-
   Book a meeting room at La Plage Digitale (Strasbourg coworking) for the signed-in member, who must hold the Fixe
-  formule. Arguments (strings): room (crevette 6 people, requin 8, baleine 16, tortue phone box 4), day ("YYYY-MM-DD"),
-  start_time and end_time ("HH:MM", Europe/Paris wall-clock, same day, end after start), title (what the room is for,
+  formule. Arguments (strings): room (crevette 6 people, requin 8, baleine 16, tortue phone box 4), day ("YYYY-MM-DD",
+  at most 90 days ahead), start_time and end_time ("HH:MM", Europe/Paris wall-clock, same day, end after start), title (what the room is for,
   shown to the other members with the member's name, 100 characters at most), optional dryRun ("true" checks without
   booking). The room is checked live and booked in the rooms' Google calendars; the member receives a Google Calendar
   invitation. Call room-availability first, and confirm room, day, times and title with the member before booking.

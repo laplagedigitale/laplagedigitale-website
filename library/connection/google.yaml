@@ -59,6 +59,10 @@ operations:
       showDeleted:
         in: query
         type: boolean
+      orderBy:
+        in: query
+        type: string
+        description: startTime (needs singleEvents) or updated
       syncToken:
         in: query
         type: string
