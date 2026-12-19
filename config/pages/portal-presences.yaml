@@ -153,6 +153,7 @@ components:
               - { type: text, element: h2, content: $t:flex.presences.history, props: { className: 'text-xl font-semibold text-navy' } }
               - type: table
                 readOnly: true
+                props: { className: '[&_[data-slot=data-table-session-controls]]:hidden' }
                 dataSource:
                   table: checkins
                   filter:

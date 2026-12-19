@@ -39,7 +39,7 @@ components:
         children:
           - type: container
             children:
-              - { type: text, element: p, content: $t:portal.dashboard.hello, props: { className: 'text-sm font-semibold uppercase tracking-wide text-orange-700' } }
+              - { type: text, element: p, content: $t:portal.dashboard.hello, props: { className: 'text-sm font-semibold uppercase tracking-wide text-magenta' } }
               - { type: text, element: h1, content: $t:nav.portal, props: { className: 'text-4xl font-bold text-navy mt-1' } }
               - { type: text, element: p, content: $t:member.home.subtitle, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
               - type: flex
@@ -60,7 +60,7 @@ components:
             content: $t:admin.backoffice.cta
             props:
               href: /administration
-              className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 bg-orange hover:bg-orange-300 transition-colors'
+              className: 'inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
 
           # Account link — shown only while the coworker's Pennylane customer
           # is not linked yet, so an empty invoice list is explained.
@@ -79,6 +79,43 @@ components:
                 title: $t:portal.account.unlinked
                 subtitle: $record.email
 
+          # An overdue invoice: a warning that says what to do, shown only
+          # while one is late. No « Payer » button: the sync mirrors no
+          # payment link (pdf_url is the PDF), so the note points at the
+          # Pennylane e-mail and at direct debit.
+          - type: list
+            dataSource:
+              table: invoices
+              filter:
+                - { field: member_email, operator: eq, value: $currentUser.email }
+                - { field: status, operator: eq, value: late }
+              sort:
+                - { field: deadline, direction: asc }
+              limit: 1
+            listDisplay:
+              hideWhenEmpty: true
+            props:
+              className: 'list-none p-0 m-0 max-w-3xl'
+            children:
+              - type: container
+                props:
+                  className: 'rounded-panel border border-amber bg-orange-100 p-4 sm:p-5 space-y-2'
+                children:
+                  - { type: text, element: h2, content: $t:portal.dashboard.late.title, props: { className: 'text-lg font-semibold text-navy' } }
+                  - type: flex
+                    props: { className: 'flex flex-wrap items-baseline gap-x-2 text-sm text-navy' }
+                    children:
+                      - { type: record-field, props: { field: label, className: 'font-semibold text-navy' } }
+                      - { type: text, element: span, content: '·', props: { aria-hidden: 'true' } }
+                      - { type: text, element: span, content: $t:portal.dashboard.late.due }
+                      - { type: record-field, format: short-date, props: { field: deadline, className: 'text-navy' } }
+                  - { type: text, element: p, content: $t:portal.dashboard.late.text, props: { className: 'text-sm text-navy' } }
+                  - type: flex
+                    props: { className: 'flex flex-wrap gap-x-5 gap-y-1 pt-1' }
+                    children:
+                      - { type: link, content: $t:portal.dashboard.all, props: { href: $t:href.portal.invoices, className: 'inline-flex items-center min-h-11 text-sm font-semibold text-navy underline decoration-navy-300 underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                      - { type: link, content: $t:member.home.start.mandate, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: in, value: [active, pending] }], exists: false } }, props: { href: /espace-membre/prelevement, className: 'inline-flex items-center min-h-11 text-sm font-semibold text-navy underline decoration-navy-300 underline-offset-4 hover:text-navy hover:decoration-navy' } }
+
           # Flex members: the daily check-in, first thing on the page (the
           # sidebar's Présences entry is hidden on a phone).
           - type: card
@@ -89,7 +126,7 @@ components:
                 children:
                   - { type: text, element: h2, content: $t:member.home.flex.title, props: { className: 'text-xl font-semibold text-navy' } }
                   - { type: text, element: p, content: $t:member.home.flex.text, props: { className: 'text-sm text-navy mt-1' } }
-              - { type: link, content: $t:member.home.flex.cta, props: { href: /espace-membre/presences, className: 'self-start sm:self-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 bg-orange hover:bg-orange-300 transition-colors' } }
+              - { type: link, content: $t:member.home.flex.cta, props: { href: /espace-membre/presences, className: 'self-start sm:self-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
 
           # The invoices, then — Flex members only — the days of the month.
           - type: grid
@@ -154,6 +191,9 @@ components:
                   # row opens the invoice PDF, as on /espace-membre/factures.
                   - type: table
                     readOnly: true
+                    # A handful of rows: no Group by / Hide fields / Row height.
+                    props: { className: '[&_[data-slot=data-table-session-controls]]:hidden' }
+                    caption: $t:portal.invoices.caption
                     onRowClick: { type: navigate, path: $record.pdf_url, openInNewTab: true }
                     dataSource:
                       table: invoices
@@ -169,6 +209,14 @@ components:
                       - { field: amount, label: $t:portal.invoices.amount, format: currency, align: right }
                       - field: status
                         label: $t:portal.invoices.status
+                        # The engine paints a chip in its option colour (emerald, amber, red)
+                        # inline; these put the charte's on it: sage paid, orange-100 to pay,
+                        # coral overdue, neutral closed.
+                        cellStyle:
+                          - { when: { eq: paid }, className: '[&_[data-component-type=badge]]:bg-sage! [&_[data-component-type=badge]]:text-navy-700! [&_[data-component-type=badge]]:border-sage!' }
+                          - { when: { in: [upcoming, partially_paid, incomplete] }, className: '[&_[data-component-type=badge]]:bg-orange-100! [&_[data-component-type=badge]]:text-navy! [&_[data-component-type=badge]]:border-amber!' }
+                          - { when: { eq: late }, className: '[&_[data-component-type=badge]]:bg-coral-red/15! [&_[data-component-type=badge]]:text-navy! [&_[data-component-type=badge]]:border-coral-red!' }
+                          - { when: { in: [cancelled, partially_cancelled, credit_note, archived] }, className: '[&_[data-component-type=badge]]:bg-navy-100! [&_[data-component-type=badge]]:text-navy! [&_[data-component-type=badge]]:border-navy-200!' }
                         valueLabels:
                           paid: $t:portal.status.paid
                           partially_paid: $t:portal.status.partially_paid
@@ -229,8 +277,8 @@ components:
               - type: flex
                 props: { className: 'flex flex-wrap gap-3' }
                 children:
-                  - { type: link, content: $t:member.home.start.slack, props: { href: $t:member.slack.invite, target: _blank, rel: noopener, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
-                  - { type: link, content: $t:member.home.start.guide, props: { href: /espace-membre/guide, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
-                  - { type: link, content: $t:member.home.start.rooms, props: { href: /espace-membre/salles, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
-                  - { type: link, content: $t:member.home.start.mandate, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: in, value: [active, pending] }], exists: false } }, props: { href: /espace-membre/prelevement, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
-                  - { type: link, content: $t:member.home.start.idea, props: { href: $t:member.link.conseil, target: _blank, rel: noopener, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
+                  - { type: link, content: $t:member.home.start.slack, props: { href: $t:member.slack.invite, target: _blank, rel: noopener, className: 'inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 shadow-sm hover:bg-navy-100 hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors after:content-[''→''] after:transition-transform hover:after:translate-x-0.5' } }
+                  - { type: link, content: $t:member.home.start.guide, props: { href: /espace-membre/guide, className: 'inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 shadow-sm hover:bg-navy-100 hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors after:content-[''→''] after:transition-transform hover:after:translate-x-0.5' } }
+                  - { type: link, content: $t:member.home.start.rooms, props: { href: /espace-membre/salles, className: 'inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 shadow-sm hover:bg-navy-100 hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors after:content-[''→''] after:transition-transform hover:after:translate-x-0.5' } }
+                  - { type: link, content: $t:member.home.start.mandate, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: in, value: [active, pending] }], exists: false } }, props: { href: /espace-membre/prelevement, className: 'inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 shadow-sm hover:bg-navy-100 hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors after:content-[''→''] after:transition-transform hover:after:translate-x-0.5' } }
+                  - { type: link, content: $t:member.home.start.idea, props: { href: $t:member.link.conseil, target: _blank, rel: noopener, className: 'inline-flex items-center gap-2 min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 shadow-sm hover:bg-navy-100 hover:border-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors after:content-[''→''] after:transition-transform hover:after:translate-x-0.5' } }
