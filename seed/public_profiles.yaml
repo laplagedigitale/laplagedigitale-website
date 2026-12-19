@@ -25,6 +25,7 @@ records:
     - bureau
     - coworker-fixe
     testimonial: Je suis arrivée pour un bureau, je suis restée pour les gens. Le Conseil de la Plage du jeudi est devenu mon rendez-vous du mois.
+    linkedin_url: https://www.linkedin.com/in/example-camille
     visible: true
     hidden_by_admin: false
     approved: true
@@ -55,6 +56,7 @@ records:
     - membre-ca
     - coworker-fixe
     testimonial: Ici, un voisin de bureau peut devenir un client, un associé ou un ami. Souvent les trois.
+    linkedin_url: https://www.linkedin.com/in/example-ines
     visible: true
     hidden_by_admin: false
     approved: true
@@ -82,6 +84,8 @@ records:
     - coworker-nomade
     - benevole
     testimonial: L'accès 24 h/24 colle à mes horaires de freelance, et il y a toujours quelqu'un pour relire une ligne de code.
+    linkedin_url: https://www.linkedin.com/in/example-lea
+    github_url: https://github.com/example-lea
     visible: true
     hidden_by_admin: false
     approved: true

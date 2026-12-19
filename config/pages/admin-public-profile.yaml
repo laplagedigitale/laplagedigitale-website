@@ -63,6 +63,10 @@ components:
                       - { type: record-field, props: { field: roles, className: 'text-navy' } }
                       - { type: text, element: span, content: Site, props: { className: 'text-text-muted' } }
                       - { type: record-field, props: { field: website, className: 'text-navy' } }
+                      - { type: text, element: span, content: LinkedIn, props: { className: 'text-text-muted' } }
+                      - { type: record-field, props: { field: linkedin_url, className: 'text-navy break-all' } }
+                      - { type: text, element: span, content: GitHub, props: { className: 'text-text-muted' } }
+                      - { type: record-field, props: { field: github_url, className: 'text-navy break-all' } }
                       - { type: text, element: span, content: Affiché par le membre, props: { className: 'text-text-muted' } }
                       - { type: record-field, format: yes-no, props: { field: visible, className: 'text-navy' } }
                       - { type: text, element: span, content: Témoignage, props: { className: 'text-text-muted' } }

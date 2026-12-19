@@ -72,4 +72,9 @@ components:
                       - { type: text, element: p, content: $record.title, props: { className: 'text-sm text-text' } }
                       - { type: text, element: p, content: $record.company, props: { className: 'text-sm text-text-muted' } }
                       - { type: record-field, props: { field: roles, className: 'flex flex-wrap gap-1 text-xs pt-1' } }
-                      - { type: link, content: $record.website, visibility: { record: { field: website, isNotEmpty: true } }, props: { href: $record.website, target: _blank, rel: noopener, className: 'block truncate text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
+                      - type: flex
+                        props: { className: 'flex flex-wrap gap-x-3 gap-y-1 pt-1 text-sm empty:hidden' }
+                        children:
+                          - { type: link, content: $t:profile.link.website, visibility: { record: { field: website, isNotEmpty: true } }, props: { href: $record.website, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                          - { type: link, content: LinkedIn, visibility: { record: { field: linkedin_url, isNotEmpty: true } }, props: { href: $record.linkedin_url, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                          - { type: link, content: GitHub, visibility: { record: { field: github_url, isNotEmpty: true } }, props: { href: $record.github_url, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }

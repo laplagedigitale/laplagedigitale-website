@@ -1775,11 +1775,20 @@ PUBLIC_PROFILES = {
 }
 
 
+# Fictional networks for a few of them (example handles, never real people).
+PROFILE_LINKS = {
+    "camille": ("https://www.linkedin.com/in/example-camille", None),
+    "ines": ("https://www.linkedin.com/in/example-ines", None),
+    "lea": ("https://www.linkedin.com/in/example-lea", "https://github.com/example-lea"),
+}
+
+
 def build_public_profiles():
     for key, name, email, *_ in MEMBERS:
         title, roles, quote, visible, hidden, order = PUBLIC_PROFILES.get(key, (None, [], None, False, False, 100))
+        linkedin, github = PROFILE_LINKS.get(key, (None, None))
         rec("public_profiles", key, member=ref("members", key), member_email=email, display_name=name,
-            title=title, roles=roles or None, testimonial=quote, visible=visible, hidden_by_admin=hidden,
+            title=title, roles=roles or None, testimonial=quote, linkedin_url=linkedin, github_url=github, visible=visible, hidden_by_admin=hidden,
             approved=visible and key != "nora", sort_order=order, source="app",
             # what public-profile-rank writes
             role_rank=1 if "bureau" in roles else 2 if "membre-ca" in roles else 3 if "salarie" in roles else 4)

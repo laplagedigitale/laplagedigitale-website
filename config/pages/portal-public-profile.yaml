@@ -104,6 +104,8 @@ components:
                       - { field: title, label: $t:profile.field.title, description: $t:profile.portal.title.help, maxLength: 80, placeholder: $t:profile.portal.title.placeholder }
                       - { field: company, label: $t:profile.field.company, maxLength: 80 }
                       - { field: website, label: $t:profile.field.website, placeholder: 'https://' }
+                      - { field: linkedin_url, label: $t:profile.field.linkedin, placeholder: 'https://www.linkedin.com/in/…' }
+                      - { field: github_url, label: $t:profile.field.github, placeholder: 'https://github.com/…' }
                       - { field: testimonial, control: textarea, label: $t:profile.field.testimonial, description: $t:profile.portal.testimonial.help, maxLength: 600 }
 
               # What a visitor sees, from the saved row (save to refresh it).
@@ -132,6 +134,12 @@ components:
                           - { type: text, element: p, content: $record.display_name, props: { className: 'text-lg font-bold text-navy' } }
                           - { type: text, element: p, content: $record.title, props: { className: 'text-sm text-text' } }
                           - { type: record-field, props: { field: roles, className: 'flex flex-wrap justify-center gap-1 text-xs' } }
+                          - type: flex
+                            props: { className: 'flex flex-wrap justify-center gap-x-4 gap-y-1 text-sm empty:hidden' }
+                            children:
+                              - { type: link, content: $t:profile.link.website, visibility: { record: { field: website, isNotEmpty: true } }, props: { href: $record.website, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-magenta underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                              - { type: link, content: LinkedIn, visibility: { record: { field: linkedin_url, isNotEmpty: true } }, props: { href: $record.linkedin_url, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-magenta underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                              - { type: link, content: GitHub, visibility: { record: { field: github_url, isNotEmpty: true } }, props: { href: $record.github_url, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-magenta underline-offset-4 hover:text-navy hover:decoration-navy' } }
                           - { type: text, element: blockquote, content: $record.testimonial, props: { className: 'text-sm italic text-text whitespace-pre-line border-l-4 border-magenta pl-3 text-left' } }
                   - { type: text, element: p, content: $t:profile.portal.preview.note, props: { className: 'text-xs text-text-muted' } }
                   - { type: link, content: $t:profile.portal.see, props: { href: $t:href.community, target: _blank, rel: noopener, className: 'inline-block text-sm font-semibold text-navy underline decoration-magenta underline-offset-4 hover:decoration-navy' } }

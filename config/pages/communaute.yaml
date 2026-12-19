@@ -136,6 +136,12 @@ components:
                     props:
                       className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text-muted"
                   - { type: record-field, props: { field: roles, className: 'flex flex-wrap justify-center gap-1 text-xs mt-2' } }
+                  - type: flex
+                    props: { className: 'flex flex-wrap justify-center gap-x-4 gap-y-1 mt-auto pt-3 [font-size:var(--text-bodySmall)] empty:hidden' }
+                    children:
+                      - { type: link, content: $t:profile.link.website, visibility: { record: { field: website, isNotEmpty: true } }, props: { href: $record.website, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-magenta underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                      - { type: link, content: LinkedIn, visibility: { record: { field: linkedin_url, isNotEmpty: true } }, props: { href: $record.linkedin_url, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-magenta underline-offset-4 hover:text-navy hover:decoration-navy' } }
+                      - { type: link, content: GitHub, visibility: { record: { field: github_url, isNotEmpty: true } }, props: { href: $record.github_url, target: _blank, rel: 'noopener noreferrer', className: 'font-semibold text-navy underline decoration-magenta underline-offset-4 hover:text-navy hover:decoration-navy' } }
 
   # Their words: hidden altogether while nobody wrote one.
   - type: container

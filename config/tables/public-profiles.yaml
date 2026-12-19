@@ -82,6 +82,10 @@ fields:
   # an admin has read it. A member's edit does not reset it (they keep their
   # page current); « Masqué par l'équipe » takes a published profile back off.
   - { id: 17, name: approved, label: Validé par l'équipe, type: checkbox, default: false }
+  # The member's networks, shown beside `website` as links. Full URLs
+  # (https://www.linkedin.com/in/…, https://github.com/…): a `url` field.
+  - { id: 18, name: linkedin_url, label: $t:profile.field.linkedin, type: url }
+  - { id: 19, name: github_url, label: $t:profile.field.github, type: url }
 permissions:
   read: [coworker, admin]
   # Rows are filed by the automations (as the system) or by an admin.
@@ -96,6 +100,8 @@ permissions:
     - { field: title, read: all, write: [coworker, admin] }
     - { field: company, read: all, write: [coworker, admin] }
     - { field: website, read: all, write: [coworker, admin] }
+    - { field: linkedin_url, read: all, write: [coworker, admin] }
+    - { field: github_url, read: all, write: [coworker, admin] }
     # Bureau, CA, salarié·e rank a profile first on a public page: the team
     # sets them, never the member.
     - { field: roles, read: all, write: [admin] }
@@ -136,7 +142,7 @@ rowLevelPermissions:
 views:
   - id: annuaire
     name: Annuaire public
-    fields: [display_name, photo, title, company, website, roles, testimonial, role_rank]
+    fields: [display_name, photo, title, company, website, linkedin_url, github_url, roles, testimonial, role_rank]
     filters:
       and:
         - { field: visible, operator: equals, value: true }
