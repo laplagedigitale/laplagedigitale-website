@@ -1,0 +1,37 @@
+# Automation: public-profile-rank — writes a public profile's `role_rank` from
+# its `roles`: 1 Bureau, 2 CA, 3 salarié·e, 4 everyone else. The Communauté
+# page, the members' directory and the admin list sort on it.
+#
+# It replaces a formula PostgreSQL refused (a generated column may not cast the
+# multi-select to text). The trigger watches `roles` only, so its own write
+# starts nothing; it writes only when the rank changes.
+name: public-profile-rank
+trigger:
+  type: record
+  table: public_profiles
+  events: [create, update]
+  watchFields: [roles]
+actions:
+  - name: rank
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        id: '{{trigger.data.record.id}}'
+        roles: '{{trigger.data.record.roles}}'
+        rank: '{{trigger.data.record.role_rank}}'
+      code: |
+        async function execute(context) {
+          const id = String(context.inputData.id)
+          const raw: unknown = context.inputData.roles
+          let roles: string[] = []
+          if (Array.isArray(raw)) roles = raw.map(String)
+          else {
+            const s = String(raw ?? '').trim()
+            try { const v = JSON.parse(s); if (Array.isArray(v)) roles = v.map(String) } catch { roles = s.split(/[,;]/).map((x) => x.trim()) }
+          }
+          const rank = roles.includes('bureau') ? 1 : roles.includes('membre-ca') ? 2 : roles.includes('salarie') ? 3 : 4
+          if (Number(context.inputData.rank) === rank) return { outcome: 'unchanged', rank }
+          await context.actions.record.update({ table: 'public_profiles', id, data: { role_rank: rank } })
+          return { outcome: 'written', rank }
+        }

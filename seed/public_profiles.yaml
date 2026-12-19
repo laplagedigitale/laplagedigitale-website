@@ -13,6 +13,7 @@ records:
     hidden_by_admin: false
     sort_order: 10
     source: app
+    role_rank: 3
 - key: camille
   fields:
     member: '@members.camille'
@@ -27,6 +28,7 @@ records:
     hidden_by_admin: false
     sort_order: 10
     source: app
+    role_rank: 1
 - key: hugo
   fields:
     member: '@members.hugo'
@@ -39,6 +41,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: ines
   fields:
     member: '@members.ines'
@@ -53,6 +56,7 @@ records:
     hidden_by_admin: false
     sort_order: 20
     source: app
+    role_rank: 2
 - key: julien
   fields:
     member: '@members.julien'
@@ -62,6 +66,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: lea
   fields:
     member: '@members.lea'
@@ -76,6 +81,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: mehdi
   fields:
     member: '@members.mehdi'
@@ -85,6 +91,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: sarah
   fields:
     member: '@members.sarah'
@@ -98,6 +105,7 @@ records:
     hidden_by_admin: true
     sort_order: 100
     source: app
+    role_rank: 4
 - key: nora
   fields:
     member: '@members.nora'
@@ -110,6 +118,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: theo
   fields:
     member: '@members.theo'
@@ -119,6 +128,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: anais
   fields:
     member: '@members.anais'
@@ -128,6 +138,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: paul
   fields:
     member: '@members.paul'
@@ -137,6 +148,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: ecotech
   fields:
     member: '@members.ecotech'
@@ -146,6 +158,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: solenne
   fields:
     member: '@members.solenne'
@@ -155,6 +168,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: marc
   fields:
     member: '@members.marc'
@@ -164,6 +178,7 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4
 - key: yasmine
   fields:
     member: '@members.yasmine'
@@ -173,3 +188,4 @@ records:
     hidden_by_admin: false
     sort_order: 100
     source: app
+    role_rank: 4

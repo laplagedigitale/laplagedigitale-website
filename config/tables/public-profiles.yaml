@@ -61,15 +61,11 @@ fields:
   - { id: 11, name: hidden_by_admin, label: Masqué par l'équipe, type: checkbox, default: false }
   # Lower first, inside a rank. Left at 100 unless an admin orders the page.
   - { id: 12, name: sort_order, label: Ordre, type: integer, default: 100 }
-  # The Bureau first, then the CA, then the salarié·es, then everyone. Computed
-  # from the multi-select as text (a JSON array on SQLite, an array on
-  # PostgreSQL), so `strpos` reads it the same on both.
-  - id: 13
-    name: role_rank
-    label: Rang
-    type: formula
-    formula: "IF(strpos(CAST(roles AS TEXT), 'bureau') > 0, 1, IF(strpos(CAST(roles AS TEXT), 'membre-ca') > 0, 2, IF(strpos(CAST(roles AS TEXT), 'salarie') > 0, 3, 4)))"
-    resultType: integer
+  # The Bureau first, then the CA, then the salarié·es, then everyone.
+  # Written by public-profile-rank from `roles` — not a formula: PostgreSQL
+  # refuses a generated column that casts the multi-select to text (« generation
+  # expression is not immutable »), which crashed the 2026-12-19 deploy.
+  - { id: 13, name: role_rank, label: Rang, type: integer, default: 4 }
   # Where the row came from: created for a member by the app, or imported from
   # the Tally trombinoscope.
   - id: 14
@@ -98,7 +94,7 @@ permissions:
     - { field: website, read: all, write: [coworker, admin] }
     - { field: roles, read: all, write: [coworker, admin] }
     - { field: testimonial, read: all, write: [coworker, admin] }
-    - { field: role_rank, read: all }
+    - { field: role_rank, read: all, write: [admin] }
     - { field: visible, read: [coworker, admin], write: [coworker, admin] }
     - { field: hidden_by_admin, read: [coworker, admin], write: [admin] }
     - { field: sort_order, read: [admin], write: [admin] }
