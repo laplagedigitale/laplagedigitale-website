@@ -1620,6 +1620,30 @@ def build_events():
             room=ref("rooms", room) if room else None, organiser=e.get("organiser"), kind=e["kind"],
             audience=e["audience"], summary=e.get("summary"), description=e.get("description"),
             registration_url=e.get("url"), published=bool(e.get("published")), source="slack", event_key=e["key"])
+# ─── public profiles (page Communauté) ──────────────────────────────────────
+# One per member, as public-profile-on-member files them; a few switched on.
+# key: (title, roles, testimonial, visible, hidden_by_admin, sort_order)
+PUBLIC_PROFILES = {
+    "admin": ("Coordination du lieu", ["salarie", "coworker-fixe"], None, True, False, 10),
+    "camille": ("Photographe et directrice artistique", ["bureau", "coworker-fixe"],
+                "Je suis arrivée pour un bureau, je suis restée pour les gens. Le Conseil de la Plage du jeudi est devenu mon rendez-vous du mois.", True, False, 10),
+    "ines": ("Designer UX chez Verso Studio", ["membre-ca", "coworker-fixe"],
+             "Ici, un voisin de bureau peut devenir un client, un associé ou un ami. Souvent les trois.", True, False, 20),
+    "lea": ("Développeuse web indépendante", ["coworker-nomade", "benevole"],
+            "L'accès 24 h/24 colle à mes horaires de freelance, et il y a toujours quelqu'un pour relire une ligne de code.", True, False, 100),
+    "nora": ("Traductrice technique", ["flexeur"], None, True, False, 100),
+    "sarah": ("Illustratrice", ["coworker-nomade"], "Le meilleur café de la Krutenau, et des Mardis gourmands qui tiennent leurs promesses.", True, True, 100),
+    "hugo": ("Consultant data", ["coworker-fixe"], None, False, False, 100),
+    "theo": (None, [], None, False, False, 100),
+}
+
+
+def build_public_profiles():
+    for key, name, email, *_ in MEMBERS:
+        title, roles, quote, visible, hidden, order = PUBLIC_PROFILES.get(key, (None, [], None, False, False, 100))
+        rec("public_profiles", key, member=ref("members", key), member_email=email, display_name=name,
+            title=title, roles=roles or None, testimonial=quote, visible=visible, hidden_by_admin=hidden,
+            sort_order=order, source="app")
 
 
 def main():
@@ -1636,6 +1660,7 @@ def main():
     build_deadlines()
     build_governance()
     build_events()
+    build_public_profiles()
     build_transactions()
     emit_treasury_static()
     build_scenarios()

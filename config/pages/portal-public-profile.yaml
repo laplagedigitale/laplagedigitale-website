@@ -1,0 +1,120 @@
+# Page: portal-public-profile — « Mon profil public »: the coworker writes what
+# the public page Communauté (/fr/communaute) shows of them — photo, name,
+# what they do, their roles at La Plage, a testimonial — and decides whether
+# it is shown at all (`visible`, off until they switch it on).
+#
+# The row exists before the coworker comes here: public-profile-on-member files
+# one for each new members row, and public-profiles-import ({"backfill":
+# "true"}) for the members filed before this page. No row (an account with no
+# members row) → the list's empty message says to write to the team.
+#
+# The form updates through the table's rules: the row-level write rule keeps a
+# coworker to their own row, and `hidden_by_admin` / `sort_order` are not
+# theirs to write. A save button, not auto-save: the form holds a multi-select
+# (`roles`), which saves in a loop on 0.48.2 when auto-saved.
+#
+# Every block filters on $currentUser.email on top of the row rule: a coworker
+# may also read the profiles others made public, and an admin bypasses row
+# rules — without the filter either would bind someone else's row.
+name: portal-public-profile
+path: /espace-membre/profil-public
+access: { require: [coworker, admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "Mon profil public — Espace Membre"
+  description: "Ce que la page Communauté montre de toi."
+  noindex: true
+# The signed-in member's own row: the sidebar's formule gates read it.
+dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
+sitemap: false
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: espace-membre-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - type: container
+            children:
+              - { type: text, element: h1, content: $t:profile.portal.title, props: { className: 'text-3xl font-bold text-navy' } }
+              - { type: text, element: p, content: $t:profile.portal.intro, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+
+          # Shown only while the team has hidden the profile.
+          - type: list
+            dataSource:
+              table: public_profiles
+              filter:
+                - { field: member_email, operator: eq, value: $currentUser.email }
+                - { field: hidden_by_admin, operator: eq, value: true }
+              limit: 1
+            props:
+              className: 'text-sm text-navy max-w-2xl [&_li]:rounded-tile [&_li]:border [&_li]:border-amber [&_li]:bg-orange-100 [&_li]:px-4 [&_li]:py-3'
+            listDisplay:
+              hideWhenEmpty: true
+              itemTemplate:
+                title: $t:profile.portal.hidden
+
+          - type: grid
+            props:
+              className: 'grid grid-cols-1 xl:grid-cols-3 gap-6 items-start'
+            children:
+              - type: card
+                props:
+                  className: 'xl:col-span-2 p-4 sm:p-6 space-y-4'
+                children:
+                  - { type: text, element: h2, content: $t:profile.portal.form.title, props: { className: 'text-xl font-semibold text-navy' } }
+                  # The coworker's own profile, never another one.
+                  - type: form
+                    dataSource:
+                      table: public_profiles
+                      mode: single
+                      filter:
+                        - { field: member_email, operator: eq, value: $currentUser.email }
+                    showHeader: false
+                    autoSave: { saveMode: manual }
+                    action: { type: crud, operation: update, table: public_profiles }
+                    fields:
+                      - { field: visible, control: switch, label: $t:profile.portal.visible, description: $t:profile.portal.visible.help }
+                      - { field: display_name, label: $t:profile.field.display_name, description: $t:profile.portal.display_name.help, maxLength: 60 }
+                      - { field: photo, label: $t:profile.field.photo, description: $t:profile.portal.photo.help }
+                      - { field: title, label: $t:profile.field.title, description: $t:profile.portal.title.help, maxLength: 80, placeholder: $t:profile.portal.title.placeholder }
+                      - { field: company, label: $t:profile.field.company, maxLength: 80 }
+                      - { field: website, label: $t:profile.field.website, placeholder: 'https://' }
+                      - { field: roles, label: $t:profile.field.roles, description: $t:profile.portal.roles.help }
+                      - { field: testimonial, control: textarea, label: $t:profile.field.testimonial, description: $t:profile.portal.testimonial.help, maxLength: 600 }
+
+              # What a visitor sees, from the saved row (save to refresh it).
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-4 bg-magenta-100'
+                children:
+                  - { type: text, element: h2, content: $t:profile.portal.preview, props: { className: 'text-lg font-semibold text-navy' } }
+                  - type: list
+                    dataSource:
+                      table: public_profiles
+                      filter:
+                        - { field: member_email, operator: eq, value: $currentUser.email }
+                      limit: 1
+                    props:
+                      className: 'list-none p-0 m-0'
+                    # No row yet: say what to do rather than draw an empty card.
+                    listDisplay:
+                      emptyMessage: $t:profile.portal.none
+                    children:
+                      - type: container
+                        props:
+                          className: 'rounded-panel bg-surface p-5 shadow-sm space-y-3 text-center'
+                        children:
+                          - { type: avatar, src: $record.photo, label: $record.display_name, size: lg, props: { className: 'mx-auto size-24 [&_[data-avatar-initials]]:text-2xl [&_[data-avatar-initials]]:font-bold [&_[data-avatar-initials]]:text-navy' } }
+                          - { type: text, element: p, content: $record.display_name, props: { className: 'text-lg font-bold text-navy' } }
+                          - { type: text, element: p, content: $record.title, props: { className: 'text-sm text-text' } }
+                          - { type: record-field, props: { field: roles, className: 'flex flex-wrap justify-center gap-1 text-xs' } }
+                          - { type: text, element: blockquote, content: $record.testimonial, props: { className: 'text-sm italic text-text whitespace-pre-line border-l-4 border-magenta pl-3 text-left' } }
+                  - { type: text, element: p, content: $t:profile.portal.preview.note, props: { className: 'text-xs text-text-muted' } }
+                  - { type: link, content: $t:profile.portal.see, props: { href: $t:href.community, target: _blank, rel: noopener, className: 'inline-block text-sm font-semibold text-navy underline decoration-magenta underline-offset-4 hover:decoration-navy' } }

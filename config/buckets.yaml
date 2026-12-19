@@ -18,3 +18,15 @@
     upload: [admin]
     download: [admin]
     delete: [admin]
+# Communauté: the members' photos on their public profile. Public, because the
+# page Communauté shows them to every visitor; a coworker uploads their own
+# from /espace-membre/profil-public (the table's row rule keeps them to their
+# own profile).
+- name: public-profiles
+  public: true
+  maxFileSize: 3145728
+  allowedMimeTypes: [image/jpeg, image/png, image/webp]
+  permissions:
+    upload: [coworker, admin]
+    download: all
+    delete: [admin]

@@ -17,6 +17,7 @@ PAGES = [  # file, French address, English address
     ("tiers-lieu", "/fr/tiers-lieu", "/en/third-place"),
     ("infos-pratiques", "/fr/infos-pratiques", "/en/practical-info"),
     ("flex", "/fr/flex", "/en/flex"),
+    ("communaute", "/fr/communaute", "/en/community"),
 ]
 SKIP = re.compile(r"\.(alt|aria|ariaLabel|imageAlt|eyebrow)$|^nav\.|\.meta\.|^href\.")
 
@@ -58,7 +59,7 @@ def render(lang):
     for page, fr, en in PAGES:
         url = ORIGIN + (fr if lang == "fr" else en)
         title = d.get({"home": "accueil", "formules-et-tarifs": "tarifs", "tiers-lieu": "tierslieu",
-                       "infos-pratiques": "infos", "flex": "flex"}[page] + ".meta.title", page)
+                       "infos-pratiques": "infos", "flex": "flex", "communaute": "community"}[page] + ".meta.title", page)
         out += [f"## {title}", "", f"Source: {url}", ""]
         seen = set()
         for tag, key in blocks(page):

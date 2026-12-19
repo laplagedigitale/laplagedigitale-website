@@ -85,6 +85,11 @@ children:
                           href: $t:href.events
                           className: "text-navy-100 hover:text-white underline-offset-4 hover:underline"
                       - type: link
+                        content: $t:community.nav
+                        props:
+                          href: $t:href.community
+                          className: "text-navy-100 hover:text-white underline-offset-4 hover:underline"
+                      - type: link
                         content: $t:nav.infos
                         props:
                           href: $t:href.contact

@@ -1,0 +1,157 @@
+# Table: public_profiles — what a member chooses to show of themselves on the
+# public page Communauté (/fr/communaute): photo, name, what they do, their
+# roles at La Plage and a testimonial. Replaces the Tally « trombinoscope »
+# form (November 2026).
+#
+# One row per member, kept apart from `members` on purpose: `members` is the
+# private Pennylane mirror and must never be readable by a visitor. The row is
+# created by the system, never by the coworker: public-profile-on-member files
+# one for each new members row, public-profiles-import (manual, admin) for
+# every member who has none yet and from a Tally export.
+#
+# Who reads and writes what:
+#   - a coworker edits only their own row (member_email = their login
+#     e-mail), on /espace-membre/profil-public, and decides whether it is
+#     shown (`visible`, off by default). They may read every row (see the
+#     row-level rules below): every page filters on their own e-mail;
+#   - a visitor reads the public fields of the rows that are `visible` and not
+#     `hidden_by_admin`, through the public view `annuaire` only (the table's
+#     own `read` admits no visitor);
+#   - an admin reads and writes everything. Moderation is `hidden_by_admin`
+#     (the profile leaves the public page whatever the member chose) and
+#     `sort_order`, both admin-only fields.
+#
+# member_email is the copy the row-level rules read: a rule through the
+# relationship (member.email) fails on list reads. member-email-sync rewrites
+# it when a member changes their sign-in e-mail.
+id: 44
+name: public_profiles
+description: "Members' public profiles (photo, title, roles at La Plage, testimonial) and whether each one is shown on the public Communauté page."
+fields:
+  - { id: 1, name: member_email, label: E-mail du membre, type: email, required: true, unique: true }
+  - { id: 2, name: member, label: Membre, type: relationship, relatedTable: members, relationType: many-to-one, displayField: email, onDelete: cascade }
+  - { id: 3, name: display_name, label: $t:profile.field.display_name, type: single-line-text }
+  # Public bucket: the photo is served to every visitor once the profile is
+  # shown, so nothing private belongs in it.
+  - id: 4
+    name: photo
+    label: $t:profile.field.photo
+    type: single-attachment
+    bucket: public-profiles
+    allowedFileTypes: [image/jpeg, image/png, image/webp]
+    maxFileSize: 3145728
+  - { id: 5, name: title, label: $t:profile.field.title, type: single-line-text }
+  - { id: 6, name: company, label: $t:profile.field.company, type: single-line-text }
+  - { id: 7, name: website, label: $t:profile.field.website, type: url }
+  - id: 8
+    name: roles
+    label: $t:profile.field.roles
+    type: multi-select
+    options:
+      - { value: bureau, label: $t:profile.role.bureau, color: '#1e2a78' }
+      - { value: membre-ca, label: $t:profile.role.membre-ca, color: '#c2185b' }
+      - { value: salarie, label: $t:profile.role.salarie, color: '#0f766e' }
+      - { value: coworker-fixe, label: $t:profile.role.coworker-fixe, color: '#2563eb' }
+      - { value: coworker-nomade, label: $t:profile.role.coworker-nomade, color: '#38bdf8' }
+      - { value: flexeur, label: $t:profile.role.flexeur, color: '#f59e0b' }
+      - { value: benevole, label: $t:profile.role.benevole, color: '#7c9a6d' }
+  # Plain text, line breaks kept. The form caps it at 600 characters.
+  - { id: 9, name: testimonial, label: $t:profile.field.testimonial, type: long-text }
+  - { id: 10, name: visible, label: $t:profile.field.visible, type: checkbox, default: false }
+  - { id: 11, name: hidden_by_admin, label: Masqué par l'équipe, type: checkbox, default: false }
+  # Lower first, inside a rank. Left at 100 unless an admin orders the page.
+  - { id: 12, name: sort_order, label: Ordre, type: integer, default: 100 }
+  # The Bureau first, then the CA, then the salarié·es, then everyone. Computed
+  # from the multi-select as text (a JSON array on SQLite, an array on
+  # PostgreSQL), so `strpos` reads it the same on both.
+  - id: 13
+    name: role_rank
+    label: Rang
+    type: formula
+    formula: "IF(strpos(CAST(roles AS TEXT), 'bureau') > 0, 1, IF(strpos(CAST(roles AS TEXT), 'membre-ca') > 0, 2, IF(strpos(CAST(roles AS TEXT), 'salarie') > 0, 3, 4)))"
+    resultType: integer
+  # Where the row came from: created for a member by the app, or imported from
+  # the Tally trombinoscope.
+  - id: 14
+    name: source
+    label: Source
+    type: single-select
+    default: app
+    options:
+      - { value: app, label: Application }
+      - { value: tally, label: Tally (import) }
+  - { id: 15, name: created_at, type: created-at }
+  - { id: 16, name: updated_at, type: updated-at }
+permissions:
+  read: [coworker, admin]
+  # Rows are filed by the automations (as the system) or by an admin.
+  create: [admin]
+  update: [coworker, admin]
+  delete: [admin]
+  fields:
+    - { field: member_email, read: [coworker, admin], write: [admin] }
+    - { field: member, read: [admin], write: [admin] }
+    - { field: display_name, read: all, write: [coworker, admin] }
+    - { field: photo, read: all, write: [coworker, admin] }
+    - { field: title, read: all, write: [coworker, admin] }
+    - { field: company, read: all, write: [coworker, admin] }
+    - { field: website, read: all, write: [coworker, admin] }
+    - { field: roles, read: all, write: [coworker, admin] }
+    - { field: testimonial, read: all, write: [coworker, admin] }
+    - { field: role_rank, read: all }
+    - { field: visible, read: [coworker, admin], write: [coworker, admin] }
+    - { field: hidden_by_admin, read: [coworker, admin], write: [admin] }
+    - { field: sort_order, read: [admin], write: [admin] }
+    - { field: source, read: [admin], write: [admin] }
+    - { field: created_at, read: [admin] }
+    - { field: updated_at, read: [coworker, admin] }
+# Read: a row its member made public and the team did not hide. The rule
+# names no one, which is what lets the public views serve it to a visitor: a
+# rule naming $currentUser (even in one branch of an `or`) keeps no row for a
+# visitor, so « own row OR public » is not possible. Coworkers are exempt, so
+# they read every profile — their own private one included, which is what
+# their page needs; the trade-off is that a coworker could list the other
+# members' private profiles and e-mails through the API (no page shows them).
+# Write: their own row only.
+rowLevelPermissions:
+  read:
+    when:
+      logic: and
+      conditions:
+        - { field: visible, operator: eq, value: true }
+        - { field: hidden_by_admin, operator: eq, value: false }
+    exemptRoles: [coworker]
+  write:
+    when:
+      field: member_email
+      operator: eq
+      value: { kind: currentUser, path: { kind: scalar, name: email } }
+# The public page reads through this view: visible, not hidden, public fields
+# only. The Bureau first, then the CA, the salarié·es, everyone else; inside a
+# rank, the admin's order, then the name.
+views:
+  - id: annuaire
+    name: Annuaire public
+    fields: [display_name, photo, title, company, website, roles, testimonial, role_rank]
+    filters:
+      and:
+        - { field: visible, operator: equals, value: true }
+        - { field: hidden_by_admin, operator: equals, value: false }
+    sorts:
+      - { field: role_rank, direction: asc }
+      - { field: sort_order, direction: asc }
+      - { field: display_name, direction: asc }
+    permissions: { public: true }
+  # The testimonials: the same rows, those that wrote one.
+  - id: temoignages
+    name: Témoignages publics
+    fields: [display_name, photo, title, company, testimonial]
+    filters:
+      and:
+        - { field: visible, operator: equals, value: true }
+        - { field: hidden_by_admin, operator: equals, value: false }
+        - { field: testimonial, operator: isNotEmpty }
+    sorts:
+      - { field: sort_order, direction: asc }
+      - { field: updated_at, direction: desc }
+    permissions: { public: true }

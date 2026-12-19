@@ -1,0 +1,55 @@
+# Automation: public-profile-on-member — files a public profile for each new
+# members row (member-sign-up, flex-signup-validate, an admin), so a coworker
+# finds their profile ready on /espace-membre/profil-public. The profile starts
+# private (`visible` off) with the member's name: nothing reaches the public
+# page until the member switches it on.
+#
+# The coworker cannot create the row themselves: public_profiles' `create` is
+# admin only, and a run started by a record event writes as the system. A
+# member who already has a profile (imported from Tally, or a members row
+# re-created after a deletion) keeps it: the run only links it.
+# Members filed before this automation get theirs from public-profiles-import
+# ({"backfill": "true"}).
+name: public-profile-on-member
+trigger:
+  type: record
+  table: members
+  events: [create]
+actions:
+  - name: existing
+    type: record
+    operator: list
+    props:
+      table: public_profiles
+      filter:
+        conditions:
+          - { field: member_email, operator: equals, value: '{{trigger.data.record.email}}' }
+      limit: 1
+  - name: file
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        id: '{{trigger.data.record.id}}'
+        email: '{{trigger.data.record.email}}'
+        name: '{{trigger.data.record.name}}'
+        existing: '{{steps.existing.records}}'
+      code: |
+        async function execute(context) {
+          const email = String(context.inputData.email ?? '').trim().toLowerCase()
+          const memberId = String(context.inputData.id ?? '')
+          if (!email || !memberId) return { created: false, reason: 'no e-mail on the members row' }
+          const rows: any[] = Array.isArray(context.inputData.existing) ? context.inputData.existing : []
+          if (rows.length > 0) {
+            const row: any = rows[0]
+            await context.actions.record.update({ table: 'public_profiles', id: String(row.id), data: { member: memberId } })
+            return { created: false, linked: String(row.id) }
+          }
+          const name = String(context.inputData.name ?? '').trim()
+          await context.actions.record.create({
+            table: 'public_profiles',
+            data: { member: memberId, member_email: email, display_name: name || null, visible: false, source: 'app' },
+          })
+          context.log.info(`${email}: public profile filed`)
+          return { created: true }
+        }
