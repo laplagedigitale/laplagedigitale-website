@@ -1,7 +1,9 @@
 # Page: portal-formule — what the member's formules include, one card per formule
 # they hold (gated on members.formules), and how to change or end it. The
 # Fixe, Nomade and Flex cards reuse the pricing page's keys, so prices and
-# features never disagree between the two.
+# features never disagree between the two. Each offer card carries its colour
+# tab (Fixe navy, Nomade blue, Flex orange); the Flex check-in is the page's one
+# orange pill, « Écrire à La Plage » is navy.
 name: portal-formule
 path: /espace-membre/formule
 access: { require: [coworker, admin], redirectTo: /connexion }
@@ -41,7 +43,7 @@ components:
 
           - type: card
             visibility: { record: { field: formules, contains: fixe } }
-            props: { className: 'p-5 sm:p-6 space-y-3' }
+            props: { className: 'p-5 sm:p-6 space-y-3 overflow-hidden border-t-4 border-navy' }
             children:
               - { type: text, element: h2, content: $t:pricing.fixe.name, props: { className: 'text-xl font-semibold text-navy' } }
               - type: flex
@@ -69,7 +71,7 @@ components:
 
           - type: card
             visibility: { record: { field: formules, contains: nomade } }
-            props: { className: 'p-5 sm:p-6 space-y-3' }
+            props: { className: 'p-5 sm:p-6 space-y-3 overflow-hidden border-t-4 border-blue' }
             children:
               - { type: text, element: h2, content: $t:pricing.nomade.name, props: { className: 'text-xl font-semibold text-navy' } }
               - type: flex
@@ -92,7 +94,7 @@ components:
 
           - type: card
             visibility: { record: { field: formules, contains: flex } }
-            props: { className: 'p-5 sm:p-6 space-y-3' }
+            props: { className: 'p-5 sm:p-6 space-y-3 overflow-hidden border-t-4 border-orange' }
             children:
               - { type: text, element: h2, content: $t:pricing.flex.name, props: { className: 'text-xl font-semibold text-navy' } }
               - type: flex
@@ -112,7 +114,7 @@ components:
                   - { type: flex, props: { className: 'flex items-start gap-3' }, children: [{ type: icon, props: { name: check, size: 18, strokeWidth: 2.5, className: 'text-forest shrink-0 mt-0.5' } }, { type: text, element: span, content: $t:pricing.flex.f5, props: { className: 'text-sm text-navy' } }] }
                   - { type: flex, props: { className: 'flex items-start gap-3' }, children: [{ type: icon, props: { name: check, size: 18, strokeWidth: 2.5, className: 'text-forest shrink-0 mt-0.5' } }, { type: text, element: span, content: $t:pricing.flex.f6, props: { className: 'text-sm text-navy' } }] }
               - { type: text, element: p, content: $t:pricing.flex.info, props: { className: 'text-sm text-text-muted' } }
-              - { type: link, content: $t:member.home.flex.cta, props: { href: /espace-membre/presences, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 bg-orange hover:bg-orange-300 transition-colors' } }
+              - { type: link, content: $t:member.home.flex.cta, props: { href: /espace-membre/presences, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
 
           - type: card
             visibility: { record: { field: formules, contains: box } }
@@ -150,5 +152,5 @@ components:
             children:
               - { type: text, element: h2, content: $t:member.formule.change.title, props: { className: 'text-xl font-semibold text-navy' } }
               - { type: text, element: p, content: $t:member.formule.change.text, props: { className: 'text-sm text-navy' } }
-              - { type: link, content: $t:member.formule.change.cta, props: { href: $t:member.formule.change.href, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 bg-orange hover:bg-orange-300 transition-colors' } }
+              - { type: link, content: $t:member.formule.change.cta, props: { href: $t:member.formule.change.href, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-navy hover:bg-navy-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
               - { type: link, content: $t:member.formule.all, props: { href: $t:href.pricing, className: 'inline-block text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }

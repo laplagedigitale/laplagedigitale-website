@@ -21,6 +21,9 @@
 # checking in happens at the door, phone in hand, and a second drawer would
 # put two menu buttons side by side.
 #
+# Group labels are navy-300 (4.7:1 on sand): the engine's
+# sidebar-foreground/70 is 4.3:1, under AA.
+#
 # Since 0.38 a sidebar is a scroll area (flex-1, min-h-0, 48px kept under its
 # entries for a scroll fade): the short extra sidebars are lg:flex-none, or the
 # column squeezes them, and drop that padding.
@@ -44,7 +47,7 @@ children:
   - type: sidebar
     drawer: { below: lg, label: $t:portal.nav.menu }
     props:
-      className: 'lg:flex-none [&_a[aria-current=page]]:bg-surface [&_a[aria-current=page]]:font-semibold [&_a[aria-current=page]]:text-navy [&_a[aria-current=page]]:shadow-sm'
+      className: 'lg:flex-none [&_[data-slot=sidebar-group-label]]:text-navy-300 [&_a[aria-current=page]]:bg-surface [&_a[aria-current=page]]:font-semibold [&_a[aria-current=page]]:text-navy [&_a[aria-current=page]]:shadow-sm'
     groups:
       - label: $t:portal.nav.space
         items:
@@ -70,7 +73,7 @@ children:
   - type: sidebar
     visibility: { record: { field: formules, contains: flex } }
     props:
-      className: 'hidden lg:block lg:flex-none [&_[data-slot=sidebar-content]]:pb-0 lg:border-t lg:border-border lg:pt-4 [&_a[aria-current=page]]:bg-surface [&_a[aria-current=page]]:font-semibold [&_a[aria-current=page]]:text-navy [&_a[aria-current=page]]:shadow-sm'
+      className: 'hidden lg:block lg:flex-none [&_[data-slot=sidebar-content]]:pb-0 lg:border-t lg:border-border lg:pt-4 [&_[data-slot=sidebar-group-label]]:text-navy-300 [&_a[aria-current=page]]:bg-surface [&_a[aria-current=page]]:font-semibold [&_a[aria-current=page]]:text-navy [&_a[aria-current=page]]:shadow-sm'
     groups:
       - label: $t:member.nav.flex
         items:
@@ -82,7 +85,7 @@ children:
   - type: sidebar
     visibility: { roles: [admin] }
     props:
-      className: 'hidden lg:block lg:flex-none [&_[data-slot=sidebar-content]]:pb-0 lg:border-t lg:border-border lg:pt-4'
+      className: 'hidden lg:block lg:flex-none [&_[data-slot=sidebar-content]]:pb-0 lg:border-t lg:border-border lg:pt-4 [&_[data-slot=sidebar-group-label]]:text-navy-300'
     groups:
       - label: $t:admin.nav.group
         items:

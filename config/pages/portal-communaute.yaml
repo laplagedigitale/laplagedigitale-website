@@ -38,7 +38,7 @@ components:
             children:
               - { type: text, element: h2, content: $t:member.community.slack.title, props: { className: 'text-xl font-semibold text-navy' } }
               - { type: text, element: p, content: $t:member.community.slack.text, props: { className: 'text-sm text-navy' } }
-              - { type: link, content: $t:member.community.slack.join, props: { href: $t:member.slack.invite, target: _blank, rel: noopener, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 bg-orange hover:bg-orange-300 transition-colors' } }
+              - { type: link, content: $t:member.community.slack.join, props: { href: $t:member.slack.invite, target: _blank, rel: noopener, className: 'inline-flex items-center self-start px-5 py-2.5 rounded-full text-sm font-bold text-white hover:text-white bg-magenta hover:bg-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
               - { type: link, content: $t:member.community.slack.open, props: { href: $t:member.slack.workspace, target: _blank, rel: noopener, className: 'inline-block text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
 
           - type: grid
