@@ -467,6 +467,7 @@ automations:
   # Public profiles: one filed per new member; the backfill and the Tally
   # import (manual, dry run unless {"dryRun": "false"}).
   - $ref: ./config/automations/public-profile-on-member.yaml
+  - $ref: ./config/automations/public-profile-rank.yaml
   - $ref: ./config/automations/public-profiles-import.yaml
   # Monthly subscriptions with an active mandate → Compte Pro direct debit
   - $ref: ./config/automations/pennylane-direct-debit.yaml
