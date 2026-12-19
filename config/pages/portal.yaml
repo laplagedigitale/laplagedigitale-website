@@ -210,7 +210,12 @@ components:
                           - type: container
                             children:
                               - { type: text, element: p, content: $t:portal.invoices.status, props: { className: 'text-xs uppercase tracking-wide text-text-muted' } }
-                              - { type: record-field, props: { field: status, className: 'mt-1' } }
+                              # The status as a chip in the charte's colours (record-field prints
+                              # the bare word): one per status, each gated on the member's row.
+                              - { type: text, element: span, content: $t:portal.mandate.active, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: active }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-sage text-navy-700' } }
+                              - { type: text, element: span, content: $t:portal.mandate.pending, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: pending }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-orange-100 border border-amber text-navy' } }
+                              - { type: text, element: span, content: $t:portal.mandate.failed, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: failed }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-coral-red/15 border border-coral-red text-navy' } }
+                              - { type: text, element: span, content: $t:portal.mandate.ended, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: ended }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-navy-100 text-navy' } }
                           - type: container
                             children:
                               - { type: text, element: p, content: $t:portal.mandate.since, props: { className: 'text-xs uppercase tracking-wide text-text-muted' } }
@@ -227,5 +232,5 @@ components:
                   - { type: link, content: $t:member.home.start.slack, props: { href: $t:member.slack.invite, target: _blank, rel: noopener, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
                   - { type: link, content: $t:member.home.start.guide, props: { href: /espace-membre/guide, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
                   - { type: link, content: $t:member.home.start.rooms, props: { href: /espace-membre/salles, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
-                  - { type: link, content: $t:member.home.start.mandate, props: { href: /espace-membre/prelevement, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
+                  - { type: link, content: $t:member.home.start.mandate, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: in, value: [active, pending] }], exists: false } }, props: { href: /espace-membre/prelevement, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
                   - { type: link, content: $t:member.home.start.idea, props: { href: $t:member.link.conseil, target: _blank, rel: noopener, className: 'inline-flex items-center px-4 py-2 rounded-full text-sm font-semibold text-navy bg-blue-100 hover:bg-sand' } }
