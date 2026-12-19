@@ -15,7 +15,7 @@ description: >-
   Arguments, all optional strings: day ("YYYY-MM-DD", default today), from and to ("HH:MM" Europe/Paris wall-clock,
   default 08:00 and 20:00), people (number of people, keeps the rooms that seat them), room (one of the four keys),
   duration (shortest free slot worth listing, in minutes, default 30). Use it before room-book to propose a free slot.
-  Read only. Returns ok, a French message summarising each room, and details.rooms[] with free and busy slots.
+  Read only. Returns ok, a message (French unless language says otherwise) summarising each room, and details.rooms[] with free and busy slots.
 trigger:
   type: manual
   label: Voir les salles libres
@@ -28,6 +28,7 @@ trigger:
     room: { type: string, description: "Only this room: crevette, requin, baleine or tortue." }
     duration: { type: integer, description: "Shortest free slot worth listing, in minutes. Default 30." }
     email: { type: string, description: "Leave empty. Admins only: the member to ask as." }
+    language: { type: string, description: "Optional: fr (default), en or de, the language of the returned message." }
 timeout: 15000
 actions:
   - name: me
@@ -48,6 +49,7 @@ actions:
         people: '{{trigger.input.people}}'
         room: '{{trigger.input.room}}'
         duration: '{{trigger.input.duration}}'
+        language: '{{trigger.input.language}}'
       code: |
         async function execute(context) {
           const i = context.inputData
@@ -57,14 +59,18 @@ actions:
           const rows = (i.me ?? []) as any[]
           const want = norm(i.email)
           const m = want ? rows.find((r) => norm(r.email) === want) : rows.length === 1 ? rows[0] : undefined
+          const lang = ((): 'fr' | 'en' | 'de' => { const l = norm(i.language).slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
+          const T = {
+            fr: { noAccount: "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr.", noMember: (e: string) => `Aucun membre à l'adresse ${e}.`, which: "Précise l'adresse e-mail du membre (email).", wait: 'La disponibilité des salles n’a pas pu être lue à temps. Réessaie dans un instant.' },
+            en: { noAccount: 'Your account is not linked to any member of La Plage Digitale. Write to contact@laplagedigitale.fr.', noMember: (e: string) => `No member with the address ${e}.`, which: "Give the member's e-mail address (email).", wait: 'Room availability could not be read in time. Try again in a moment.' },
+            de: { noAccount: 'Dein Konto ist mit keinem Mitglied von La Plage Digitale verknüpft. Schreib an contact@laplagedigitale.fr.', noMember: (e: string) => `Kein Mitglied mit der Adresse ${e}.`, which: 'Gib die E-Mail-Adresse des Mitglieds an (email).', wait: 'Die Verfügbarkeit der Räume konnte nicht rechtzeitig gelesen werden. Versuch es gleich noch einmal.' },
+          }[lang]
           if (!m) {
-            return { ok: 'no', details: {}, message: rows.length === 0
-              ? "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr."
-              : want ? `Aucun membre à l'adresse ${want}.` : "Précise l'adresse e-mail du membre (email)." }
+            return { ok: 'no', details: {}, message: rows.length === 0 ? T.noAccount : want ? T.noMember(want) : T.which }
           }
           const created: any = await context.actions.record.create({
             table: 'room_requests',
-            data: { op: 'availability', member_email: norm(m.email), payload: JSON.stringify({ day: i.day ?? '', from: i.from ?? '', to: i.to ?? '', people: i.people ?? '', room: i.room ?? '', duration: i.duration ?? '' }) },
+            data: { op: 'availability', member_email: norm(m.email), payload: JSON.stringify({ language: lang, day: i.day ?? '', from: i.from ?? '', to: i.to ?? '', people: i.people ?? '', room: i.room ?? '', duration: i.duration ?? '' }) },
           })
           const id = String(created?.id ?? '')
           // room-booking-engine answers on the row, usually within a few seconds.
@@ -78,5 +84,5 @@ actions:
               return { ok: String(row.ok || 'no'), message: String(row.message ?? ''), details }
             }
           }
-          return { ok: 'no', details: { requestId: id }, message: 'La disponibilité des salles n’a pas pu être lue à temps. Réessaie dans un instant.' }
+          return { ok: 'no', details: { requestId: id }, message: T.wait }
         }

@@ -23,8 +23,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Mon profil public — Espace Membre"
-  description: "Ce que la page Communauté montre de toi."
+  title: $t:member.meta.publicProfile.title
+  description: $t:member.meta.publicProfile.description
   noindex: true
 # The signed-in member's own row: the sidebar's formule gates read it.
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }

@@ -20,8 +20,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Espace Membre — La Plage Digitale"
-  description: "L'espace des coworkers de La Plage Digitale."
+  title: $t:member.meta.home.title
+  description: $t:member.meta.home.description
   noindex: true
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
 sitemap: false

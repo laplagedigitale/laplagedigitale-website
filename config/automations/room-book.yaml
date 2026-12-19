@@ -11,7 +11,7 @@
 # room-booking-engine's answer: it checks the formule (Fixe), the room and
 # the slot live in Google, creates the event in contact@'s calendar with the
 # room and the member as guests, and writes the booking. Every outcome
-# returns `ok` and a French `message`, which the form shows inline.
+# returns `ok` and a `message` in the member's language, which the form shows inline.
 #
 #   POST /api/automations/room-book/trigger
 #     {"room": "requin", "day": "2026-12-17", "start_time": "14:00", "end_time": "16:00", "title": "Rendez-vous client"}
@@ -24,7 +24,7 @@ description: >-
   shown to the other members with the member's name, 100 characters at most), optional dryRun ("true" checks without
   booking). The room is checked live and booked in the rooms' Google calendars; the member receives a Google Calendar
   invitation. Call room-availability first, and confirm room, day, times and title with the member before booking.
-  Returns ok ("yes"/"no"), a French message to relay, and details.bookingId (needed by room-cancel).
+  Returns ok ("yes"/"no"), a message (French unless language says otherwise) to relay, and details.bookingId (needed by room-cancel).
 trigger:
   type: manual
   label: Réserver une salle de réunion
@@ -37,6 +37,7 @@ trigger:
     title: { type: string, description: "What the room is for, shown to the other members (100 characters at most)." }
     email: { type: string, description: "Leave empty: the booking is made for the signed-in member. Admins only: the member to book for." }
     dryRun: { type: string, description: "'true' to check the slot without booking." }
+    language: { type: string, description: "Optional: fr (default), en or de, the language of the returned message." }
 timeout: 15000
 actions:
   - name: me
@@ -57,6 +58,7 @@ actions:
         end: '{{trigger.input.end_time}}'
         title: '{{trigger.input.title}}'
         dryRun: '{{trigger.input.dryRun}}'
+        language: '{{trigger.input.language}}'
       code: |
         async function execute(context) {
           const i = context.inputData
@@ -66,14 +68,18 @@ actions:
           const rows = (i.me ?? []) as any[]
           const want = norm(i.email)
           const m = want ? rows.find((r) => norm(r.email) === want) : rows.length === 1 ? rows[0] : undefined
+          const lang = ((): 'fr' | 'en' | 'de' => { const l = norm(i.language).slice(0, 2); return l === 'en' || l === 'de' ? l : 'fr' })()
+          const T = {
+            fr: { noAccount: "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr.", noMember: (e: string) => `Aucun membre à l'adresse ${e}.`, which: "Précise l'adresse e-mail du membre (email).", wait: 'Ta réservation est encore en cours de traitement : regarde « Mes réservations » dans une minute avant de réessayer.' },
+            en: { noAccount: 'Your account is not linked to any member of La Plage Digitale. Write to contact@laplagedigitale.fr.', noMember: (e: string) => `No member with the address ${e}.`, which: "Give the member's e-mail address (email).", wait: 'Your booking is still being processed: check “My bookings” in a minute before trying again.' },
+            de: { noAccount: 'Dein Konto ist mit keinem Mitglied von La Plage Digitale verknüpft. Schreib an contact@laplagedigitale.fr.', noMember: (e: string) => `Kein Mitglied mit der Adresse ${e}.`, which: 'Gib die E-Mail-Adresse des Mitglieds an (email).', wait: 'Deine Buchung wird noch bearbeitet: schau in einer Minute unter „Meine Buchungen“ nach, bevor du es noch einmal versuchst.' },
+          }[lang]
           if (!m) {
-            return { ok: 'no', details: {}, message: rows.length === 0
-              ? "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr."
-              : want ? `Aucun membre à l'adresse ${want}.` : "Précise l'adresse e-mail du membre (email)." }
+            return { ok: 'no', details: {}, message: rows.length === 0 ? T.noAccount : want ? T.noMember(want) : T.which }
           }
           const created: any = await context.actions.record.create({
             table: 'room_requests',
-            data: { op: 'book', member_email: norm(m.email), payload: JSON.stringify({ room: i.room ?? '', day: i.day ?? '', start_time: i.start ?? '', end_time: i.end ?? '', title: i.title ?? '', dryRun: i.dryRun ?? '' }) },
+            data: { op: 'book', member_email: norm(m.email), payload: JSON.stringify({ language: lang, room: i.room ?? '', day: i.day ?? '', start_time: i.start ?? '', end_time: i.end ?? '', title: i.title ?? '', dryRun: i.dryRun ?? '' }) },
           })
           const id = String(created?.id ?? '')
           // room-booking-engine answers on the row, usually within a few seconds.
@@ -87,5 +93,5 @@ actions:
               return { ok: String(row.ok || 'no'), message: String(row.message ?? ''), details }
             }
           }
-          return { ok: 'no', details: { requestId: id }, message: 'Ta réservation est encore en cours de traitement : regarde « Mes réservations » dans une minute avant de réessayer.' }
+          return { ok: 'no', details: { requestId: id }, message: T.wait }
         }

@@ -8,8 +8,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Prélèvement — Espace Membre"
-  description: "Votre prélèvement automatique."
+  title: $t:member.meta.mandate.title
+  description: $t:member.meta.mandate.description
   noindex: true
 # The signed-in member's own row: the sidebar's formule gates read it.
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
@@ -102,7 +102,7 @@ components:
                               # signed-in user): the run's three reads filter on it, which
                               # keeps an admin to their own rows. Row-level rules still
                               # apply, so a coworker naming another address is refused.
-                              body: { email: $record.email }
+                              body: { email: $record.email, language: $t:member.lang }
                               onSuccess:
                                 type: toast
                                 message: $t:portal.mandate.done
@@ -121,7 +121,7 @@ components:
                               type: fetch
                               method: POST
                               url: /api/automations/verify-mandate/trigger
-                              body: { email: $record.email }
+                              body: { email: $record.email, language: $t:member.lang }
                               onSuccess:
                                 type: toast
                                 message: $t:portal.mandate.verify.done

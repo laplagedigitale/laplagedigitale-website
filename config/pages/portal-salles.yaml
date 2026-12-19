@@ -26,8 +26,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Salles de réunion — Espace Membre"
-  description: "Réserver une salle de réunion à La Plage Digitale."
+  title: $t:member.meta.rooms.title
+  description: $t:member.meta.rooms.description
   noindex: true
 # The signed-in member's own row: the formule gates (here and in the
 # sidebar) read it.
@@ -225,6 +225,8 @@ components:
                           - { value: '21:30', label: '21:30' }
                           - { value: '22:00', label: '22:00' }
                           - { value: '22:30', label: '22:30' }
+                      # The page's language (fr/en/de): the engine answers in it.
+                      - { field: language, control: text, hidden: true, defaultValue: $t:member.lang }
                       - { field: title, control: text, label: $t:member.rooms.book.what, placeholder: $t:member.rooms.book.what.placeholder, description: $t:member.rooms.book.what.help, required: true, maxLength: 100 }
                   - type: text
                     element: p
@@ -300,6 +302,7 @@ components:
                           await: true
                           inputData:
                             bookingId: $record.id
+                            language: $t:member.lang
                           onSuccess:
                             toast: { variant: success, message: $t:member.rooms.cancel.done }
                           onError:

@@ -513,8 +513,20 @@ FR_DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanch
 FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
 
 
+EN_DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
+EN_MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+DE_DAYS = ["Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag", "Sonntag"]
+DE_MONTHS = ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"]
+
+
 def day_label(x):
-    return f"{FR_DAYS[x.weekday()]} {'1er' if x.day == 1 else x.day} {FR_MONTHS[x.month - 1]} {x.year}"
+    """booking_days.label is translatable: one value per language, as
+    room-booking-core writes it."""
+    return {
+        "fr": f"{FR_DAYS[x.weekday()]} {'1er' if x.day == 1 else x.day} {FR_MONTHS[x.month - 1]} {x.year}",
+        "en": f"{EN_DAYS[x.weekday()]} {x.day} {EN_MONTHS[x.month - 1]} {x.year}",
+        "de": f"{DE_DAYS[x.weekday()]}, {x.day}. {DE_MONTHS[x.month - 1]} {x.year}",
+    }
 
 
 def build_room_booking():

@@ -7,8 +7,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Règlement & documents — Espace Membre"
-  description: "Le règlement et les documents de La Plage Digitale."
+  title: $t:member.meta.docs.title
+  description: $t:member.meta.docs.description
   noindex: true
 # The signed-in member's own row: the formule gates (here and in the
 # sidebar) read it.

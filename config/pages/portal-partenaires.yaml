@@ -7,8 +7,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Partenaires — Espace Membre"
-  description: "Les partenaires de La Plage Digitale."
+  title: $t:member.meta.partners.title
+  description: $t:member.meta.partners.description
   noindex: true
 # The signed-in member's own row: the formule gates (here and in the
 # sidebar) read it.

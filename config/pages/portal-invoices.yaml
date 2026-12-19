@@ -6,8 +6,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Factures — Espace Membre"
-  description: "Vos factures La Plage Digitale."
+  title: $t:member.meta.invoices.title
+  description: $t:member.meta.invoices.description
   noindex: true
 # The signed-in member's own row: the sidebar's formule gates read it.
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
@@ -102,6 +102,8 @@ components:
                   - { field: emails, control: textarea, label: $t:portal.invoices.recipients.label, defaultValue: $record.billing_emails }
                   # The page's own member row: the run filters its read on it.
                   - { field: email, control: email, hidden: true, defaultValue: $record.email }
+                  # The page's language (fr/en/de): the run answers in it.
+                  - { field: language, control: text, hidden: true, defaultValue: $t:member.lang }
               - type: text
                 element: p
                 props:

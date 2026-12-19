@@ -8,8 +8,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Ma formule — Espace Membre"
-  description: "Votre formule à La Plage Digitale."
+  title: $t:member.meta.formule.title
+  description: $t:member.meta.formule.description
   noindex: true
 # The signed-in member's own row: the formule gates (here and in the
 # sidebar) read it.

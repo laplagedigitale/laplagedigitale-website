@@ -7,8 +7,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Mon compte — Espace Membre"
-  description: "Votre compte."
+  title: $t:member.meta.account.title
+  description: $t:member.meta.account.description
   noindex: true
 # The signed-in member's own row: the sidebar's formule gates read it.
 dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
@@ -29,5 +29,36 @@ components:
             children:
               - { type: text, element: h1, content: $t:account.title, props: { className: 'text-3xl font-bold text-navy' } }
               - { type: text, element: p, content: $t:account.signedInAs, props: { className: 'text-text-muted mt-2' } }
+
+          # The Espace Membre's language, saved on the account (`language` on
+          # update-user): it decides every unprefixed page (/espace-membre/…) on
+          # any browser, before the language-switcher cookie; a /fr/, /en/ or /de/
+          # address keeps its own. The automations the pages start answer in the
+          # page's language ($t:member.lang). Only here, not in account-forms:
+          # the Administration stays French.
+          - type: card
+            props:
+              className: 'p-6 space-y-4 max-w-2xl'
+            children:
+              - { type: text, element: h2, content: $t:account.language, props: { className: 'text-xl font-semibold text-navy' } }
+              - { type: text, element: p, content: $t:account.language.intro, props: { className: 'text-sm text-text-muted' } }
+              - type: form
+                endpoint:
+                  url: /api/auth/update-user
+                  method: POST
+                  responseEnvelope: raw
+                  submitLabel: $t:account.language.save
+                  # The page is drawn again in the new language.
+                  onSuccess: { type: toast, variant: success, message: $t:account.language.saved, reload: true }
+                  onError: { type: toast, variant: destructive, message: $t:account.language.error }
+                fields:
+                  - field: language
+                    control: select
+                    label: $t:account.language.label
+                    defaultValue: $session.language
+                    options:
+                      - { value: fr, label: Français }
+                      - { value: en, label: English }
+                      - { value: de, label: Deutsch }
 
           - component: account-forms

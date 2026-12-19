@@ -9,8 +9,8 @@ access: { require: [coworker, admin], redirectTo: /connexion }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  title: "Vie de la communauté — Espace Membre"
-  description: "La vie de la communauté de La Plage Digitale."
+  title: $t:member.meta.community.title
+  description: $t:member.meta.community.description
   noindex: true
 # The signed-in member's own row: the formule gates (here and in the
 # sidebar) read it.

@@ -92,9 +92,41 @@ Plagiste ». It is an app shell: a sidebar (`espace-membre-nav`) beside
 | Vie de la communauté | `/espace-membre/communaute` | Slack, Conseil de la Plage, rituals, events, the association |
 | Règlement & documents | `/espace-membre/documents` | the gist of the rules and the four PDFs in `public/documents/` |
 | Partenaires | `/espace-membre/partenaires` | partner discounts |
-| Compte | `/espace-membre/compte` | display name, password, sign-out |
+| Compte | `/espace-membre/compte` | language, display name, password, sign-out |
 
 The old `/portal` and `/login` addresses redirect.
+
+**In French, English or German.** A member picks the language on Compte
+(« Langue », saved on the account with `POST /api/auth/update-user
+{"language": "en"}`). It follows them to any browser and decides every
+unprefixed page, `/espace-membre/…` included; an address starting with `/fr/`,
+`/en/` or `/de/` keeps its own language. Every word of the pages comes from a
+`member.*` / `portal.*` / `profile.*` / `community.*` / `account.*` key, in all
+three dictionaries; a new member page adds its keys to all three, and its
+`meta.title` is a key too (`member.meta.<page>.title`). The forms and buttons
+that start an automation (room booking and cancelling, the mandate request and
+check, the invoice recipients) send `language: $t:member.lang`, so the run's
+message comes back in the page's language; without it (an AI client over MCP)
+the run answers in French. The meeting-room day list is `booking_days.label`, a
+translatable field the sync writes in the three languages. What is shared
+stays French: the Google events, « Occupé » and « [Annulée] » in the room data,
+and Pennylane's own mails. The Administration is not translated: the setting
+is offered on the member Compte page only.
+
+The sign-in mails (password reset, change of address, invitation,
+verification) are the engine's, sent in the account's saved language. The
+engine writes them in French and English only, so their German wording, and
+their French in « tu », are ours: the `sovrium.email.*` keys at the end of
+`config/translations/de.yaml` and `fr.yaml`. `displayName: La Plage Digitale`
+(`app.yaml`) is the name they print. A first invitation goes out in French: the
+account has no language until its owner saves one. The Google invitation for a
+room booked from the app has its description in the booker's language; its
+title (« what — who ») stays as typed. Pennylane's mails (invoices, the mandate
+request) are Pennylane's, in French.
+
+Locally, two `sovrium dev` servers on `localhost` share their cookies (cookies
+ignore the port), so signing in to one signs you out of the other. Open the
+second one as `http://<name>.localhost:<port>` instead.
 
 **Personalised by formule.** `members.formules` (multi-select: `fixe`,
 `nomade`, `flex`, `box`, `domiciliation`) says what the member rents.
