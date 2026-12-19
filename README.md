@@ -382,6 +382,55 @@ Every Notion import is manual, admin-only, a dry run unless called with
 `{"dryRun": "false"}`, and only fills empty fields, so an admin's edit is never
 overwritten.
 
+## Meeting rooms — booking by Fixe members
+
+Fixe members book Crevette (6), Requin (8), Baleine (16) and Tortue (phone box,
+4) themselves, three ways: the form on `/espace-membre/salles`, their own AI
+client (Claude…) connected to the app's MCP server, or Google Calendar directly.
+Narval is never bookable by members. Other formules keep the request link.
+
+- **Where the truth lives.** Each room is a Google Workspace resource calendar.
+  A booking is an event in contact@'s calendar with the room and the member as
+  guests (the member gets the invitation). The app keeps `room_bookings` (one
+  row per booking a member made, from the app or seen in Google) and
+  `room_occupancy` (every event of the four rooms, whoever made it: what the
+  « Qui a quelle salle » calendar shows, with the title and who booked).
+- **Three tools** — `room-availability`, `room-book`, `room-cancel`: manual
+  automations a coworker may start, so they are the page's buttons and the
+  member's MCP tools alike. Each files a `room_requests` row as the member; the
+  engine `room-booking-engine` (record trigger, one at a time) answers it as the
+  system and the member's run returns the answer. Only Fixe members book; a
+  member cancels only what they booked from the app (a Google-made booking is
+  cancelled in Google).
+- **Sync** — `room-calendar-sync` reads the four calendars every five minutes
+  (incremental, `syncToken`), also from the « Synchroniser avec Google » button
+  on `/administration/lieu/salles`, and keeps the day list of the form.
+- **Without Google** — a room with no `google_calendar_id` is booked in the app
+  only, checked against `room_occupancy`. That is how `sovrium dev` runs.
+
+### Google setup (once, before members book)
+
+1. In Google Cloud (the La Plage Workspace project), create an OAuth client
+   « Web application », consent screen **Internal**, scopes
+   `calendar.events` and `calendar.freebusy`. Authorized redirect URIs:
+   `<BASE_URL>/api/connections/google/callback` and
+   `<BASE_URL>/api/admin/connections/google/callback`.
+2. `scalingo env-set GOOGLE_CLIENT_ID=… GOOGLE_CLIENT_SECRET=…`, then deploy.
+3. In the Google Admin console (Buildings and resources), give contact@ « Make
+   changes to events » on the four resource calendars, and set each resource to
+   auto-accept invitations and decline conflicting ones.
+4. Signed in as an admin, connect the `google` connection **as
+   contact@laplagedigitale.fr** (console › Connections).
+5. On `/administration/lieu/salles` › « Réservation par les membres », paste
+   each room's resource address (`c_…@resource.calendar.google.com`) in
+   « Agenda Google », then tick « Réservable ». Narval stays unticked.
+6. Press « Synchroniser avec Google » and check the calendar on
+   `/espace-membre/salles`.
+
+A member connects their AI client to `https://laplagedigitale.fr/mcp`, signs in
+with their Espace Membre account and chooses « Read and change »: the three room
+tools appear, and only what their account may do.
+
 ## Payment matching
 
 `pennylane-auto-match` runs every morning at 06:30 (Europe/Paris), before
@@ -565,6 +614,9 @@ that does not exist fails the build rather than deploying something unexpected.
   check-in marked).
 - **`DIRECT_DEBIT_APPLY`** — optional, default `true`. `false` turns
   `pennylane-direct-debit` into a dry run (it mails what it would switch).
+- **`GOOGLE_CLIENT_ID`** / **`GOOGLE_CLIENT_SECRET`** — optional: the OAuth
+  client of the `google` connection the room booking uses (see « Meeting rooms »
+  above). Unset, every room is booked in the app only.
 - **`INVITE_API_KEY`** — an API key minted in `/_admin` (API keys) by an
   **admin** account. `pennylane-sync` reads the account directory
   (`/api/admin/users`, at `BASE_URL`) with it to fill `members.user_id`;

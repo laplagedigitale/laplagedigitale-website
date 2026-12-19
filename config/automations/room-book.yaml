@@ -1,0 +1,91 @@
+# Automation: room-book — a Fixe member books a meeting room: the « Réserver »
+# form of /espace-membre/salles, or an MCP tool of their AI client (Claude…),
+# hence a description written for an AI reader.
+#
+# A run started by hand reads as the person who started it, so `me` lists the
+# members rows the caller may read: a coworker's own row only (row-level rule
+# on email). The booking is made for that member, never for an address the
+# caller types — an `email` that is not theirs matches nothing. An admin reads
+# every row, so an admin passes the member's `email` to book for them.
+# The run then files a room_requests row as that member and waits for
+# room-booking-engine's answer: it checks the formule (Fixe), the room and
+# the slot live in Google, creates the event in contact@'s calendar with the
+# room and the member as guests, and writes the booking. Every outcome
+# returns `ok` and a French `message`, which the form shows inline.
+#
+#   POST /api/automations/room-book/trigger
+#     {"room": "requin", "day": "2026-12-17", "start_time": "14:00", "end_time": "16:00", "title": "Rendez-vous client"}
+#   add "dryRun": "true" to check without booking.
+name: room-book
+description: >-
+  Book a meeting room at La Plage Digitale (Strasbourg coworking) for the signed-in member, who must hold the Fixe
+  formule. Arguments (strings): room (crevette 6 people, requin 8, baleine 16, tortue phone box 4), day ("YYYY-MM-DD"),
+  start_time and end_time ("HH:MM", Europe/Paris wall-clock, same day, end after start), title (what the room is for,
+  shown to the other members with the member's name, 100 characters at most), optional dryRun ("true" checks without
+  booking). The room is checked live and booked in the rooms' Google calendars; the member receives a Google Calendar
+  invitation. Call room-availability first, and confirm room, day, times and title with the member before booking.
+  Returns ok ("yes"/"no"), a French message to relay, and details.bookingId (needed by room-cancel).
+trigger:
+  type: manual
+  label: Réserver une salle de réunion
+  requiredRole: coworker
+  inputSchema:
+    room: { type: string, description: "crevette, requin, baleine or tortue." }
+    day: { type: string, description: "YYYY-MM-DD (or DD/MM)." }
+    start_time: { type: string, description: "HH:MM, Europe/Paris." }
+    end_time: { type: string, description: "HH:MM, Europe/Paris, after start_time on the same day (24:00 allowed)." }
+    title: { type: string, description: "What the room is for, shown to the other members (100 characters at most)." }
+    email: { type: string, description: "Leave empty: the booking is made for the signed-in member. Admins only: the member to book for." }
+    dryRun: { type: string, description: "'true' to check the slot without booking." }
+timeout: 15000
+actions:
+  - name: me
+    type: record
+    operator: list
+    props: { table: members, limit: 1000 }
+  - name: ask
+    type: code
+    operator: runTypescript
+    props:
+      timeout: 9000
+      inputData:
+        me: '{{steps.me.records}}'
+        email: '{{trigger.input.email}}'
+        room: '{{trigger.input.room}}'
+        day: '{{trigger.input.day}}'
+        start: '{{trigger.input.start_time}}'
+        end: '{{trigger.input.end_time}}'
+        title: '{{trigger.input.title}}'
+        dryRun: '{{trigger.input.dryRun}}'
+      code: |
+        async function execute(context) {
+          const i = context.inputData
+          const norm = (v: unknown): string => String(v ?? '').trim().toLowerCase()
+          // Who asks: the members rows the caller may read are their own row
+          // only (row-level rule); an admin reads them all and names the member.
+          const rows = (i.me ?? []) as any[]
+          const want = norm(i.email)
+          const m = want ? rows.find((r) => norm(r.email) === want) : rows.length === 1 ? rows[0] : undefined
+          if (!m) {
+            return { ok: 'no', details: {}, message: rows.length === 0
+              ? "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr."
+              : want ? `Aucun membre à l'adresse ${want}.` : "Précise l'adresse e-mail du membre (email)." }
+          }
+          const created: any = await context.actions.record.create({
+            table: 'room_requests',
+            data: { op: 'book', member_email: norm(m.email), payload: JSON.stringify({ room: i.room ?? '', day: i.day ?? '', start_time: i.start ?? '', end_time: i.end ?? '', title: i.title ?? '', dryRun: i.dryRun ?? '' }) },
+          })
+          const id = String(created?.id ?? '')
+          // room-booking-engine answers on the row, usually within a few seconds.
+          for (let k = 0; k < 28; k++) {
+            await new Promise((r) => setTimeout(r, 250))
+            const res: any = await context.actions.record.list({ table: 'room_requests', filter: { conditions: [{ field: 'id', operator: 'equals', value: id }] }, limit: 1 })
+            const row: any = (res?.records ?? [])[0]
+            if (row && row.status && row.status !== 'pending') {
+              let details: any = {}
+              try { details = JSON.parse(String(row.details || '{}')) } catch { details = {} }
+              return { ok: String(row.ok || 'no'), message: String(row.message ?? ''), details }
+            }
+          }
+          return { ok: 'no', details: { requestId: id }, message: 'Ta réservation est encore en cours de traitement : regarde « Mes réservations » dans une minute avant de réessayer.' }
+        }

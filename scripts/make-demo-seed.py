@@ -23,6 +23,7 @@ import json
 import os
 import random
 import sys
+from zoneinfo import ZoneInfo
 
 try:
     import yaml
@@ -390,12 +391,16 @@ def build_community():
 
 # ─── Lieu: rooms, desks, lockers, contracts, bookings ───────────────────────
 ROOMS = [
-    ("open-space", "Open space", "bureau-partage", 24), ("crevette", "Crevette", "salle-reunion", 4),
-    ("requin", "Requin", "salle-reunion", 8), ("baleine", "Baleine", "salle-reunion", 14),
-    ("narval", "Narval", "salle-reunion", 40), ("box-1", "Box 1", "box", 3), ("box-2", "Box 2", "box", 4),
+    ("open-space", "Open space", "bureau-partage", 24), ("crevette", "Crevette", "salle-reunion", 6),
+    ("requin", "Requin", "salle-reunion", 8), ("baleine", "Baleine", "salle-reunion", 16),
+    ("narval", "Narval", "salle-reunion", 50), ("box-1", "Box 1", "box", 3), ("box-2", "Box 2", "box", 4),
     ("box-3", "Box 3", "box", 2), ("casiers", "Couloir des casiers", "casiers", None),
     ("cuisine", "Cuisine", "commun", 12), ("technique", "Local technique", "technique", None),
+    ("tortue", "Tortue", "salle-reunion", 4),
 ]
+# The four rooms a Fixe member books (Narval never). No google_calendar_id in
+# the demo: they are booked in the app only, checked against room_occupancy.
+BOOKABLE = ["crevette", "requin", "baleine", "tortue"]
 ROOM_PRICE_4H = {"crevette": 87.0, "requin": 98.0, "baleine": 120.0, "narval": 253.0}
 
 # contract key, kind, member/org, desk|locker|room, start, end, occupant name
@@ -427,8 +432,9 @@ def active(start, end, on=TODAY.isoformat()):
 
 def build_lieu():
     for i, (key, name, kind, cap) in enumerate(ROOMS):
-        rec("rooms", key, name=name, kind=kind, capacity=cap, notion_page_id=f"demo-room-{i + 1:04d}",
-            notes="Écran HDMI, paperboard, tableau blanc." if kind == "salle-reunion" else None)
+        notes = "Cabine téléphonique : une table, deux fauteuils, un écran." if key == "tortue" else "Écran HDMI, paperboard, tableau blanc." if kind == "salle-reunion" else None
+        rec("rooms", key, name=name, kind=kind, capacity=cap, notion_page_id=f"demo-room-{i + 1:04d}", notes=notes,
+            member_bookable=key in BOOKABLE, booking_key=key if key in BOOKABLE else None)
     occupant = {}
     for ck, kind, mkey, place, start, end in CONTRACTS:
         if place and active(start, end):
@@ -458,6 +464,7 @@ def build_lieu():
 
 
 BOOKINGS = []
+TEAM_BOOKINGS = []  # (key, room, starts_at, ends_at, title) of the mises à disposition
 
 
 def build_bookings():
@@ -487,6 +494,85 @@ def build_bookings():
             notion_page_id=f"demo-booking-{i + 1:04d}")
         if past and price > 0:
             BOOKINGS.append((day, r2(price * 1.2), next(o[1] for o in ORGS if o[0] == org)))
+        TEAM_BOOKINGS.append((f"b-{i + 1:02d}", room, ts(day, f"{start_h:02d}:00"), ts(day, f"{start_h + dur:02d}:00"),
+                              f"{titles[org]} — {next(o[1] for o in ORGS if o[0] == org)}"))
+
+
+# ─── room booking: Fixe members' bookings, the occupancy mirror, the days ──
+PARIS = ZoneInfo("Europe/Paris")
+
+
+def paris(day, hm):
+    h, m = map(int, hm.split(":"))
+    y, mo, dd = map(int, day.split("-"))
+    return dt.datetime(y, mo, dd, h, m, tzinfo=PARIS).astimezone(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:00Z")
+
+
+FR_DAYS = ["lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi", "dimanche"]
+FR_MONTHS = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"]
+
+
+def day_label(x):
+    return f"{FR_DAYS[x.weekday()]} {'1er' if x.day == 1 else x.day} {FR_MONTHS[x.month - 1]} {x.year}"
+
+
+def build_room_booking():
+    """What room-booking-engine would hold on TODAY: the Fixe members' bookings
+    made from the Espace Membre (one cancelled, one made in Google), the team's
+    mises à disposition of the bookable rooms and two team events, all mirrored
+    into room_occupancy from 30 days ago on, and the next 60 days to book."""
+    r = random.Random(4242)  # its own draws: the tables built after it stay as they were
+    fixe = [k for k, *_rest in MEMBERS if "fixe" in MEMBER[k][3]]
+    titles = ["Rendez-vous client", "Point d'équipe", "Entretien de recrutement", "Atelier de cadrage", "Visio avec un partenaire",
+              "Appel fournisseur", "Revue de projet", "Démo produit", "Formation interne", "Préparation de salon"]
+    taken = []  # (room, start, end) already placed
+
+    def free(room, start, end):
+        return all(not (r == room and s < end and e > start) for r, s, e in taken)
+
+    for _k, room, s, e, _title in TEAM_BOOKINGS:
+        taken.append((room, s, e))
+    first_day = TODAY - dt.timedelta(days=20)
+    days = [x for x in workdays(first_day.isoformat(), (TODAY + dt.timedelta(days=21)).isoformat())]
+    n = 0
+    for day in days:
+        for _ in range(r.choice([0, 1, 1, 2])):
+            mkey = fixe[n % len(fixe)]
+            room = r.choice(BOOKABLE)
+            start_h = r.choice([9, 10, 11, 14, 15, 16])
+            length = 1 if room == "tortue" else r.choice([1, 2, 2, 3])
+            start, end = paris(day, f"{start_h:02d}:00"), paris(day, f"{start_h + length:02d}:{'30' if room != 'tortue' and r.random() < 0.3 else '00'}")
+            if not free(room, start, end):
+                continue
+            taken.append((room, start, end))
+            n += 1
+            key = f"mb-{n:02d}"
+            title = titles[n % len(titles)]
+            source = "google" if n % 9 == 0 else "app"
+            cancelled = n % 11 == 0 and day > TODAY.isoformat()
+            m = MEMBER[mkey]
+            rec("room_bookings", key, title=f"[Annulée] {title}" if cancelled else title, starts_at=start, ends_at=end,
+                room=ref("rooms", room), room_key=room, source=source, status="cancelled" if cancelled else "confirmed",
+                member=ref("members", mkey), member_email=m[2], free=True,
+                google_event_id=f"demo-gcal-{n:04d}" if source == "google" else None)
+            if not cancelled:
+                rec("room_occupancy", f"occ-{room}-{key}", occurrence_key=f"{room}:{'demo-gcal-%04d' % n if source == 'google' else 'app-' + key}",
+                    room_key=room, starts_at=start, ends_at=end, title=title, booked_by=m[1], label=f"{title} — {m[1]}",
+                    source=source, booked_by_email=m[2], booking=ref("room_bookings", key))
+    since = (TODAY - dt.timedelta(days=30)).isoformat()
+    for key, room, s, e, title in TEAM_BOOKINGS:
+        if room in BOOKABLE and s[:10] >= since:
+            rec("room_occupancy", f"occ-{room}-{key}", occurrence_key=f"{room}:demo-team-{key}", room_key=room, starts_at=s, ends_at=e,
+                title=title, booked_by="Équipe La Plage", label=f"{title} — Équipe La Plage", source="google",
+                booking=ref("room_bookings", key))
+    for i, (day, hm, room, title) in enumerate([(TODAY + dt.timedelta(days=2), "12:00", "baleine", "Déjeuner des membres"),
+                                                 (TODAY + dt.timedelta(days=9), "17:00", "requin", "Réunion du bureau")]):
+        rec("room_occupancy", f"occ-team-{i + 1}", occurrence_key=f"{room}:demo-team-event-{i + 1}", room_key=room,
+            starts_at=paris(day.isoformat(), hm), ends_at=paris(day.isoformat(), f"{int(hm[:2]) + 2:02d}:00"),
+            title=title, booked_by="Équipe La Plage", label=f"{title} — Équipe La Plage", source="google")
+    for i in range(60):
+        x = TODAY + dt.timedelta(days=i)
+        rec("booking_days", f"day-{x.isoformat()}", day=x.isoformat(), label=day_label(x))
 
 
 # ─── leads ──────────────────────────────────────────────────────────────────
@@ -1609,6 +1695,7 @@ def main():
     build_flex_signups()
     build_lieu()
     build_bookings()
+    build_room_booking()
     build_leads()
     build_deadlines()
     build_governance()

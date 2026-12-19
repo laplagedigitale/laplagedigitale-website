@@ -6,13 +6,16 @@ records:
     kind: bureau-partage
     capacity: 24
     notion_page_id: demo-room-0001
+    member_bookable: false
 - key: crevette
   fields:
     name: Crevette
     kind: salle-reunion
-    capacity: 4
+    capacity: 6
     notion_page_id: demo-room-0002
     notes: Écran HDMI, paperboard, tableau blanc.
+    member_bookable: true
+    booking_key: crevette
 - key: requin
   fields:
     name: Requin
@@ -20,51 +23,71 @@ records:
     capacity: 8
     notion_page_id: demo-room-0003
     notes: Écran HDMI, paperboard, tableau blanc.
+    member_bookable: true
+    booking_key: requin
 - key: baleine
   fields:
     name: Baleine
     kind: salle-reunion
-    capacity: 14
+    capacity: 16
     notion_page_id: demo-room-0004
     notes: Écran HDMI, paperboard, tableau blanc.
+    member_bookable: true
+    booking_key: baleine
 - key: narval
   fields:
     name: Narval
     kind: salle-reunion
-    capacity: 40
+    capacity: 50
     notion_page_id: demo-room-0005
     notes: Écran HDMI, paperboard, tableau blanc.
+    member_bookable: false
 - key: box-1
   fields:
     name: Box 1
     kind: box
     capacity: 3
     notion_page_id: demo-room-0006
+    member_bookable: false
 - key: box-2
   fields:
     name: Box 2
     kind: box
     capacity: 4
     notion_page_id: demo-room-0007
+    member_bookable: false
 - key: box-3
   fields:
     name: Box 3
     kind: box
     capacity: 2
     notion_page_id: demo-room-0008
+    member_bookable: false
 - key: casiers
   fields:
     name: Couloir des casiers
     kind: casiers
     notion_page_id: demo-room-0009
+    member_bookable: false
 - key: cuisine
   fields:
     name: Cuisine
     kind: commun
     capacity: 12
     notion_page_id: demo-room-0010
+    member_bookable: false
 - key: technique
   fields:
     name: Local technique
     kind: technique
     notion_page_id: demo-room-0011
+    member_bookable: false
+- key: tortue
+  fields:
+    name: Tortue
+    kind: salle-reunion
+    capacity: 4
+    notion_page_id: demo-room-0012
+    notes: 'Cabine téléphonique : une table, deux fauteuils, un écran.'
+    member_bookable: true
+    booking_key: tortue

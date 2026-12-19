@@ -1,0 +1,68 @@
+# Table: room_requests — one row per question a member asks the room booking
+# (availability, book, cancel), and the engine's answer.
+#
+# Why a table: a run a member starts acts as them, and so does an automation
+# it calls, so neither may read the rooms' Google calendar ids nor write the
+# bookings. A run started by a record event acts as the system. So
+# room-availability, room-book and room-cancel each create a row here, as the
+# member; room-booking-engine (record trigger, one at a time) answers it as
+# the system and writes `ok`, `message` and `details` back; the member's run
+# waits for that answer and returns it.
+#
+# Who asks is trusted from `member_email`: the row-level create rule only
+# lets a coworker create a row carrying their own address (an admin may
+# create one for any member). The answer fields are written by the engine
+# only. Coworkers read their own rows. room-calendar-sync deletes the rows
+# older than 30 days. An AI client should use the three tools, not this table.
+id: 47
+name: room_requests
+description: "Internal: the meeting-room questions (availability, booking, cancelling) and their answers, one row each. Use the room-availability, room-book and room-cancel tools instead of writing here."
+fields:
+  - id: 1
+    name: op
+    label: Demande
+    type: single-select
+    required: true
+    options:
+      - { value: availability, label: Disponibilités }
+      - { value: book, label: Réservation }
+      - { value: cancel, label: Annulation }
+  - { id: 2, name: member_email, label: E-mail du membre, type: email, required: true }
+  - { id: 3, name: payload, label: Détail de la demande, type: long-text }
+  - id: 4
+    name: status
+    label: Statut
+    type: single-select
+    default: pending
+    options:
+      - { value: pending, label: En attente, color: '#f59e0b' }
+      - { value: done, label: Traitée, color: '#10b981' }
+      - { value: failed, label: En erreur, color: '#ef4444' }
+  - { id: 5, name: ok, label: Acceptée, type: single-line-text }
+  - { id: 6, name: message, label: Réponse, type: long-text }
+  - { id: 7, name: details, label: Détails (JSON), type: long-text }
+  - { id: 8, name: created_at, label: Créée le, type: created-at }
+permissions:
+  read: [coworker, admin]
+  create: [coworker, admin]
+  update: [admin]
+  delete: [admin]
+  fields:
+    - { field: op, read: [coworker, admin], write: [coworker, admin] }
+    - { field: member_email, read: [coworker, admin], write: [coworker, admin] }
+    - { field: payload, read: [coworker, admin], write: [coworker, admin] }
+    - { field: status, read: [coworker, admin], write: [admin] }
+    - { field: ok, read: [coworker, admin], write: [admin] }
+    - { field: message, read: [coworker, admin], write: [admin] }
+    - { field: details, read: [coworker, admin], write: [admin] }
+rowLevelPermissions:
+  read:
+    when:
+      field: member_email
+      operator: eq
+      value: { kind: currentUser, path: { kind: scalar, name: email } }
+  create:
+    when:
+      field: member_email
+      operator: eq
+      value: { kind: currentUser, path: { kind: scalar, name: email } }

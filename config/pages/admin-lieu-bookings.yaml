@@ -11,6 +11,12 @@
 # - « 2026 en chiffres »: three aggregate charts over the year's bookings,
 #   one series each (chartAggregate) — by type, by champ d'action, and the
 #   hours per structure (`hours` is the row's formula), ten largest.
+# - Fixe members book Crevette, Requin, Baleine and Tortue themselves (Espace
+#   Membre or their AI client, room-book): those rows read « Espace Membre »
+#   or « Google Agenda » under « Origine »; a cancelled one keeps its row with
+#   « [Annulée] » before its title. « Réservation par les membres » sets each
+#   room's Google calendar and whether members may book it, and
+#   « Synchroniser » runs room-calendar-sync at once.
 name: admin-lieu-bookings
 path: /administration/lieu/salles
 sitemap: false
@@ -44,7 +50,20 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Salles de réunion, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les mises à disposition de Narval, Baleine, Requin, Crevette et Tortue : qui, quand, à quelles conditions, et si c'est facturé. Clique sur une réservation pour la voir et la modifier.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les mises à disposition de Narval, Baleine, Requin, Crevette et Tortue, et les réservations des membres Fixe : qui, quand, à quelles conditions, et si c'est facturé. Clique sur une réservation pour la voir et la modifier.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - type: flex
+                props: { className: 'flex flex-wrap gap-2 self-start sm:self-auto' }
+                children:
+                  - type: button
+                    label: Synchroniser avec Google
+                    variant: outline
+                    props: { className: 'rounded-full hover:text-navy' }
+                    action:
+                      type: automation
+                      name: room-calendar-sync
+                      await: true
+                      onSuccess: { toast: { variant: success, message: "Salles synchronisées avec Google Agenda." } }
+                      onError: { toast: { variant: error, message: "La synchronisation a échoué : le détail est dans l'historique de room-calendar-sync." } }
               - type: link
                 content: '+ Nouvelle réservation'
                 props:
@@ -112,6 +131,9 @@ components:
                       - { field: room, label: Salle }
                       - { field: organization, label: Structure }
                       - { field: mad_type, label: Type }
+                      - { field: member, label: Membre }
+                      - { field: source, label: Origine }
+                      - { field: status, label: Statut }
                       - { field: door_code, label: Code porte }
                       - { field: billed, label: Facturée, format: check-cross }
 
@@ -155,8 +177,42 @@ components:
                       - { field: room, label: Salle }
                       - { field: organization, label: Structure }
                       - { field: mad_type, label: Type }
+                      - { field: member, label: Membre }
+                      - { field: source, label: Origine }
+                      - { field: status, label: Statut }
                       - { field: hours, label: Heures, align: right }
                       - { field: billed, label: Facturée, format: check-cross }
+
+          # Which rooms Fixe members book, and through which Google calendar.
+          # Editable in place; the sync state is read only.
+          - type: container
+            element: section
+            props: { className: 'space-y-3' }
+            children:
+              - { type: text, element: h2, content: Réservation par les membres, props: { className: 'text-xl font-semibold text-navy' } }
+              - { type: text, element: p, content: "Les salles qu'un membre Fixe réserve lui-même. « Agenda Google » est l'adresse de la ressource (c_…@resource.calendar.google.com, dans la console d'administration Google › Bâtiments et ressources) : la salle est alors vérifiée et réservée dans Google, et son agenda recopié ici toutes les cinq minutes. Sans adresse, elle n'est réservée que dans l'application : renseigne l'adresse avant de cocher « Réservable ». Narval n'est jamais réservable par les membres.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+              - type: card
+                props: { className: 'p-4 sm:p-6' }
+                children:
+                  - type: table
+                    rowHeight: short
+                    props:
+                      aria-label: Salles réservables par les membres
+                    dataSource:
+                      table: rooms
+                      filter:
+                        - { field: kind, operator: eq, value: salle-reunion }
+                      sort:
+                        - { field: capacity, direction: asc }
+                    autoSave: { saveMode: auto, saveIndicatorPosition: toolbar }
+                    emptyMessage: "Aucune salle de réunion : l'import Notion (notion-import-lieu) recopie les pièces."
+                    columns:
+                      - { field: name, label: Salle, editable: false }
+                      - { field: capacity, label: Places, align: right, editable: false }
+                      - { field: booking_key, label: Clé, editable: true }
+                      - { field: member_bookable, label: Réservable, editable: true }
+                      - { field: google_calendar_id, label: Agenda Google, editable: true }
+                      - { field: synced_at, label: Dernier changement lu, format: datetime, editable: false }
 
           # 2026 en chiffres — one series per chart.
           - type: container

@@ -1,0 +1,50 @@
+# Automation: room-booking-engine — answers each new room_requests row (a
+# member's availability, booking or cancellation question, created by
+# room-availability, room-book or room-cancel) with room-booking-core
+# (config/actions/room-booking-core.yaml), and writes the answer back on the
+# row, where the member's run is waiting for it.
+#
+# A run started by a record event acts as the system: it reads the rooms'
+# Google calendar ids and writes room_bookings and room_occupancy, which the
+# member may not. Who asks is the row's member_email, which the table's
+# row-level create rule ties to the member who created it.
+# `concurrency.limit: 1` puts the requests in a queue: two members asking for
+# the same room at the same time are checked one after the other, and the
+# second is told the room is taken.
+name: room-booking-engine
+trigger:
+  type: record
+  table: room_requests
+  events: [create]
+timeout: 120000
+concurrency:
+  limit: 1
+actions:
+  - name: run
+    $ref: room-booking-core
+    $vars:
+      op: '{{trigger.data.record.op}}'
+      email: '{{trigger.data.record.member_email}}'
+      payload: '{{trigger.data.record.payload}}'
+  - name: answer
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        id: '{{trigger.data.record.id}}'
+        ok: '{{steps.run.ok}}'
+        failed: '{{steps.run.failed}}'
+        message: '{{steps.run.message}}'
+        details: '{{steps.run.detailsJson}}'
+      code: |
+        async function execute(context) {
+          const i = context.inputData
+          const details = typeof i.details === 'string' ? i.details : JSON.stringify(i.details ?? {})
+          const failed = i.failed === true || String(i.failed) === 'true'
+          await context.actions.record.update({
+            table: 'room_requests',
+            id: String(i.id),
+            data: { status: failed ? 'failed' : 'done', ok: String(i.ok ?? 'no'), message: String(i.message ?? ''), details },
+          })
+          return { ok: String(i.ok ?? 'no') }
+        }

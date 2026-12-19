@@ -1,0 +1,82 @@
+# Automation: room-availability — which meeting rooms are free on a day, and
+# who holds the taken stretches. Any coworker may run it: from a page, the
+# trigger endpoint, or as an MCP tool of their AI client (Claude…), which is
+# why its description is written for an AI reader. Read only: the run files a
+# room_requests row as the member and waits for room-booking-engine's answer,
+# which asks Google live (free/busy) and names who booked each taken stretch
+# from room_occupancy.
+#
+#   POST /api/automations/room-availability/trigger
+#     {"day": "2026-12-17", "from": "09:00", "to": "18:00", "people": 6}
+name: room-availability
+description: >-
+  Check which meeting rooms of La Plage Digitale (Strasbourg coworking) are free on a given day, and who booked the
+  taken time slots with what title. Rooms: crevette (6 people), requin (8), baleine (16), tortue (phone box, 4).
+  Arguments, all optional strings: day ("YYYY-MM-DD", default today), from and to ("HH:MM" Europe/Paris wall-clock,
+  default 08:00 and 20:00), people (number of people, keeps the rooms that seat them), room (one of the four keys),
+  duration (shortest free slot worth listing, in minutes, default 30). Use it before room-book to propose a free slot.
+  Read only. Returns ok, a French message summarising each room, and details.rooms[] with free and busy slots.
+trigger:
+  type: manual
+  label: Voir les salles libres
+  requiredRole: coworker
+  inputSchema:
+    day: { type: string, description: "Day to check, YYYY-MM-DD (or DD/MM). Default: today." }
+    from: { type: string, description: "Start of the window, HH:MM, Europe/Paris. Default 08:00." }
+    to: { type: string, description: "End of the window, HH:MM, Europe/Paris. Default 20:00." }
+    people: { type: integer, description: "Number of people; only rooms that seat them are returned." }
+    room: { type: string, description: "Only this room: crevette, requin, baleine or tortue." }
+    duration: { type: integer, description: "Shortest free slot worth listing, in minutes. Default 30." }
+    email: { type: string, description: "Leave empty. Admins only: the member to ask as." }
+timeout: 15000
+actions:
+  - name: me
+    type: record
+    operator: list
+    props: { table: members, limit: 1000 }
+  - name: ask
+    type: code
+    operator: runTypescript
+    props:
+      timeout: 9000
+      inputData:
+        me: '{{steps.me.records}}'
+        email: '{{trigger.input.email}}'
+        day: '{{trigger.input.day}}'
+        from: '{{trigger.input.from}}'
+        to: '{{trigger.input.to}}'
+        people: '{{trigger.input.people}}'
+        room: '{{trigger.input.room}}'
+        duration: '{{trigger.input.duration}}'
+      code: |
+        async function execute(context) {
+          const i = context.inputData
+          const norm = (v: unknown): string => String(v ?? '').trim().toLowerCase()
+          // Who asks: the members rows the caller may read are their own row
+          // only (row-level rule); an admin reads them all and names the member.
+          const rows = (i.me ?? []) as any[]
+          const want = norm(i.email)
+          const m = want ? rows.find((r) => norm(r.email) === want) : rows.length === 1 ? rows[0] : undefined
+          if (!m) {
+            return { ok: 'no', details: {}, message: rows.length === 0
+              ? "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr."
+              : want ? `Aucun membre à l'adresse ${want}.` : "Précise l'adresse e-mail du membre (email)." }
+          }
+          const created: any = await context.actions.record.create({
+            table: 'room_requests',
+            data: { op: 'availability', member_email: norm(m.email), payload: JSON.stringify({ day: i.day ?? '', from: i.from ?? '', to: i.to ?? '', people: i.people ?? '', room: i.room ?? '', duration: i.duration ?? '' }) },
+          })
+          const id = String(created?.id ?? '')
+          // room-booking-engine answers on the row, usually within a few seconds.
+          for (let k = 0; k < 28; k++) {
+            await new Promise((r) => setTimeout(r, 250))
+            const res: any = await context.actions.record.list({ table: 'room_requests', filter: { conditions: [{ field: 'id', operator: 'equals', value: id }] }, limit: 1 })
+            const row: any = (res?.records ?? [])[0]
+            if (row && row.status && row.status !== 'pending') {
+              let details: any = {}
+              try { details = JSON.parse(String(row.details || '{}')) } catch { details = {} }
+              return { ok: String(row.ok || 'no'), message: String(row.message ?? ''), details }
+            }
+          }
+          return { ok: 'no', details: { requestId: id }, message: 'La disponibilité des salles n’a pas pu être lue à temps. Réessaie dans un instant.' }
+        }

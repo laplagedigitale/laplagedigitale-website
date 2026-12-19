@@ -1,0 +1,171 @@
+# sovrium-library: connection/google@0.50.0
+#
+# Trimmed to Google Calendar for the meeting-room booking: the library entry
+# also asks for Drive, Gmail and Sheets, which this app never calls. Connected
+# ONCE, app-wide, as contact@laplagedigitale.fr: every booking is an event of
+# that account's calendar with the room resource as a guest, and the room
+# calendars are read with its rights. Do not `sovrium library add --update`
+# without re-trimming it.
+#
+# Scopes: calendar.events (create, read, delete events, and list the room
+# calendars contact@ may read) and calendar.freebusy (the live free/busy check
+# before a booking). Set up the OAuth client as an Internal app of the La
+# Plage Workspace: no Google review, and its refresh token does not expire
+# after 7 days as a « testing » external app's does.
+#
+# Redirect URIs to register on the client: <BASE_URL>/api/connections/google/callback
+# and <BASE_URL>/api/admin/connections/google/callback (the console's Connect).
+name: google
+type: oauth2
+label: Google
+description: "Google Calendar of contact@laplagedigitale.fr: meeting-room events and the room calendars"
+props:
+  provider: google
+  clientId: $env.GOOGLE_CLIENT_ID
+  clientSecret: $env.GOOGLE_CLIENT_SECRET
+  scopes:
+    - https://www.googleapis.com/auth/calendar.events
+    - https://www.googleapis.com/auth/calendar.freebusy
+  pkce: S256
+  extraAuthParams:
+    access_type: offline
+    prompt: consent
+baseUrl: https://www.googleapis.com
+operations:
+  # Paged by hand (pageToken / nextPageToken) in room-booking-engine, so that
+  # the last page's nextSyncToken is kept. `fields` trims each answer under
+  # the 64 KiB a step may receive.
+  - name: list-events
+    method: GET
+    path: "/calendar/v3/calendars/{calendarId}/events"
+    summary: List the events of a calendar, in full or since a sync token
+    params:
+      calendarId:
+        in: path
+        type: string
+        required: true
+        description: primary for the connected account's own, or a calendar id (a room's resource address)
+      timeMin:
+        in: query
+        type: string
+        format: date-time
+      timeMax:
+        in: query
+        type: string
+        format: date-time
+      singleEvents:
+        in: query
+        type: boolean
+      showDeleted:
+        in: query
+        type: boolean
+      syncToken:
+        in: query
+        type: string
+        description: nextSyncToken of the previous full read; Google answers 410 once it has expired
+      maxResults:
+        in: query
+        type: integer
+      pageToken:
+        in: query
+        type: string
+      fields:
+        in: query
+        type: string
+  - name: get-event
+    method: GET
+    path: "/calendar/v3/calendars/{calendarId}/events/{eventId}"
+    summary: Read one event, with its guests' answers
+    params:
+      calendarId:
+        in: path
+        type: string
+        required: true
+      eventId:
+        in: path
+        type: string
+        required: true
+  - name: create-event
+    method: POST
+    path: "/calendar/v3/calendars/{calendarId}/events"
+    summary: Create an event in a calendar
+    params:
+      calendarId:
+        in: path
+        type: string
+        required: true
+      sendUpdates:
+        in: query
+        type: string
+        enum: [all, externalOnly, none]
+      summary:
+        in: body
+        type: string
+      description:
+        in: body
+        type: string
+      location:
+        in: body
+        type: string
+      start:
+        in: body
+        type: object
+        required: true
+        description: "{ dateTime, timeZone }"
+      end:
+        in: body
+        type: object
+        required: true
+        description: "{ dateTime, timeZone }"
+      attendees:
+        in: body
+        type: array
+        description: "Items { email, displayName?, resource? }"
+      extendedProperties:
+        in: body
+        type: object
+        description: "{ shared: { … } }, seen on every copy of the event (the room's included)"
+      guestsCanModify:
+        in: body
+        type: boolean
+      guestsCanInviteOthers:
+        in: body
+        type: boolean
+  - name: delete-event
+    method: DELETE
+    path: "/calendar/v3/calendars/{calendarId}/events/{eventId}"
+    summary: Delete an event; its guests, the room included, are released
+    params:
+      calendarId:
+        in: path
+        type: string
+        required: true
+      eventId:
+        in: path
+        type: string
+        required: true
+      sendUpdates:
+        in: query
+        type: string
+        enum: [all, externalOnly, none]
+  - name: freebusy
+    method: POST
+    path: /calendar/v3/freeBusy
+    summary: The busy intervals of calendars between two instants
+    params:
+      timeMin:
+        in: body
+        type: string
+        required: true
+      timeMax:
+        in: body
+        type: string
+        required: true
+      timeZone:
+        in: body
+        type: string
+      items:
+        in: body
+        type: array
+        required: true
+        description: "Items { id }: the calendars to check"

@@ -1,0 +1,55 @@
+# Table: room_occupancy — what is booked in the four meeting rooms members may
+# book (Crevette, Requin, Baleine, Tortue), from now on: one row per event of a
+# room's calendar, whoever made it (a member from the Espace Membre or their
+# AI client, a member or the team straight in Google, an admin).
+#
+# Written only by room-booking-engine: room-calendar-sync mirrors each room's
+# Google calendar every five minutes, and a booking or a cancellation writes
+# its own row at once. Google stays the truth — a booking re-checks the room
+# live before writing — so a row up to five minutes old never lets two people
+# have the same room.
+#
+# Every coworker reads it: the Espace Membre's room calendar, and an AI
+# client's view of who has which room. It holds what the association decided
+# members see (who booked and the title they gave), never an e-mail address:
+# `booked_by_email` is admin-only. `label` is « title — name », the calendar's
+# line. Rows that ended more than 30 days ago are removed by the sync.
+id: 45
+name: room_occupancy
+description: "Who has which meeting room when (Crevette, Requin, Baleine, Tortue), mirrored from the rooms' Google calendars and the app's own bookings. Readable by every coworker."
+fields:
+  - { id: 1, name: occurrence_key, label: Clé, type: single-line-text, required: true, unique: true }
+  - id: 2
+    name: room_key
+    label: Salle
+    type: single-select
+    required: true
+    options:
+      - { value: crevette, label: Crevette, color: '#3b82f6' }
+      - { value: requin, label: Requin, color: '#f59e0b' }
+      - { value: baleine, label: Baleine, color: '#1e3a8a' }
+      - { value: tortue, label: Tortue, color: '#10b981' }
+  - { id: 3, name: starts_at, label: Début, type: datetime, required: true, timeZone: Europe/Paris }
+  - { id: 4, name: ends_at, label: Fin, type: datetime, required: true, timeZone: Europe/Paris }
+  - { id: 5, name: title, label: Intitulé, type: single-line-text }
+  - { id: 6, name: booked_by, label: Réservé par, type: single-line-text }
+  - { id: 7, name: label, label: Libellé, type: single-line-text }
+  - id: 8
+    name: source
+    label: Origine
+    type: single-select
+    options:
+      - { value: app, label: Espace Membre, color: '#fb923c' }
+      - { value: google, label: Google Agenda, color: '#3b82f6' }
+  - { id: 9, name: booked_by_email, label: E-mail de la réservation, type: email }
+  - { id: 10, name: google_event_id, label: Événement Google, type: single-line-text }
+  - { id: 11, name: booking, label: Réservation, type: relationship, relatedTable: room_bookings, relationType: many-to-one, displayField: title, onDelete: set-null }
+permissions:
+  read: [coworker, admin]
+  create: [admin]
+  update: [admin]
+  delete: [admin]
+  fields:
+    - { field: booked_by_email, read: [admin], write: [admin] }
+    - { field: google_event_id, read: [admin], write: [admin] }
+    - { field: booking, read: [admin], write: [admin] }

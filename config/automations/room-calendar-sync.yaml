@@ -1,0 +1,46 @@
+# Automation: room-calendar-sync — every five minutes, mirrors the Google
+# calendars of the rooms members may book into room_occupancy (who has which
+# room, for every coworker), follows the app's own events (cancelled or moved
+# in Google), mirrors into room_bookings the events a member made in Google
+# with a room as a guest, keeps booking_days (the booking form's day list)
+# and drops the rows that ended more than 30 days ago. The engine is
+# room-booking-core; only what changed is written.
+#
+# Each room is read since its last `sync_token` (Google's incremental read);
+# without one, or once Google answers 410, it is read in full from a week ago.
+# A room without a google_calendar_id is skipped (booked in the app only).
+#
+# « Synchroniser » on /administration/lieu/salles runs it at once; or
+#   POST /api/automations/room-calendar-sync/trigger {}            writes
+#   POST /api/automations/room-calendar-sync/trigger {"dryRun": "true"}
+# A failed room fails the run (named in the error) after the others are done.
+name: room-calendar-sync
+triggers:
+  - type: cron
+    expression: '*/5 * * * *'
+    timezone: Europe/Paris
+    history: none
+  - type: manual
+    label: Synchroniser les salles avec Google Agenda
+    requiredRole: admin
+    inputSchema:
+      dryRun: { type: string }
+timeout: 180000
+concurrency:
+  limit: 1
+actions:
+  - name: payload
+    type: code
+    operator: runTypescript
+    props:
+      inputData:
+        dryRun: '{{trigger.input.dryRun}}'
+      code: |
+        async function execute(context) {
+          return { json: JSON.stringify({ dryRun: String(context.inputData.dryRun ?? '').trim().toLowerCase() === 'true' }) }
+        }
+  - name: run
+    $ref: room-booking-core
+    $vars:
+      op: sync
+      payload: '{{steps.payload.json}}'

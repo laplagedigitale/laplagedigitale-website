@@ -9,7 +9,7 @@
 # finds the members row by user_id — the account id, which does not change —
 # and, when the row still holds another address, rewrites:
 #   - members.email,
-#   - member_email on invoices, mandates, checkins and mandate_requests (the
+#   - member_email on invoices, mandates, checkins, mandate_requests and room_bookings (the
 #     row-level rules read it; the sync would redo the first two within 15
 #     minutes, the last two never),
 #   - the Pennylane customer's emails: the new address replaces the old one,
@@ -64,7 +64,7 @@ actions:
 
           await context.actions.record.update({ table: 'members', id: String(byId.id), data: { email } })
           const moved: Record<string, number> = {}
-          for (const table of ['invoices', 'mandates', 'checkins', 'mandate_requests']) {
+          for (const table of ['invoices', 'mandates', 'checkins', 'mandate_requests', 'room_bookings']) {
             const r: any = await context.actions.record.update({
               table,
               filter: { conditions: [{ field: 'member_email', operator: 'equals', value: from }] },

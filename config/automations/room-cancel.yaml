@@ -1,0 +1,73 @@
+# Automation: room-cancel — a member cancels one of their own bookings made
+# from the app (« Annuler » in « Mes réservations » on /espace-membre/salles,
+# or an MCP tool of their AI client). Identified like room-book: the caller's
+# own members row, then a room_requests row answered by room-booking-engine,
+# which refuses a booking that is not theirs,
+# deletes the Google event (the room is released and the guests told) and
+# marks the booking cancelled. A booking made in Google is cancelled in
+# Google; one made by the team, by the team.
+#
+#   POST /api/automations/room-cancel/trigger {"bookingId": "12"}
+name: room-cancel
+description: >-
+  Cancel one of the signed-in member's own meeting-room bookings at La Plage Digitale made from the Espace Membre or
+  with room-book. Arguments (strings): bookingId (details.bookingId returned by room-book, or the id of one of the
+  member's room_bookings rows with status confirmed and source app), optional dryRun ("true" checks without
+  cancelling). A booking made in Google Calendar is cancelled there instead. Confirm with the member before
+  cancelling. Returns ok ("yes"/"no") and a French message to relay.
+trigger:
+  type: manual
+  label: Annuler ma réservation de salle
+  requiredRole: coworker
+  inputSchema:
+    bookingId: { type: string, description: "Id of the booking to cancel." }
+    email: { type: string, description: "Leave empty. Admins only: the member whose booking it is." }
+    dryRun: { type: string, description: "'true' to check without cancelling." }
+timeout: 15000
+actions:
+  - name: me
+    type: record
+    operator: list
+    props: { table: members, limit: 1000 }
+  - name: ask
+    type: code
+    operator: runTypescript
+    props:
+      timeout: 9000
+      inputData:
+        me: '{{steps.me.records}}'
+        email: '{{trigger.input.email}}'
+        bookingId: '{{trigger.input.bookingId}}'
+        dryRun: '{{trigger.input.dryRun}}'
+      code: |
+        async function execute(context) {
+          const i = context.inputData
+          const norm = (v: unknown): string => String(v ?? '').trim().toLowerCase()
+          // Who asks: the members rows the caller may read are their own row
+          // only (row-level rule); an admin reads them all and names the member.
+          const rows = (i.me ?? []) as any[]
+          const want = norm(i.email)
+          const m = want ? rows.find((r) => norm(r.email) === want) : rows.length === 1 ? rows[0] : undefined
+          if (!m) {
+            return { ok: 'no', details: {}, message: rows.length === 0
+              ? "Ton compte n'est relié à aucun membre de La Plage Digitale. Écris à contact@laplagedigitale.fr."
+              : want ? `Aucun membre à l'adresse ${want}.` : "Précise l'adresse e-mail du membre (email)." }
+          }
+          const created: any = await context.actions.record.create({
+            table: 'room_requests',
+            data: { op: 'cancel', member_email: norm(m.email), payload: JSON.stringify({ bookingId: String(i.bookingId ?? ''), dryRun: i.dryRun ?? '' }) },
+          })
+          const id = String(created?.id ?? '')
+          // room-booking-engine answers on the row, usually within a few seconds.
+          for (let k = 0; k < 28; k++) {
+            await new Promise((r) => setTimeout(r, 250))
+            const res: any = await context.actions.record.list({ table: 'room_requests', filter: { conditions: [{ field: 'id', operator: 'equals', value: id }] }, limit: 1 })
+            const row: any = (res?.records ?? [])[0]
+            if (row && row.status && row.status !== 'pending') {
+              let details: any = {}
+              try { details = JSON.parse(String(row.details || '{}')) } catch { details = {} }
+              return { ok: String(row.ok || 'no'), message: String(row.message ?? ''), details }
+            }
+          }
+          return { ok: 'no', details: { requestId: id }, message: 'L’annulation est encore en cours de traitement : regarde « Mes réservations » dans une minute.' }
+        }

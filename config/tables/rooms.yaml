@@ -6,7 +6,21 @@
 # `kind` is guessed from the name on import (Narval, Baleine, Requin,
 # Crevette, Tortue → meeting room; « … - Box … » → box; Kraken, Corail →
 # shared office…) and only written while empty, so an admin's correction
-# survives a re-run. Admin only.
+# survives a re-run.
+#
+# Room booking (room-booking-engine): a room a Fixe member may book has
+# `member_bookable` ticked and a `booking_key` (the key the forms, the
+# occupancy calendar and an AI client name it by). With a
+# `google_calendar_id` (the room resource's address,
+# c_…@resource.calendar.google.com) Google is the truth: the room is
+# checked and booked there, and room-calendar-sync mirrors its calendar.
+# Without one, the room is booked in the app only — that is the demo data;
+# in production tick `member_bookable` only once the calendar id is set.
+# Narval is never bookable by members. `sync_token` is the engine's.
+#
+# Coworkers read the bookable rooms (name, capacity, notes): the booking
+# form's room list and an AI client's room list. The Google ids, the sync
+# state and the Notion id stay admin-only.
 id: 35
 name: rooms
 description: "Rooms (pièces) of La Plage Digitale's premises: shared offices, meeting rooms, boxes, lockers, common and technical rooms, with their capacity. Imported from Notion."
@@ -28,8 +42,31 @@ fields:
   - { id: 4, name: notes, label: Notes, type: long-text }
   - { id: 5, name: notion_page_id, label: Page Notion, type: single-line-text, unique: true }
   - { id: 6, name: created_at, label: Créée le, type: created-at }
+  - { id: 7, name: member_bookable, label: Réservable par les membres Fixe, type: checkbox, default: false }
+  - id: 8
+    name: booking_key
+    label: Clé de réservation
+    type: single-select
+    unique: true
+    options:
+      - { value: crevette, label: Crevette, color: '#3b82f6' }
+      - { value: requin, label: Requin, color: '#f59e0b' }
+      - { value: baleine, label: Baleine, color: '#1e3a8a' }
+      - { value: tortue, label: Tortue, color: '#10b981' }
+  - { id: 9, name: google_calendar_id, label: Agenda Google de la salle, type: single-line-text }
+  - { id: 10, name: sync_token, label: Jeton de synchronisation Google, type: long-text }
+  - { id: 11, name: synced_at, label: Dernière synchronisation, type: datetime }
 permissions:
-  read: [admin]
+  read: [coworker, admin]
   create: [admin]
   update: [admin]
   delete: [admin]
+  fields:
+    - { field: notion_page_id, read: [admin], write: [admin] }
+    - { field: google_calendar_id, read: [admin], write: [admin] }
+    - { field: sync_token, read: [admin], write: [admin] }
+    - { field: synced_at, read: [admin], write: [admin] }
+# A coworker reads only the rooms members may book.
+rowLevelPermissions:
+  read:
+    when: { field: member_bookable, operator: eq, value: true }

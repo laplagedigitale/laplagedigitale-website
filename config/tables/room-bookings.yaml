@@ -6,15 +6,29 @@
 # `hours` is a formula over the two instants (whole UTC days × 24 plus the
 # hour and minute difference), the same on SQLite and PostgreSQL; it is
 # computed when the row is saved, which is when its inputs change.
-# `door_code` is admin-only, field by field, should the table ever open to
-# another role. Admin only.
+# `door_code` is admin-only, field by field.
+#
+# Member bookings (room-booking-engine): a Fixe member's booking from the
+# Espace Membre or their AI client is a row with `source: app`, their
+# `member_email` and the Google event's id; one a member made straight in
+# Google (the room as a guest of their own event) is mirrored by
+# room-calendar-sync as `source: google`. `room_key` copies the room's
+# booking key, which a coworker may read where the `room` link is not
+# theirs to follow. A cancelled booking keeps its row (`status: cancelled`,
+# « [Annulée] » before its title, so the admin calendar tells it apart:
+# an older row has no status, and a filter on it would hide it).
+#
+# Coworkers read their own rows (row-level rule on member_email) and only
+# the booking's what, when and where; the terms, billing, contract, door
+# code and contacts stay admin-only. Every write is the engine's or an
+# admin's.
 id: 39
 name: room_bookings
 description: "Meeting-room bookings (mises à disposition) at La Plage Digitale: title, start and end, room, structure, person, terms (free, contribution, full price), field of action, amount and invoicing."
 fields:
   - { id: 1, name: title, label: Intitulé, type: single-line-text, required: true }
-  - { id: 2, name: starts_at, label: Début, type: datetime }
-  - { id: 3, name: ends_at, label: Fin, type: datetime }
+  - { id: 2, name: starts_at, label: Début, type: datetime, timeZone: Europe/Paris }
+  - { id: 3, name: ends_at, label: Fin, type: datetime, timeZone: Europe/Paris }
   - { id: 4, name: room, label: Salle, type: relationship, relatedTable: rooms, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 5, name: organization, label: Structure, type: relationship, relatedTable: organizations, relationType: many-to-one, displayField: name, onDelete: set-null }
   - { id: 6, name: booked_by, label: Réservé par, type: relationship, relatedTable: contacts, relationType: many-to-one, displayField: name, onDelete: set-null }
@@ -66,10 +80,60 @@ fields:
   - { id: 20, name: day, label: Jour, type: date }
   - { id: 21, name: start_time, label: Heure de début, type: time }
   - { id: 22, name: end_time, label: Heure de fin, type: time }
+  - id: 23
+    name: source
+    label: Origine
+    type: single-select
+    options:
+      - { value: app, label: Espace Membre, color: '#fb923c' }
+      - { value: google, label: Google Agenda, color: '#3b82f6' }
+  - id: 24
+    name: status
+    label: Statut
+    type: single-select
+    default: confirmed
+    options:
+      - { value: confirmed, label: Confirmée, color: '#10b981' }
+      - { value: cancelled, label: Annulée, color: '#94a3b8' }
+  - { id: 25, name: member_email, label: E-mail du membre, type: email }
+  - { id: 26, name: member, label: Membre, type: relationship, relatedTable: members, relationType: many-to-one, displayField: name, onDelete: set-null }
+  - { id: 27, name: google_event_id, label: Événement Google, type: single-line-text, unique: true }
+  - id: 28
+    name: room_key
+    label: Salle (clé)
+    type: single-select
+    options:
+      - { value: crevette, label: Crevette, color: '#3b82f6' }
+      - { value: requin, label: Requin, color: '#f59e0b' }
+      - { value: baleine, label: Baleine, color: '#1e3a8a' }
+      - { value: tortue, label: Tortue, color: '#10b981' }
 permissions:
-  read: [admin]
+  read: [coworker, admin]
   create: [admin]
   update: [admin]
   delete: [admin]
   fields:
+    - { field: room, read: [admin], write: [admin] }
+    - { field: organization, read: [admin], write: [admin] }
+    - { field: booked_by, read: [admin], write: [admin] }
+    - { field: mad_type, read: [admin], write: [admin] }
+    - { field: field_of_action, read: [admin], write: [admin] }
+    - { field: free, read: [admin], write: [admin] }
+    - { field: billed, read: [admin], write: [admin] }
+    - { field: amount_ht, read: [admin], write: [admin] }
+    - { field: billing_email, read: [admin], write: [admin] }
+    - { field: contract_url, read: [admin], write: [admin] }
+    - { field: safety_sheet_url, read: [admin], write: [admin] }
     - { field: door_code, read: [admin], write: [admin] }
+    - { field: communication_wanted, read: [admin], write: [admin] }
+    - { field: hours, read: [admin], write: [admin] }
+    - { field: notion_page_id, read: [admin], write: [admin] }
+    - { field: member, read: [admin], write: [admin] }
+    - { field: google_event_id, read: [admin], write: [admin] }
+# A coworker reads their own bookings only; an admin reads every row.
+rowLevelPermissions:
+  read:
+    when:
+      field: member_email
+      operator: eq
+      value: { kind: currentUser, path: { kind: scalar, name: email } }

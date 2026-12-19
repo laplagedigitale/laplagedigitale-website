@@ -105,6 +105,20 @@ env:
     default: '10000'
     secret: false
 
+  # Room booking (room-booking-engine): the OAuth client of the Google Cloud
+  # project of the La Plage Workspace (Internal consent screen). The
+  # connection `google` is then connected once as contact@laplagedigitale.fr.
+  # Empty, every room without a Google calendar id is booked in the app only.
+  - key: GOOGLE_CLIENT_ID
+    description: OAuth client id (Google Cloud, Web application) of the `google` connection that books the meeting rooms as contact@laplagedigitale.fr
+    required: false
+    default: ''
+    secret: false
+  - key: GOOGLE_CLIENT_SECRET
+    description: OAuth client secret of the `google` connection
+    required: false
+    default: ''
+
 design:
   $ref: ./config/design.yaml
 
@@ -173,6 +187,12 @@ tables:
   - $ref: ./config/tables/lockers.yaml
   - $ref: ./config/tables/space-contracts.yaml
   - $ref: ./config/tables/room-bookings.yaml
+  # Room booking: who has which meeting room (every coworker reads it), the
+  # day list of the booking form, and the members' requests the engine
+  # answers. Written by room-booking-engine.
+  - $ref: ./config/tables/room-occupancy.yaml
+  - $ref: ./config/tables/booking-days.yaml
+  - $ref: ./config/tables/room-requests.yaml
   # Gouvernance: the CA / AG / bureau sittings, the decisions put to the vote
   # and who attended, imported from Notion by notion-import-gouvernance. The
   # people are org_people, the signed PV an org_documents row. Admin only.
@@ -338,6 +358,7 @@ connections:
   - $ref: ./library/connection/slack.yaml
   # Hand-written: this app's own admin API, for the Flex invitation.
   - $ref: ./config/connections/sovrium-admin.yaml
+  - $ref: ./library/connection/google.yaml
 
 # Private files the document actions read (never served by any route).
 assets:
@@ -362,6 +383,9 @@ actions:
   # Lieu: who occupies each desk and locker, from the active contracts;
   # shared by lieu-occupancy-refresh and notion-import-lieu.
   - $ref: ./config/actions/lieu-occupancy-compute.yaml
+  # Room booking: the engine behind availability, booking, cancelling and the
+  # five-minute mirror of the rooms' Google calendars.
+  - $ref: ./config/actions/room-booking-core.yaml
 
 automations:
   - $ref: ./config/automations/member-sign-up.yaml
@@ -401,6 +425,14 @@ automations:
   # Europe/Paris) of the desks and lockers.
   - $ref: ./config/automations/notion-import-lieu.yaml
   - $ref: ./config/automations/lieu-occupancy-refresh.yaml
+  # Room booking (Fixe members, Espace Membre and MCP): the three tools a
+  # coworker may run, the engine that answers their room_requests rows one at
+  # a time, and the five-minute mirror of the rooms' Google calendars.
+  - $ref: ./config/automations/room-availability.yaml
+  - $ref: ./config/automations/room-book.yaml
+  - $ref: ./config/automations/room-cancel.yaml
+  - $ref: ./config/automations/room-booking-engine.yaml
+  - $ref: ./config/automations/room-calendar-sync.yaml
   # Gouvernance: the import of the CA / AG sittings, decisions and attendance
   # (manual, dry run unless {"dryRun": "false"})
   - $ref: ./config/automations/notion-import-gouvernance.yaml
