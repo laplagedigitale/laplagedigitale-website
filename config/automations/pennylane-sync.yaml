@@ -294,8 +294,10 @@ actions:
     operator: list
     props:
       table: checkins
-      # Only the window the formules read (90 days).
-      filter: { conditions: [{ field: date, operator: greaterThanOrEqual, value: $today-90d }] }
+      # Only the window the formules read (90 days). A record step does not
+      # resolve `$today-90d` (pages and views do): it reached PostgreSQL as
+      # text and failed every run. Template helpers only.
+      filter: { conditions: [{ field: date, operator: greaterThanOrEqual, value: '{{formatDate (subtractDays (today) 90) "yyyy-MM-dd"}}' }] }
       sort: [{ field: date, direction: desc }]
       limit: 5000
   - name: flexSignups
