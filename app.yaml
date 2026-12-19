@@ -105,6 +105,35 @@ env:
     default: '10000'
     secret: false
 
+  # Publications (publication-publish): one text, published on the blog, in
+  # Slack #01-annonces-coworking and as a Brevo newsletter. All optional: the
+  # app boots without them, and a publication asking for a channel whose
+  # setting is missing fails that channel with a message saying which.
+  - key: PUBLICATIONS_SLACK_CHANNEL_ID
+    description: Channel id (C…) where publication-publish posts the Slack version (#01-annonces-coworking); the Slack bot must be invited there
+    required: false
+    default: C084V0BGVSS
+    secret: false
+  - key: BREVO_API_KEY
+    description: Brevo API key (v3) used to create and send the newsletter campaigns; empty makes the newsletter channel fail with a message
+    required: false
+    default: ''
+  - key: BREVO_LIST_ID
+    description: Id of the Brevo contact list the newsletter is sent to; empty makes the newsletter channel fail with a message
+    required: false
+    default: ''
+    secret: false
+  - key: BREVO_SENDER_EMAIL
+    description: Sender address of the newsletter, a sender validated in Brevo
+    required: false
+    default: contact@laplagedigitale.fr
+    secret: false
+  - key: BREVO_SENDER_NAME
+    description: Sender name of the newsletter
+    required: false
+    default: La Plage Digitale
+    secret: false
+
 design:
   $ref: ./config/design.yaml
 
@@ -186,6 +215,9 @@ tables:
   # testimonial), written by the member, shown on /fr/communaute when they
   # switch it on. Visitors read it through its public views only.
   - $ref: ./config/tables/public-profiles.yaml
+  # Publications: one text published on the blog, Slack and the Brevo
+  # newsletter (publication-publish). Admin and editor.
+  - $ref: ./config/tables/publications.yaml
 
 buckets:
   $ref: ./config/buckets.yaml
@@ -232,6 +264,8 @@ forms:
   - $ref: ./config/forms/attendance-new.yaml
   # Contenu › Événements: a new event.
   - $ref: ./config/forms/event-new.yaml
+  # Publications: a new publication (blog, Slack, newsletter).
+  - $ref: ./config/forms/publication-new.yaml
 
 pages:
   - $ref: ./config/pages/home.yaml
@@ -330,6 +364,10 @@ pages:
   - $ref: ./config/pages/admin-events.yaml
   - $ref: ./config/pages/admin-event-new.yaml
   - $ref: ./config/pages/admin-event.yaml
+  # Publications: the list, a new one (before :id), one publication.
+  - $ref: ./config/pages/admin-publications.yaml
+  - $ref: ./config/pages/admin-publication-new.yaml
+  - $ref: ./config/pages/admin-publication.yaml
   - $ref: ./config/pages/admin-account.yaml
   # the Espace Membre, the coworker space — gated, never indexed.
   - $ref: ./config/pages/portal.yaml
@@ -360,6 +398,7 @@ connections:
   - $ref: ./library/connection/slack.yaml
   # Hand-written: this app's own admin API, for the Flex invitation.
   - $ref: ./config/connections/sovrium-admin.yaml
+  - $ref: ./library/connection/brevo.yaml
 
 # Private files the document actions read (never served by any route).
 assets:
@@ -458,3 +497,8 @@ automations:
   # Événements: the one-off back-fill of the public events announced on Slack
   # (manual, dry run unless {"dryRun": "false"}).
   - $ref: ./config/automations/events-seed.yaml
+  # Publications: publish on the blog, Slack and the Brevo newsletter (the
+  # buttons, and every 5 minutes what is due), and the publication instant
+  # from the day and time typed on its page.
+  - $ref: ./config/automations/publication-publish.yaml
+  - $ref: ./config/automations/publication-times.yaml

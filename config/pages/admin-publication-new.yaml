@@ -1,0 +1,33 @@
+# Page: admin-publication-new — start a new publication: its title and its
+# channels. The draft is created at once and opens on its page
+# (admin-publication.yaml). $ref'd before the :id page.
+name: admin-publication-new
+path: /administration/contenu/publications/nouvelle
+sitemap: false
+access: { require: [editor, admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: Nouvelle publication — Administration
+  description: Commencer une nouvelle publication.
+  noindex: true
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-6'
+        children:
+          - { type: link, content: '← Publications', props: { href: /administration/contenu/publications, className: 'text-sm text-text-muted hover:text-navy' } }
+          - type: card
+            props:
+              className: 'p-6 sm:p-8 max-w-xl'
+            children:
+              - type: form
+                formRef: publication-new
+                props: { headingLevel: h1 }
