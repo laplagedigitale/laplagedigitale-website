@@ -1,0 +1,116 @@
+# Page: portal-pointer — the « flash » of Partner request 1127: the QR code at
+# the reception desk opens /pointer, which lands here. Two big buttons, one tap.
+#
+# Signed out, the access rule sends the phone to /connexion with ?redirect= set,
+# and the sign-in form sends it back here — not to /app. A session lasts as long
+# as auth.sessions.idleTimeout allows, so a regular flexer signs in once.
+#
+# The buttons post to the records API, like the Présences form, so the table's
+# row-level create rule still refuses another member's e-mail. The body reads
+# `$record.email` from a `list` bound to the caller's members row: a fetch body
+# does not fill `$currentUser` (see portal-mandate). flex-check-in then dates
+# the row, keeps one per day (a full day replaces the half day, a second tap is
+# dropped) and prices it. The « today » list follows the table live.
+name: portal-pointer
+path: /espace-membre/pointer
+access: { require: [coworker, admin], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: $t:flex.pointer.meta.title
+  description: $t:flex.pointer.meta.description
+  noindex: true
+dataSource: { table: members, mode: single, filter: [{ field: email, operator: eq, value: $currentUser.email }] }
+sitemap: false
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: espace-membre-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10'
+        children:
+          - type: container
+            props:
+              className: 'max-w-md mx-auto space-y-6'
+            children:
+              - { type: text, element: h1, content: $t:flex.pointer.title, props: { className: 'text-3xl font-bold text-navy' } }
+
+              # Today's check-in, once flex-check-in has dated it.
+              - type: list
+                dataSource:
+                  table: checkins
+                  filter:
+                    - { field: member_email, operator: eq, value: $currentUser.email }
+                    - { field: date, operator: eq, value: $today }
+                  limit: 1
+                listDisplay:
+                  emptyMessage: $t:flex.pointer.none
+                props:
+                  className: 'list-none p-0 m-0'
+                children:
+                  - type: container
+                    props:
+                      className: 'rounded-2xl bg-blue-100 border border-blue p-5 space-y-1'
+                    children:
+                      - { type: text, element: p, content: $t:flex.pointer.done, props: { className: 'text-lg font-semibold text-navy' } }
+                      - { type: record-field, props: { field: duration, className: 'text-navy' } }
+
+              - { type: text, element: p, content: $t:flex.pointer.lead, props: { className: 'text-text-muted' } }
+
+              - type: list
+                dataSource:
+                  table: members
+                  filter:
+                    - { field: email, operator: eq, value: $currentUser.email }
+                  limit: 1
+                props:
+                  className: 'list-none p-0 m-0'
+                children:
+                  - type: container
+                    props:
+                      className: 'grid grid-cols-1 gap-4'
+                    children:
+                      - type: button
+                        content: $t:flex.pointer.full
+                        props:
+                          className: 'w-full min-h-20 inline-flex items-center justify-center px-6 py-5 rounded-2xl text-xl font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                        action:
+                          type: fetch
+                          method: POST
+                          url: /api/tables/checkins/records
+                          body:
+                            fields: { member_email: $record.email, duration: full }
+                          onSuccess:
+                            type: toast
+                            variant: success
+                            message: $t:flex.checkin.success
+                          onError:
+                            type: toast
+                            variant: destructive
+                            message: $t:flex.checkin.error
+                      - type: button
+                        content: $t:flex.pointer.half
+                        props:
+                          className: 'w-full min-h-20 inline-flex items-center justify-center px-6 py-5 rounded-2xl text-xl font-bold text-navy hover:text-navy bg-white border-2 border-navy hover:bg-blue-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+                        action:
+                          type: fetch
+                          method: POST
+                          url: /api/tables/checkins/records
+                          body:
+                            fields: { member_email: $record.email, duration: half }
+                          onSuccess:
+                            type: toast
+                            variant: success
+                            message: $t:flex.checkin.success
+                          onError:
+                            type: toast
+                            variant: destructive
+                            message: $t:flex.checkin.error
+
+              - { type: text, element: p, content: $t:flex.pointer.help, props: { className: 'text-sm text-text-muted' } }
+              - { type: link, content: $t:flex.pointer.history, props: { href: /espace-membre/presences, className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }

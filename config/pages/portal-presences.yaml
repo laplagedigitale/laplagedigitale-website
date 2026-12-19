@@ -59,6 +59,7 @@ components:
                 children:
                   - { type: text, element: h2, content: $t:flex.checkin.title, props: { className: 'text-xl font-semibold text-navy' } }
                   - { type: text, element: p, content: $t:flex.checkin.lead, props: { className: 'text-sm text-text-muted' } }
+                  - { type: link, content: $t:flex.pointer.quick, props: { href: /espace-membre/pointer, className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
                   - type: form
                     endpoint:
                       url: /api/tables/checkins/records
