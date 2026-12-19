@@ -47,7 +47,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: $t:admin.flex.signups.title, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: $t:admin.flex.signups.intro, props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: $t:admin.flex.signups.intro, props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
           - type: tabs
             defaultTab: $query.onglet
@@ -217,7 +217,7 @@ components:
                 props:
                   className: 'p-4 sm:p-6'
                 children:
-                  - { type: text, element: p, content: "Les flexeurs notés dans Notion avant l’app (« Mise à dispositions FLEX »), importés par notion-import-flex. Rien à valider : ils ne reçoivent ni client Pennylane ni invitation.", props: { className: 'text-sm text-text-muted mb-4 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les flexeurs notés dans Notion avant l’app (« Mise à dispositions FLEX »), importés par notion-import-flex. Rien à valider : ils ne reçoivent ni client Pennylane ni invitation.", props: { className: 'text-sm text-text-muted mb-4 max-w-prose' } }
                   - type: container
                     element: div
                     props:

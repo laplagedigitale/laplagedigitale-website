@@ -346,7 +346,7 @@ admin.nav.group: Administration
 admin.nav.backoffice: "Administration de l'association"
 admin.backoffice.cta: "Administration de l'association →"
 admin.members.title: Membres
-admin.members.intro: "Les comptes coworkers et leur lien avec Pennylane. Cliquez sur un membre pour voir son espace : ses factures et son prélèvement, en lecture seule."
+admin.members.intro: "Les comptes coworkers et leur lien avec Pennylane. Clique sur un membre pour voir son espace : ses factures et son prélèvement, en lecture seule."
 admin.members.invite: Inviter un membre
 admin.members.invite.title: Inviter un membre
 admin.members.invite.desc: "Il reçoit un e-mail avec un lien pour choisir son mot de passe, valable 7 jours. Il apparaît tout de suite dans la liste des membres, et ses factures Pennylane sont synchronisées dans les 15 minutes, avant même qu'il accepte."
@@ -354,7 +354,7 @@ admin.members.invite.email: E-mail
 admin.members.invite.name: Nom
 admin.members.invite.submit: Envoyer l'invitation
 admin.members.invite.done: Invitation envoyée.
-admin.members.invite.error: "L'invitation n'a pas pu être envoyée. Vérifiez l'adresse : elle a peut-être déjà un compte."
+admin.members.invite.error: "L'invitation n'a pas pu être envoyée. Vérifie l'adresse : elle a peut-être déjà un compte."
 admin.members.search: Rechercher un membre…
 admin.members.none: Aucun membre pour le moment.
 admin.members.name: Nom
@@ -378,10 +378,10 @@ admin.match.manual: Relié à la main
 admin.member.back: "← Tous les membres"
 admin.members.formules: "Formules"
 admin.member.formules: "Formules"
-admin.member.formules.help: "« Depuis Pennylane » : la synchronisation les déduit des abonnements Pennylane et des présences Flex, toutes les 15 minutes. Pour corriger, choisissez les formules et passez la source à « Fixée à la main » : la synchronisation n'y touchera plus."
+admin.member.formules.help: "« Depuis Pennylane » : la synchronisation les déduit des abonnements Pennylane et des présences Flex, toutes les 15 minutes. Pour corriger, choisis les formules et passe la source à « Fixée à la main » : la synchronisation n'y touchera plus."
 admin.member.formules.source: "Source"
 admin.member.readonly: "Vue administrateur : ce que ce membre voit dans son Espace Membre. Seules ses formules se modifient ici."
-admin.member.unlinked: "Pas encore relié à Pennylane. Si le statut reste « Non trouvé », renseignez pennylane_customer_id et passez match_status à manual dans /_admin."
+admin.member.unlinked: "Pas encore relié à Pennylane. Si le statut reste « Non trouvé », relie-le à la main : dans la console (/_admin), table members, renseigne l'identifiant client Pennylane (pennylane_customer_id) et passe le rapprochement (match_status) à « manual »."
 admin.member.invoices: Factures
 
 # Flex — /flex, the check-in (/espace-membre/presences) and the admins' Flex desk
@@ -501,7 +501,7 @@ admin.flex.month: "Présences ce mois"
 admin.flex.due: "À facturer (HT)"
 admin.flex.signups.new: "Inscriptions à traiter"
 admin.flex.checkins: "Présences"
-admin.flex.checkins.intro: "Modifiable directement : corrigez la durée et le montant ensemble (14 € la journée, 7 € la demi-journée). Une présence « Facturé » est déjà dans Pennylane : faites d'abord un avoir."
+admin.flex.checkins.intro: "Modifiable directement : corrige la durée et le montant ensemble (14 € la journée, 7 € la demi-journée). Une présence « Facturé » est déjà dans Pennylane : fais d'abord un avoir."
 admin.flex.search: "Rechercher une présence…"
 admin.flex.invoice: "Facture Pennylane"
 admin.flex.signups: "Inscriptions"

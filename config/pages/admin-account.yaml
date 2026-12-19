@@ -9,7 +9,7 @@ meta:
   favicons:
     $ref: ../favicons.yaml
   title: Mon compte — Administration
-  description: Votre compte.
+  description: Ton compte.
   noindex: true
 components:
   - type: flex

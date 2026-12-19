@@ -33,7 +33,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Publications, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Écris une annonce une fois, choisis où elle paraît — blog, Slack #01-annonces-coworking, newsletter Brevo — et publie-la tout de suite ou à la date de ton choix. LinkedIn viendra quand LinkedIn aura ouvert l'accès à la page de l'association.", props: { className: 'text-text-muted mt-2 max-w-3xl' } }
+                  - { type: text, element: p, content: "Écris une annonce une fois, choisis où elle paraît — blog, Slack #01-annonces-coworking, newsletter Brevo — et publie-la tout de suite ou à la date de ton choix. LinkedIn viendra quand LinkedIn aura ouvert l'accès à la page de l'association.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle publication'
                 props:

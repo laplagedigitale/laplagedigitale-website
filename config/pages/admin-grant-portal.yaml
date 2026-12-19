@@ -40,7 +40,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: "Récapitulatif pour le portail", props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "$record.title — chaque valeur dans l'ordre des écrans du portail, avec son bouton « Copier ». Une valeur vide se complète sur la page de la demande ou sur la Fiche association.", props: { className: 'text-text-muted mt-2 max-w-2xl [overflow-wrap:anywhere]' } }
+                  - { type: text, element: p, content: "$record.title — chaque valeur dans l'ordre des écrans du portail, avec son bouton « Copier ». Une valeur vide se complète sur la page de la demande ou sur la Fiche association.", props: { className: 'text-text-muted mt-2 max-w-prose [overflow-wrap:anywhere]' } }
               - type: card
                 props: { className: 'p-4 sm:p-6' }
                 children:
@@ -120,7 +120,7 @@ components:
                       table: organization_profile
                       limit: 1
                     listDisplay:
-                      emptyMessage: "Fiche association vide : remplissez-la sur la page Fiche association."
+                      emptyMessage: "Fiche association vide : remplis-la sur la page Fiche association."
                     props:
                       className: 'list-none p-0 m-0 space-y-4'
                     children:
@@ -381,7 +381,7 @@ components:
                         - { field: sort_order, direction: asc }
                       limit: 30
                     listDisplay:
-                      emptyMessage: "Aucune personne : ajoutez le bureau sur la Fiche association."
+                      emptyMessage: "Aucune personne : ajoute le bureau sur la Fiche association."
                     props:
                       className: 'list-none p-0 m-0 space-y-4'
                     children:
@@ -478,7 +478,7 @@ components:
                       table: organization_profile
                       limit: 1
                     listDisplay:
-                      emptyMessage: "Fiche association vide : remplissez-la sur la page Fiche association."
+                      emptyMessage: "Fiche association vide : remplis-la sur la page Fiche association."
                     props:
                       className: 'list-none p-0 m-0 space-y-4'
                     children:
@@ -787,7 +787,7 @@ components:
                 props: { className: 'p-4 sm:p-6 space-y-3' }
                 children:
                   - { type: text, element: h2, content: "Budget prévisionnel", props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: "Les lignes à reporter, dans l'ordre du portail : seules celles qui portent un montant. « Copier le montant », puis « Copier les précisions ».", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Les lignes à reporter, dans l'ordre du portail : seules celles qui portent un montant. « Copier le montant », puis « Copier les précisions ».", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - type: table
                     readOnly: true
                     rowHeight: short
@@ -802,7 +802,7 @@ components:
                         - { field: side, direction: asc }
                         - { field: sort_order, direction: asc }
                       pagination: { pageSize: 100 }
-                    emptyMessage: "Pas encore de budget : lancez « Recalculer » sur la demande."
+                    emptyMessage: "Pas encore de budget : lance « Recalculer » sur la demande."
                     columns:
                       - { field: side, label: Côté }
                       - { field: cerfa_code, label: Compte }
@@ -825,7 +825,7 @@ components:
                       table: organization_profile
                       limit: 1
                     listDisplay:
-                      emptyMessage: "Fiche association vide : remplissez-la sur la page Fiche association."
+                      emptyMessage: "Fiche association vide : remplis-la sur la page Fiche association."
                     props:
                       className: 'list-none p-0 m-0 space-y-4'
                     children:
@@ -884,7 +884,7 @@ components:
                 props: { className: 'p-4 sm:p-6 space-y-2' }
                 children:
                   - { type: text, element: h2, content: "Pièces", props: { className: 'text-xl font-semibold text-navy' } }
-                  - { type: text, element: p, content: "Les pièces de la demande, à déposer une à une sur le portail. Les fichiers sont dans la bibliothèque de la Fiche association.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Les pièces de la demande, à déposer une à une sur le portail. Les fichiers sont dans la bibliothèque de la Fiche association.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - { type: record-field, props: { field: attachments, className: 'text-sm font-medium text-navy' } }
                   - type: flex
                     props: { className: 'flex flex-wrap gap-x-6 gap-y-2 pt-2 text-sm' }

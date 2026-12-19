@@ -39,7 +39,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Demandes de subvention, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Chaque demande se prépare ici : les textes du dossier, la base de calcul du montant, le budget CERFA tiré du prévisionnel et les pièces. Une fois prête, elle s'exporte en Word et en Excel, et sa page « Récapitulatif » se recopie champ par champ sur le portail du financeur.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Chaque demande se prépare ici : les textes du dossier, la base de calcul du montant, le budget CERFA tiré du prévisionnel et les pièces. Une fois prête, elle s'exporte en Word et en Excel, et sa page « Récapitulatif » se recopie champ par champ sur le portail du financeur.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle demande'
                 props:
@@ -184,7 +184,7 @@ components:
                         - { field: deadline, direction: desc }
                       pagination: { pageSize: 50, style: numbered }
                     onRowClick: { type: navigate, path: '/administration/subventions/$record.id' }
-                    emptyMessage: "Aucune demande. Lancez l'initialisation (grant-seed) pour reprendre le suivi Notion."
+                    emptyMessage: "Aucune demande. Lance l'initialisation (grant-seed) pour reprendre le suivi Notion."
                     columns:
                       - { field: title, label: Demande, frozen: true, cellStyle: [{ when: { isNotEmpty: true }, className: 'font-medium text-navy underline underline-offset-2 cursor-pointer' }] }
                       - { field: exercise_year, label: Exercice }

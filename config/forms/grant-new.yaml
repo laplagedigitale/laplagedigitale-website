@@ -7,7 +7,7 @@
 id: 9
 name: grant-new
 title: Nouvelle demande de subvention
-description: "Partez de la demande de l'an dernier : ses textes, ses actions, ses modalités de calcul et les précisions du budget sont repris, à mettre à jour. Le reste se remplit sur la page de la demande."
+description: "Pars de la demande de l'an dernier : ses textes, ses actions, ses modalités de calcul et les précisions du budget sont repris, à mettre à jour. Le reste se remplit sur la page de la demande."
 display:
   submitLabel: Créer la demande
 access: { require: [admin], redirectTo: /connexion }

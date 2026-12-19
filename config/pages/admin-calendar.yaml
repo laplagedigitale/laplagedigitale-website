@@ -41,7 +41,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Calendrier de gestion, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Ce qu'il faut penser à faire dans l'année pour faire vivre la Plage. Chaque échéance est rappelée dans Slack quelques jours avant, puis le jour même, jusqu'à ce qu'elle soit marquée comme faite.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Ce qu'il faut penser à faire dans l'année pour faire vivre la Plage. Chaque échéance est rappelée dans Slack quelques jours avant, puis le jour même, jusqu'à ce qu'elle soit marquée comme faite.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle échéance'
                 props:
@@ -130,7 +130,7 @@ components:
                       sort:
                         - { field: due_date, direction: asc }
                       pagination: { pageSize: 50, style: numbered }
-                    emptyMessage: "Aucune échéance pour le moment : ajoutez la première avec « Nouvelle échéance »."
+                    emptyMessage: "Aucune échéance pour le moment : ajoute la première avec « Nouvelle échéance »."
                     columns:
                       # The title first: it is what a reader scans for, and the
                       # cell a row click is read from.

@@ -11,7 +11,7 @@
 id: 2
 name: post-new
 title: Nouvel article
-description: "Donnez un titre et une adresse à l'article : le brouillon s'ouvre ensuite dans l'éditeur, où tout est enregistré automatiquement."
+description: "Donne un titre et une adresse à l'article : le brouillon s'ouvre ensuite dans l'éditeur, où tout est enregistré automatiquement."
 display:
   submitLabel: Commencer à écrire →
 access: { require: [editor, admin], redirectTo: /connexion }

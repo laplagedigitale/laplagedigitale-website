@@ -41,7 +41,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Blog, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les articles d'Actualités. Un brouillon reste invisible sur le site jusqu'à sa publication ; une ligne ouvre l'article.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les articles d'Actualités. Un brouillon reste invisible sur le site jusqu'à sa publication ; une ligne ouvre l'article.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvel article'
                 props:

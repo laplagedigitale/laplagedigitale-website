@@ -39,7 +39,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Occupation du lieu, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Qui occupe quel bureau et quel casier aujourd'hui, ce qui est libre et les contrats qui se terminent bientôt. L'occupation se recalcule chaque matin d'après les contrats en cours.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Qui occupe quel bureau et quel casier aujourd'hui, ce qui est libre et les contrats qui se terminent bientôt. L'occupation se recalcule chaque matin d'après les contrats en cours.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: 'Plan des bureaux ↗'
                 props:

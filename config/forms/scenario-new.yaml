@@ -23,7 +23,7 @@ fields:
   - kind: table-field
     column: copy_from
     label: Partir de
-    helpText: "Le scénario dont les budgets, ajustements et éléments datés sont copiés. Laissez vide pour partir du scénario de référence."
+    helpText: "Le scénario dont les budgets, ajustements et éléments datés sont copiés. Laisse vide pour partir du scénario de référence."
     optionsSource:
       table: scenarios
       displayField: name

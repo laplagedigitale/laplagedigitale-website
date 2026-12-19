@@ -31,7 +31,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Rapprochements, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Chaque matin, les factures clients et fournisseurs sont rapprochées des opérations bancaires dans Pennylane. Les paires « À vérifier » sont à rapprocher à la main dans Pennylane ; une paire « Échec » n'a pas pu être enregistrée.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Chaque matin, les factures clients et fournisseurs sont rapprochées des opérations bancaires dans Pennylane. Les paires « À vérifier » sont à rapprocher à la main dans Pennylane ; une paire « Échec » n'a pas pu être enregistrée.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
 
           # Sub-navigation of Transactions: the sidebar marks « Transactions », these pills say which page.

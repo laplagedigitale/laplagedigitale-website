@@ -39,7 +39,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Contacts, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Les personnes et les structures avec qui la Plage travaille : coworkers, bénévoles, partenaires, adhérents. Clique sur une ligne pour voir et modifier sa fiche.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Les personnes et les structures avec qui la Plage travaille : coworkers, bénévoles, partenaires, adhérents. Clique sur une ligne pour voir et modifier sa fiche.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
           - type: tabs
             defaultTab: $query.onglet
@@ -54,7 +54,7 @@ components:
                   - type: flex
                     props: { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-4' }
                     children:
-                      - { type: text, element: p, content: "Une personne peut être liée à une structure et, quand son e-mail est celui avec lequel elle se connecte, à son compte membre.", props: { className: 'text-sm text-text-muted max-w-2xl' } }
+                      - { type: text, element: p, content: "Une personne peut être liée à une structure et, quand son e-mail est celui avec lequel elle se connecte, à son compte membre.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: link
                         content: '+ Nouveau contact'
                         props:
@@ -104,7 +104,7 @@ components:
                   - type: flex
                     props: { className: 'flex flex-col sm:flex-row sm:items-center justify-between gap-4' }
                     children:
-                      - { type: text, element: p, content: "Les entreprises, associations et institutions : les structures des coworkers, les partenaires, les adhérents moraux.", props: { className: 'text-sm text-text-muted max-w-2xl' } }
+                      - { type: text, element: p, content: "Les entreprises, associations et institutions : les structures des coworkers, les partenaires, les adhérents moraux.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: link
                         content: '+ Nouvelle structure'
                         props:

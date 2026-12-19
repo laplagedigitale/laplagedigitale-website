@@ -50,14 +50,14 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Salles de réunion, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les mises à disposition de Narval, Baleine, Requin, Crevette et Tortue, et les réservations des membres Fixe : qui, quand, à quelles conditions, et si c'est facturé. Clique sur une réservation pour la voir et la modifier.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les mises à disposition de Narval, Baleine, Requin, Crevette et Tortue, et les réservations des membres Fixe : qui, quand, à quelles conditions, et si c'est facturé. Clique sur une réservation pour la voir et la modifier.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: flex
                 props: { className: 'flex flex-wrap gap-2 self-start sm:self-auto' }
                 children:
                   - type: button
                     label: Synchroniser avec Google
                     variant: outline
-                    props: { className: 'rounded-full hover:text-navy' }
+                    props: { className: 'inline-flex items-center h-auto px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' }
                     action:
                       type: automation
                       name: room-calendar-sync
@@ -190,7 +190,7 @@ components:
             props: { className: 'space-y-3' }
             children:
               - { type: text, element: h2, content: Réservation par les membres, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Les salles qu'un membre Fixe réserve lui-même. « Agenda Google » est l'adresse de la ressource (c_…@resource.calendar.google.com, dans la console d'administration Google › Bâtiments et ressources) : la salle est alors vérifiée et réservée dans Google, et son agenda recopié ici toutes les cinq minutes. Sans adresse, elle n'est réservée que dans l'application : renseigne l'adresse avant de cocher « Réservable ». Narval n'est jamais réservable par les membres.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+              - { type: text, element: p, content: "Les salles qu'un membre Fixe réserve lui-même. « Agenda Google » est l'adresse de la ressource (c_…@resource.calendar.google.com, dans la console d'administration Google › Bâtiments et ressources) : la salle est alors vérifiée et réservée dans Google, et son agenda recopié ici toutes les cinq minutes. Sans adresse, elle n'est réservée que dans l'application : renseigne l'adresse avant de cocher « Réservable ». Narval n'est jamais réservable par les membres.", props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: card
                 props: { className: 'p-4 sm:p-6' }
                 children:
@@ -222,7 +222,7 @@ components:
             props: { className: 'space-y-4' }
             children:
               - { type: text, element: h2, content: 2026 en chiffres, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "Les réservations de l'année, quel que soit le filtre ci-dessus. Une réservation sans type ou sans champ d'action renseigné compte dans « (vide) ».", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+              - { type: text, element: p, content: "Les réservations de l'année, quel que soit le filtre ci-dessus. Une réservation sans type ou sans champ d'action renseigné compte dans « (vide) ».", props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: grid
                 props: { className: 'grid grid-cols-1 xl:grid-cols-3 gap-6 items-start' }
                 children:

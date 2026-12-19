@@ -30,7 +30,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Factures, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Toutes les factures des membres, recopiées de Pennylane toutes les 15 minutes. Cliquez sur une facture pour ouvrir son PDF.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Toutes les factures des membres, recopiées de Pennylane toutes les 15 minutes. Clique sur une facture pour ouvrir son PDF.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
 
           # Sub-navigation of Facturation: the sidebar marks « Facturation », these pills say which page.

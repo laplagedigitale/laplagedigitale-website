@@ -48,7 +48,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: "Bonjour[, $session.name]", props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Ce qui attend quelqu'un aujourd'hui, puis les échéances et les chiffres de l'association.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Ce qui attend quelqu'un aujourd'hui, puis les échéances et les chiffres de l'association.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: list
                 dataSource:
                   table: members

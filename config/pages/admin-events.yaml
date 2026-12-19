@@ -42,7 +42,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Événements, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "L'agenda public de la Plage, sur /fr/evenements. Un événement n'y apparaît qu'une fois « Publié sur le site » coché. Clique sur une ligne pour l'ouvrir.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "L'agenda public de la Plage, sur /fr/evenements. Un événement n'y apparaît qu'une fois « Publié sur le site » coché. Clique sur une ligne pour l'ouvrir.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: flex
                 props: { className: 'flex flex-wrap gap-2 self-start sm:self-auto' }
                 children:

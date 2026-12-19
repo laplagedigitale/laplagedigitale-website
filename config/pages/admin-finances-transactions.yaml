@@ -37,7 +37,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Transactions, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Les opérations bancaires telles que Pennylane les voit, mises à jour toutes les heures, et la ligne du prévisionnel où chacune est rangée. Un clic ouvre l'opération dans Pennylane : c'est là qu'on joint la facture, choisit la catégorie ou lettre l'encaissement.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Les opérations bancaires telles que Pennylane les voit, mises à jour toutes les heures, et la ligne du prévisionnel où chacune est rangée. Un clic ouvre l'opération dans Pennylane : c'est là qu'on joint la facture, choisit la catégorie ou lettre l'encaissement.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
 
           # Sub-navigation of Transactions: the sidebar marks « Transactions », these pills say which page.
@@ -158,7 +158,7 @@ components:
                 props:
                   className: 'p-4 sm:p-6 space-y-3'
                 children:
-                  - { type: text, element: p, content: "Les débits pour lesquels Pennylane attend une facture et n'en a pas. Joignez-la dans Pennylane : la ligne disparaît à la synchronisation suivante.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Les débits pour lesquels Pennylane attend une facture et n'en a pas. Joins-la dans Pennylane : la ligne disparaît à la synchronisation suivante.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - type: container
                     element: div
                     props:
@@ -206,7 +206,7 @@ components:
                 props:
                   className: 'p-4 sm:p-6 space-y-3'
                 children:
-                  - { type: text, element: p, content: "Les opérations sans catégorie Pennylane, et celles qu'aucune règle ne range : elles tombent sur la ligne par défaut du prévisionnel. Choisissez la catégorie dans Pennylane.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Les opérations sans catégorie Pennylane, et celles qu'aucune règle ne range : elles tombent sur la ligne par défaut du prévisionnel. Choisis la catégorie dans Pennylane.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - type: container
                     element: div
                     props:
@@ -249,7 +249,7 @@ components:
                 props:
                   className: 'p-4 sm:p-6 space-y-3'
                 children:
-                  - { type: text, element: p, content: "Les encaissements de clients qu'aucune facture ne solde encore. Le rapprochement automatique du matin en lettre la plupart ; le reste se lettre dans Pennylane.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Les encaissements de clients qu'aucune facture ne solde encore. Le rapprochement automatique du matin en lettre la plupart ; le reste se lettre dans Pennylane.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - type: container
                     element: div
                     props:
@@ -296,7 +296,7 @@ components:
                 props:
                   className: 'p-4 sm:p-6 space-y-3'
                 children:
-                  - { type: text, element: p, content: "Les mouvements entre les comptes de l'association — vers le Livret A et retour. Ils ne sont ni des recettes ni des dépenses et ne comptent pas dans le prévisionnel.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Les mouvements entre les comptes de l'association — vers le Livret A et retour. Ils ne sont ni des recettes ni des dépenses et ne comptent pas dans le prévisionnel.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - type: container
                     element: div
                     props:

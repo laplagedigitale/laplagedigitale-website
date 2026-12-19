@@ -34,7 +34,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Casiers, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Les casiers loués aux coworkers. Un casier est occupé tant qu'un contrat en cours (type Casier) le nomme. Clique sur une ligne pour voir sa fiche.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+              - { type: text, element: p, content: "Les casiers loués aux coworkers. Un casier est occupé tant qu'un contrat en cours (type Casier) le nomme. Clique sur une ligne pour voir sa fiche.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
           # Sub-navigation of Occupation: these pills say which of its three pages is open.
           - type: container

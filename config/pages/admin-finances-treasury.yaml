@@ -40,7 +40,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Trésorerie, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Où en est l'argent de l'association : les comptes, ce qui est entré et sorti ce mois-ci, et ce que le prévisionnel de référence annonce. Les soldes et les opérations viennent de Pennylane (mis à jour toutes les heures), sauf le Livret A, saisi à la main.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Où en est l'argent de l'association : les comptes, ce qui est entré et sorti ce mois-ci, et ce que le prévisionnel de référence annonce. Les soldes et les opérations viennent de Pennylane (mis à jour toutes les heures), sauf le Livret A, saisi à la main.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: 'Voir le prévisionnel →'
                 props:
@@ -260,7 +260,7 @@ components:
                 props:
                   className: 'p-4 sm:p-6 space-y-3'
                 children:
-                  - { type: text, element: p, content: "Le solde bancaire prévu à la fin de chaque mois selon le scénario de référence. En bleu le solde Pennylane, en orange la trésorerie totale avec la réserve du Livret A.", props: { className: 'text-sm text-text-muted' } }
+                  - { type: text, element: p, content: "Le solde bancaire prévu à la fin de chaque mois selon le scénario de référence. En bleu le solde Pennylane, en orange la trésorerie totale avec la réserve du Livret A.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                   - type: chart
                     chartType: line
                     props:
@@ -290,7 +290,7 @@ components:
                 children:
                   - { type: text, element: h2, content: Points comptables, props: { className: 'text-xl font-semibold text-navy' } }
                   - { type: link, content: 'Toutes les transactions →', props: { href: /administration/finances/operations, className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:decoration-navy' } }
-              - { type: text, element: p, content: "Ce que le cabinet comptable demande chaque mois : une facture pour chaque débit, une catégorie pour chaque opération, et un lettrage pour chaque encaissement. Tout se corrige dans Pennylane.", props: { className: 'text-sm text-text-muted max-w-2xl' } }
+              - { type: text, element: p, content: "Ce que le cabinet comptable demande chaque mois : une facture pour chaque débit, une catégorie pour chaque opération, et un lettrage pour chaque encaissement. Tout se corrige dans Pennylane.", props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: grid
                 props:
                   className: 'grid grid-cols-1 sm:grid-cols-3 gap-4'

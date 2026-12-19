@@ -42,7 +42,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Contrats, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les contrats de bureau, de box, de casier et de domiciliation. Un contrat est actif entre sa date de début et sa date de fin ; sans date de fin, il court toujours. Clique sur une ligne pour le voir et le modifier.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les contrats de bureau, de box, de casier et de domiciliation. Un contrat est actif entre sa date de début et sa date de fin ; sans date de fin, il court toujours. Clique sur une ligne pour le voir et le modifier.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouveau contrat'
                 props:

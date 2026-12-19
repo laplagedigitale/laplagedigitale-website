@@ -37,7 +37,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Décisions, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les résolutions soumises au vote du conseil d'administration et de l'assemblée générale, avec les voix et le résultat. Filtre par organe, par résultat ou par année ; clique sur une ligne pour la modifier.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les résolutions soumises au vote du conseil d'administration et de l'assemblée générale, avec les voix et le résultat. Filtre par organe, par résultat ou par année ; clique sur une ligne pour la modifier.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle décision'
                 props:

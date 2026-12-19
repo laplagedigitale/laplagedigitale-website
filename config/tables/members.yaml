@@ -37,11 +37,14 @@ fields:
     name: formules
     type: multi-select
     options:
-      - { value: fixe, label: $t:formule.fixe, color: '#0f766e' }
-      - { value: nomade, label: $t:formule.nomade, color: '#2563eb' }
-      - { value: flex, label: $t:formule.flex, color: '#f59e0b' }
-      - { value: box, label: $t:formule.box, color: '#7c3aed' }
-      - { value: domiciliation, label: $t:formule.domiciliation, color: '#64748b' }
+      # The charte's offer colours (DESIGN.md, the Colour Tab Rule): Fixe
+      # navy, Nomade blue, Flex orange; the box and the domiciliation, which
+      # have no offer colour, take sage and the muted navy.
+      - { value: fixe, label: $t:formule.fixe, color: '#273a61' }
+      - { value: nomade, label: $t:formule.nomade, color: '#6290bc' }
+      - { value: flex, label: $t:formule.flex, color: '#f08137' }
+      - { value: box, label: $t:formule.box, color: '#92aa58' }
+      - { value: domiciliation, label: $t:formule.domiciliation, color: '#929caf' }
   - id: 7
     name: formule_source
     type: single-select

@@ -67,8 +67,8 @@ components:
                       - { type: record-field, props: { field: comfort } }
                       - { type: text, element: span, content: 'Calculé le' }
                       - { type: record-field, format: datetime, props: { field: computed_at } }
-                  - { type: text, element: p, content: "Le scénario de référence suit le réalisé Pennylane : ses budgets se lisent mais ne se modifient pas, et il ne prend pas d'ajustement. Pour simuler une décision, crée un scénario à partir de lui.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-2xl' } }
-                  - { type: text, element: p, content: "Cette page se met à jour toute seule : après une modification (budget, ajustement, élément daté) ou un « Recalculer », les chiffres et les graphiques changent dès que le calcul est fini, les tableaux dans les quinze secondes.", props: { className: 'text-sm text-text-muted mt-1 max-w-3xl' } }
+                  - { type: text, element: p, content: "Le scénario de référence suit le réalisé Pennylane : ses budgets se lisent mais ne se modifient pas, et il ne prend pas d'ajustement. Pour simuler une décision, crée un scénario à partir de lui.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-navy mt-4 p-3 rounded-panel bg-blue-100 max-w-prose' } }
+                  - { type: text, element: p, content: "Cette page se met à jour toute seule : après une modification (budget, ajustement, élément daté) ou un « Recalculer », les chiffres et les graphiques changent dès que le calcul est fini, les tableaux dans les quinze secondes.", props: { className: 'text-sm text-text-muted mt-1 max-w-prose' } }
               - type: flex
                 props:
                   className: 'flex flex-wrap gap-3'
@@ -217,7 +217,7 @@ components:
                           className: 'p-4 sm:p-6 space-y-3'
                         children:
                           - { type: text, element: h2, content: Solde de trésorerie, props: { className: 'text-xl font-semibold text-navy' } }
-                          - { type: text, element: p, content: "Le solde bancaire à la fin de chaque mois. En bleu le solde Pennylane, en orange la trésorerie totale avec la réserve du Livret A.", props: { className: 'text-sm text-text-muted' } }
+                          - { type: text, element: p, content: "Le solde bancaire à la fin de chaque mois. En bleu le solde Pennylane, en orange la trésorerie totale avec la réserve du Livret A.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: chart
                             chartType: line
                             props:
@@ -243,7 +243,7 @@ components:
                     props: { className: 'space-y-3' }
                     children:
                       - { type: text, element: h2, content: Demandes de subvention, props: { className: 'text-xl font-semibold text-navy' } }
-                      - { type: text, element: p, content: "Les demandes dont le budget CERFA est construit sur ce scénario : chaque modification du scénario se retrouve dans leur budget au prochain « Recalculer » de la demande.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Les demandes dont le budget CERFA est construit sur ce scénario : chaque modification du scénario se retrouve dans leur budget au prochain « Recalculer » de la demande.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props: { className: 'p-4 sm:p-6' }
                         children:
@@ -283,7 +283,7 @@ components:
                     children:
                       - { type: text, element: h2, content: Plan de trésorerie, props: { className: 'text-xl font-semibold text-navy' } }
                       - { type: record-field, props: { field: period_label, className: 'inline-flex px-3 py-1 rounded-full text-sm font-semibold text-navy bg-blue-100' } }
-                      - { type: text, element: p, content: "Les recettes et les charges poste par poste, mois par mois, comme dans l'ancien tableau : un mois clos reprend les opérations Pennylane, un mois à venir le prévu (projection, budgets, ajustements, éléments datés). « dont réalisé » et « dont prévu » partagent le total de l'année ; « Budget » et « Écart » comparent au budget voté. « Exporter » donne le tableau en CSV.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Les recettes et les charges poste par poste, mois par mois, comme dans l'ancien tableau : un mois clos reprend les opérations Pennylane, un mois à venir le prévu (projection, budgets, ajustements, éléments datés). « dont réalisé » et « dont prévu » partagent le total de l'année ; « Budget » et « Écart » comparent au budget voté. « Exporter » donne le tableau en CSV.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props:
                           className: 'p-4 sm:p-6'
@@ -351,7 +351,7 @@ components:
                     props: { className: 'space-y-3' }
                     children:
                       - { type: text, element: h2, content: Soldes mois par mois, props: { className: 'text-xl font-semibold text-navy' } }
-                      - { type: text, element: p, content: "Un mois « réalisé » reprend les opérations Pennylane ; un mois « prévu » ajoute la projection, les budgets, les ajustements et les éléments datés. L'écart de contrôle compare le net Pennylane à la somme des lignes : il doit rester à zéro sur les mois réalisés.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Un mois « réalisé » reprend les opérations Pennylane ; un mois « prévu » ajoute la projection, les budgets, les ajustements et les éléments datés. L'écart de contrôle compare le net Pennylane à la somme des lignes : il doit rester à zéro sur les mois réalisés.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props:
                           className: 'p-4 sm:p-6'
@@ -400,7 +400,7 @@ components:
                     props: { className: 'space-y-3' }
                     children:
                       - { type: text, element: h2, content: Détail par ligne, props: { className: 'text-xl font-semibold text-navy' } }
-                      - { type: text, element: p, content: "Chaque ligne du prévisionnel, mois par mois : le réalisé Pennylane, le prévu (projection, budget, ajustements et éléments datés) et l'écart entre les deux. Cherchez une ligne ou un mois, filtrez, exportez.", props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Chaque ligne du prévisionnel, mois par mois : le réalisé Pennylane, le prévu (projection, budget, ajustements et éléments datés) et l'écart entre les deux. Cherche une ligne ou un mois, filtre, exporte.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props:
                           className: 'p-4 sm:p-6'
@@ -469,8 +469,8 @@ components:
                     props: { className: 'space-y-3' }
                     children:
                       - { type: text, element: h2, content: Budgets du scénario, props: { className: 'text-xl font-semibold text-navy' } }
-                      - { type: text, element: p, content: "Un montant TTC par ligne et par mois ; une case vide laisse la projection automatique de la ligne. Tape dans une case, puis tirez sa poignée vers la droite pour remplir l'année. Chaque case enregistrée recalcule le scénario.", visibility: { record: { field: is_baseline, eq: false } }, props: { className: 'text-sm text-text-muted max-w-3xl' } }
-                      - { type: text, element: p, content: "Les budgets du scénario de référence, en lecture seule : ils servent de point de départ aux autres scénarios.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-text-muted max-w-3xl' } }
+                      - { type: text, element: p, content: "Un montant TTC par ligne et par mois ; une case vide laisse la projection automatique de la ligne. Tape dans une case, puis tire sa poignée vers la droite pour remplir l'année. Chaque case enregistrée recalcule le scénario.", visibility: { record: { field: is_baseline, eq: false } }, props: { className: 'text-sm text-text-muted max-w-prose' } }
+                      - { type: text, element: p, content: "Les budgets du scénario de référence, en lecture seule : ils servent de point de départ aux autres scénarios.", visibility: { record: { field: is_baseline, eq: true } }, props: { className: 'text-sm text-text-muted max-w-prose' } }
                       - type: card
                         props:
                           className: 'p-4 sm:p-6'
@@ -557,7 +557,7 @@ components:
                                   interactions:
                                     click:
                                       modal: new-adjustment
-                          - { type: text, element: p, content: "Un montant par mois ajouté à une ligne, du mois de départ au mois de fin : une embauche, une augmentation, un budget en plus ou une économie. Décochez « Actif » pour le mettre de côté sans le supprimer.", props: { className: 'text-sm text-text-muted' } }
+                          - { type: text, element: p, content: "Un montant par mois ajouté à une ligne, du mois de départ au mois de fin : une embauche, une augmentation, un budget en plus ou une économie. Décoche « Actif » pour le mettre de côté sans le supprimer.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: card
                             props:
                               className: 'p-4 sm:p-6'
@@ -587,7 +587,9 @@ components:
                                   - type: actions
                                     actions:
                                       - label: Supprimer
-                                        variant: destructive
+                                        # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                        # confirm dialog keeps the red button.
+                                        variant: ghost
                                         action:
                                           type: crud
                                           operation: delete
@@ -610,7 +612,7 @@ components:
                                   interactions:
                                     click:
                                       modal: new-planned-item
-                          - { type: text, element: p, content: "Une entrée ou une sortie attendue à une date : une subvention, un acompte d'impôt, une échéance d'emprunt. Passez-la « Reçu / payé » quand l'opération est en banque, ou « Écarté » si elle ne viendra pas.", props: { className: 'text-sm text-text-muted' } }
+                          - { type: text, element: p, content: "Une entrée ou une sortie attendue à une date : une subvention, un acompte d'impôt, une échéance d'emprunt. Passe-la « Reçu / payé » quand l'opération est en banque, ou « Écarté » si elle ne viendra pas.", props: { className: 'text-sm text-text-muted max-w-prose' } }
                           - type: card
                             props:
                               className: 'p-4 sm:p-6'
@@ -642,7 +644,9 @@ components:
                                   - type: actions
                                     actions:
                                       - label: Supprimer
-                                        variant: destructive
+                                        # Quiet row action: the engine's destructive tint is 3.6:1; the
+                                        # confirm dialog keeps the red button.
+                                        variant: ghost
                                         action:
                                           type: crud
                                           operation: delete

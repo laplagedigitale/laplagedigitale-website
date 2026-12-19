@@ -39,7 +39,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Prévisionnel de trésorerie, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Où sera la trésorerie à la fin de l'année, et quand elle sera au plus bas. Le scénario de référence suit le réalisé Pennylane et projette le reste de l'année ; chaque autre scénario simule une décision — une embauche, une subvention en moins — et se compare à lui.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Où sera la trésorerie à la fin de l'année, et quand elle sera au plus bas. Le scénario de référence suit le réalisé Pennylane et projette le reste de l'année ; chaque autre scénario simule une décision — une embauche, une subvention en moins — et se compare à lui.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouveau scénario'
                 props:
@@ -114,7 +114,7 @@ components:
             props: { className: 'space-y-3' }
             children:
               - { type: text, element: h2, content: Les scénarios, props: { className: 'text-xl font-semibold text-navy' } }
-              - { type: text, element: p, content: "L'écart est la trésorerie de fin d'année du scénario moins celle de la référence : en vert il fait mieux, en rouge moins bien.", props: { className: 'text-sm text-text-muted max-w-2xl' } }
+              - { type: text, element: p, content: "L'écart est la trésorerie de fin d'année du scénario moins celle de la référence : en vert il fait mieux, en rouge moins bien.", props: { className: 'text-sm text-text-muted max-w-prose' } }
               - type: card
                 props:
                   className: 'p-4 sm:p-6'
@@ -176,4 +176,4 @@ components:
                               operation: delete
                               table: scenarios
                               confirm: true
-                              confirmMessage: "Supprimer ce scénario ? Ses budgets, ajustements et éléments datés partent avec lui. Pour le garder sans l'afficher, passez son statut à « Archivé » sur sa page."
+                              confirmMessage: "Supprimer ce scénario ? Ses budgets, ajustements et éléments datés partent avec lui. Pour le garder sans l'afficher, passe son statut à « Archivé » sur sa page."

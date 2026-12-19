@@ -44,7 +44,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Instances, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Les conseils d'administration, les assemblées générales et les réunions de bureau : leur ordre du jour, leur compte-rendu, les décisions votées et qui était là. Clique sur une ligne pour ouvrir la séance.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Les conseils d'administration, les assemblées générales et les réunions de bureau : leur ordre du jour, leur compte-rendu, les décisions votées et qui était là. Clique sur une ligne pour ouvrir la séance.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle instance'
                 props:

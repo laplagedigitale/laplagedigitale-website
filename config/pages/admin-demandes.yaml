@@ -32,7 +32,7 @@ components:
           - type: container
             children:
               - { type: text, element: h1, content: Demandes, props: { className: 'text-3xl font-bold text-navy' } }
-              - { type: text, element: p, content: "Les messages envoyés depuis le formulaire de contact du site. Chacun arrive aussi par e-mail sur contact@laplagedigitale.fr : répondre à ce mail écrit directement à la personne. Une fois la demande traitée, cliquez sur « Traité » pour la sortir de la liste à traiter.", props: { className: 'text-text-muted mt-2 max-w-3xl' } }
+              - { type: text, element: p, content: "Les messages envoyés depuis le formulaire de contact du site. Chacun arrive aussi par e-mail sur contact@laplagedigitale.fr : répondre à ce mail écrit directement à la personne. Une fois la demande traitée, clique sur « Traité » pour la sortir de la liste à traiter.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
 
           - type: tabs
             defaultTab: $query.onglet

@@ -47,7 +47,7 @@ components:
               - type: container
                 children:
                   - { type: text, element: h1, content: Adhésions, props: { className: 'text-3xl font-bold text-navy' } }
-                  - { type: text, element: p, content: "Qui adhère à l'association, année par année, et les cotisations encaissées. Une adhésion vaut pour une année : un renouvellement est une nouvelle adhésion.", props: { className: 'text-text-muted mt-2 max-w-2xl' } }
+                  - { type: text, element: p, content: "Qui adhère à l'association, année par année, et les cotisations encaissées. Une adhésion vaut pour une année : un renouvellement est une nouvelle adhésion.", props: { className: 'text-text-muted mt-2 max-w-prose' } }
               - type: link
                 content: '+ Nouvelle adhésion'
                 props:
