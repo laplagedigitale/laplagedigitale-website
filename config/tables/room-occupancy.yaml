@@ -24,11 +24,14 @@ fields:
     label: Salle
     type: single-select
     required: true
+    # The charte's colours, the same as each room's card tab and the legend
+    # on /espace-membre/salles: Crevette blue, Requin orange, Baleine navy,
+    # Tortue sage.
     options:
-      - { value: crevette, label: Crevette, color: '#3b82f6' }
-      - { value: requin, label: Requin, color: '#f59e0b' }
-      - { value: baleine, label: Baleine, color: '#1e3a8a' }
-      - { value: tortue, label: Tortue, color: '#10b981' }
+      - { value: crevette, label: Crevette, color: '#6290bc' }
+      - { value: requin, label: Requin, color: '#f08137' }
+      - { value: baleine, label: Baleine, color: '#273a61' }
+      - { value: tortue, label: Tortue, color: '#92aa58' }
   - { id: 3, name: starts_at, label: Début, type: datetime, required: true, timeZone: Europe/Paris }
   - { id: 4, name: ends_at, label: Fin, type: datetime, required: true, timeZone: Europe/Paris }
   - { id: 5, name: title, label: Intitulé, type: single-line-text }

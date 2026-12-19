@@ -1,7 +1,10 @@
 # Page: portal-mandate — the coworker's direct-debit mandate on the Pennylane
 # Compte Pro, and the button that asks Pennylane to mail them the signing link.
 # The Compte Pro API gives no IBAN, so the card shows the status and the date
-# signed; the signed PDF opens from the admin's Prélèvements page.
+# signed; the signed PDF opens from the admin's Prélèvements page. The request
+# button shows only while no mandate is active or pending (a data gate on
+# mandates), and the toasts point at #mandate-status, where the run's own
+# answer (sent, refused, failed) is written.
 name: portal-mandate
 path: /espace-membre/prelevement
 access: { require: [coworker, admin], redirectTo: /connexion }
@@ -65,11 +68,19 @@ components:
                           - type: container
                             children:
                               - { type: text, element: p, content: $t:portal.invoices.status, props: { className: 'text-xs uppercase tracking-wide text-text-muted' } }
-                              - { type: record-field, props: { field: status, className: 'mt-1' } }
+                              # The status as a chip in the charte's colours (record-field prints
+                              # the bare word): one per status, each gated on the member's row.
+                              - { type: text, element: span, content: $t:portal.mandate.active, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: active }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-sage text-navy-700' } }
+                              - { type: text, element: span, content: $t:portal.mandate.pending, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: pending }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-orange-100 border border-amber text-navy' } }
+                              - { type: text, element: span, content: $t:portal.mandate.failed, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: failed }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-coral-red/15 border border-coral-red text-navy' } }
+                              - { type: text, element: span, content: $t:portal.mandate.ended, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: ended }] } }, props: { className: 'mt-1 inline-flex items-center rounded-full px-3 py-1 text-sm font-semibold bg-navy-100 text-navy' } }
                           - type: container
                             children:
                               - { type: text, element: p, content: $t:portal.mandate.since, props: { className: 'text-xs uppercase tracking-wide text-text-muted' } }
                               - { type: record-field, format: short-date, props: { field: signed_at, className: 'mt-1 text-navy' } }
+                  # What the status means for the member, under the card.
+                  - { type: text, element: p, content: $t:portal.mandate.ok, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: active }] } }, props: { className: 'text-sm text-navy max-w-2xl' } }
+                  - { type: text, element: p, content: $t:portal.mandate.waiting, visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: eq, value: pending }] } }, props: { className: 'text-sm text-navy p-4 rounded-panel bg-orange-100 border border-amber max-w-2xl' } }
                   # A list, not the bare button: `$record.email` in a fetch body is
                   # filled from a list item's row, never from the page binding or
                   # `$currentUser` (both are sent as written in 0.37).
@@ -88,10 +99,13 @@ components:
                         props:
                           className: 'flex flex-wrap items-center gap-3'
                         children:
+                          # Not while a mandate is active or waiting to be signed:
+                          # the orange pill beside « Actif » read as « not set up ».
                           - type: button
                             content: $t:portal.mandate.cta
+                            visibility: { data: { table: mandates, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: status, operator: in, value: [active, pending] }], exists: false } }
                             props:
-                              className: 'self-start w-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy-700 bg-orange hover:bg-orange-300 transition-colors'
+                              className: 'self-start w-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
                             # Calls the manual trigger directly so the run's own message —
                             # sent, or why it was refused — is shown in #mandate-status.
                             action:
@@ -116,7 +130,7 @@ components:
                           - type: button
                             content: $t:portal.mandate.verify
                             props:
-                              className: 'self-start w-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy bg-surface border border-navy hover:bg-blue-100 transition-colors'
+                              className: 'self-start w-auto inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
                             action:
                               type: fetch
                               method: POST
@@ -137,6 +151,7 @@ components:
                     element: p
                     props:
                       id: mandate-status
+                      role: status
                       className: 'text-sm font-medium text-navy p-4 rounded-panel bg-blue-100 empty:hidden!'
 
               - type: card

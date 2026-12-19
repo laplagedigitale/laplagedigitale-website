@@ -240,7 +240,11 @@ portal.dashboard.paid: Paid invoices
 portal.dashboard.latest: Latest invoices
 portal.dashboard.all: All invoices →
 portal.dashboard.manage: Manage →
-portal.invoices.intro: "All your La Plage Digitale invoices, from Pennylane. Click an invoice to open its PDF: if it no longer opens, reload the page (the link stays valid for 30 minutes)."
+portal.dashboard.late.title: "You have an overdue invoice"
+portal.dashboard.late.text: "Pay it with the payment link in the Pennylane email that came with it, or set up direct debit so you never have to think about it. A problem? Write to us at contact@laplagedigitale.fr."
+portal.dashboard.late.due: "Due"
+portal.invoices.intro: "All your La Plage Digitale invoices, from Pennylane. Click an invoice to open its PDF in a new tab: if it no longer opens, reload the page (the link stays valid for 30 minutes)."
+portal.invoices.caption: "Click an invoice: its PDF opens in a new tab."
 portal.invoices.search: Search invoices…
 portal.invoices.recipients: "Invoice recipients"
 portal.invoices.recipients.help: "Your invoices are emailed to these addresses, one per line (five at most). Your sign-in address is always one of them."
@@ -270,15 +274,17 @@ portal.mandate.intro: "Set up a SEPA direct-debit mandate with La Plage Digitale
 portal.mandate.none: No direct-debit mandate yet.
 portal.mandate.since: Since
 portal.mandate.cta: Set up direct debit
-portal.mandate.done: Request processed
+portal.mandate.done: "Request handled: see the result below."
 portal.mandate.error: "The request could not be sent. Please try again in a few minutes or contact us."
 portal.mandate.verify: Check my mandate
-portal.mandate.verify.done: Mandate checked
+portal.mandate.verify.done: "Check done: see the status below."
 portal.mandate.verify.error: "The mandate could not be checked. Please try again in a few minutes."
 portal.mandate.active: Active
 portal.mandate.pending: Pending approval
 portal.mandate.failed: Failed
 portal.mandate.ended: Ended
+portal.mandate.ok: "Your direct debit is set up: your invoices are paid automatically, nothing to do."
+portal.mandate.waiting: "Your mandate is waiting for your signature or its approval. Sign it from Pennylane's email, then click « Check my mandate ». No email? Write to us at contact@laplagedigitale.fr."
 portal.invoices.title: My invoices
 portal.invoices.none: No invoices yet.
 portal.invoices.number: No.
@@ -487,6 +493,10 @@ flex.pointer.half: "Half day · €7 excl. VAT"
 flex.pointer.help: "Staying the whole day after all? Tap « Full day »: it replaces the half day. One check-in per day."
 flex.pointer.history: "See my check-ins"
 flex.pointer.quick: "On your phone: scan the QR code at the front desk or open laplagedigitale.fr/pointer"
+flex.pointer.lead.half: "You're checked in for today. Staying the whole day after all? Switch to « Full day »: it replaces the half day."
+flex.pointer.lead.full: "Your full day is recorded. Have a good day at La Plage!"
+flex.pointer.notflex: "No need to check in: checking in is for the Flex plan, paid by the day. Your plan already covers your visits."
+flex.pointer.notflex.cta: "See my plan"
 flex.presences.title: "My check-ins"
 flex.presences.intro: "Check in every time you come on Flex. Your days are invoiced once a month, on the 1st, and the invoice shows in Invoices."
 flex.presences.how: "Good to know"
@@ -621,6 +631,7 @@ member.rooms.book.sent: "Request handled: the result shows below the form."
 member.rooms.book.error: "The booking could not be sent. Try again in a moment."
 member.rooms.calendar.title: "Who has which room"
 member.rooms.calendar.lead: "Every booking of the four rooms, made here or in Google Calendar, with its title and who booked it. Updated every five minutes."
+member.rooms.legend: "Each room's colour"
 member.rooms.mine.title: "My bookings"
 member.rooms.mine.none: "No upcoming booking."
 member.rooms.col.start: "Start"
@@ -642,6 +653,7 @@ member.rooms.ai.1: "1. In Claude, add a custom connector at https://laplagedigit
 member.rooms.ai.2: "2. Sign in with your Member Area account and choose “Read and change”: booking is a change. It can do nothing you cannot."
 member.rooms.ai.3: "3. Ask it for a room: it looks at what is free, suggests a slot and books once you agree. Remove its access at /oauth/connected-apps."
 member.rooms.ai.example: "“Book me Requin on Thursday from 2 to 4 pm for a client meeting.”"
+member.rooms.other.title: "Other ways to book"
 member.guide.title: "Practical guide"
 member.guide.intro: "The Beachgoer’s Kit: everything you need to work at La Plage day to day."
 member.guide.toc: "On this page"

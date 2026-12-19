@@ -43,6 +43,9 @@ components:
                 publishes: { bindTo: portal-invoices, param: q }
               - type: table
                 readOnly: true
+                # No Group by / Hide fields / Row height on a member's own list.
+                props: { className: '[&_[data-slot=data-table-session-controls]]:hidden' }
+                caption: $t:portal.invoices.caption
                 dataSource:
                   bindTo: portal-invoices
                   sharedFilter: {}
@@ -66,6 +69,14 @@ components:
                   - { field: remaining_amount, label: $t:portal.invoices.remaining, format: currency, align: right }
                   - field: status
                     label: $t:portal.invoices.status
+                    # The engine paints a chip in its option colour (emerald, amber, red)
+                    # inline; these put the charte's on it: sage paid, orange-100 to pay,
+                    # coral overdue, neutral closed.
+                    cellStyle:
+                      - { when: { eq: paid }, className: '[&_[data-component-type=badge]]:bg-sage! [&_[data-component-type=badge]]:text-navy-700! [&_[data-component-type=badge]]:border-sage!' }
+                      - { when: { in: [upcoming, partially_paid, incomplete] }, className: '[&_[data-component-type=badge]]:bg-orange-100! [&_[data-component-type=badge]]:text-navy! [&_[data-component-type=badge]]:border-amber!' }
+                      - { when: { eq: late }, className: '[&_[data-component-type=badge]]:bg-coral-red/15! [&_[data-component-type=badge]]:text-navy! [&_[data-component-type=badge]]:border-coral-red!' }
+                      - { when: { in: [cancelled, partially_cancelled, credit_note, archived] }, className: '[&_[data-component-type=badge]]:bg-navy-100! [&_[data-component-type=badge]]:text-navy! [&_[data-component-type=badge]]:border-navy-200!' }
                     valueLabels:
                       paid: $t:portal.status.paid
                       partially_paid: $t:portal.status.partially_paid
