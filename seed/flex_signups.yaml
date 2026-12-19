@@ -17,6 +17,7 @@ records:
     created_at: '2026-08-27T18:12:00Z'
     source: formulaire
     discovery: Bouche-à-oreille
+    first_visit: full
     pennylane_customer_id: '81200109'
     first_signup_on: '2026-08-27'
     membership_2026: true
@@ -38,6 +39,7 @@ records:
     created_at: '2026-08-31T09:40:00Z'
     source: formulaire
     discovery: Instagram
+    first_visit: full
     pennylane_customer_id: '81200110'
     first_signup_on: '2026-08-31'
     membership_2026: false
@@ -59,6 +61,7 @@ records:
     created_at: '2026-09-08T13:05:00Z'
     source: formulaire
     discovery: Événement Coding Club
+    first_visit: half
     pennylane_customer_id: '81200111'
     first_signup_on: '2026-09-08'
     membership_2026: false
@@ -81,6 +84,7 @@ records:
     created_at: '2026-09-02T07:55:00Z'
     source: formulaire
     discovery: Recherche Google
+    first_visit: full
     pennylane_customer_id: '81200112'
     first_signup_on: '2026-09-02'
     membership_2026: true
@@ -103,6 +107,7 @@ records:
     created_at: '2026-11-23T20:31:00Z'
     source: formulaire
     discovery: Bouche-à-oreille
+    first_visit: full
     first_signup_on: '2026-11-23'
     membership_2026: true
 - key: victor
@@ -123,6 +128,7 @@ records:
     created_at: '2026-11-24T11:02:00Z'
     source: formulaire
     discovery: LinkedIn
+    first_visit: later
     first_signup_on: '2026-11-24'
     membership_2026: false
 - key: bruno
@@ -142,6 +148,7 @@ records:
     created_at: '2026-10-14T16:44:00Z'
     source: formulaire
     discovery: Autre
+    first_visit: full
     first_signup_on: '2026-10-14'
     membership_2026: false
 - key: hist-1

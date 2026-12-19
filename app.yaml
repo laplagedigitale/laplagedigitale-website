@@ -392,6 +392,8 @@ pages:
   - $ref: ./config/pages/portal.yaml
   - $ref: ./config/pages/portal-invoices.yaml
   - $ref: ./config/pages/portal-presences.yaml
+  # The « flash »: the QR code at the desk opens /pointer, two buttons (Partner 1127).
+  - $ref: ./config/pages/portal-pointer.yaml
   - $ref: ./config/pages/portal-mandate.yaml
   - $ref: ./config/pages/portal-formule.yaml
   - $ref: ./config/pages/portal-salles.yaml

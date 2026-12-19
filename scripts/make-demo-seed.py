@@ -311,6 +311,7 @@ def build_flex_signups():
             company=company, billing_name=company or f"{fn} {ln}", billing_address=f"{rnd.randint(2, 60)} rue de la Démo",
             billing_postal_code="67000", billing_city="Strasbourg", billing_country="FR", association=assoc,
             accept_terms=True, status=status, created_at=created, source="formulaire", discovery=disc,
+            first_visit={"victor": "later", "anais": "half"}.get(key, "full"),
             pennylane_customer_id=MEMBER[mkey][5] if mkey else None, first_signup_on=created[:10],
             membership_2026=assoc, contact=ref("contacts", f"c-{mkey}") if mkey else None,
             organization=ref("organizations", MEMBER[mkey][4]) if mkey and MEMBER[mkey][4] else None)

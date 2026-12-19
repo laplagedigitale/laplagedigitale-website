@@ -24,7 +24,14 @@
 #                 waiting on its invitation gets a fresh link. The invitation
 #                 fires member-sign-up, whose upsert on e-mail only rewrites
 #                 the name.
-#   4. sign-up  — status `invited`, with the Pennylane customer id.
+#   4. 1st day  — the first visit the form asked for (`first_visit`: full or
+#                 half day) becomes the check-in of the day « Valider » is
+#                 pressed (Europe/Paris): Mathieu validates with the newcomer
+#                 at the desk, so the first day is billed like the others
+#                 (Partner request 1127). flex-check-in prices it and keeps one
+#                 row per day, so a second run changes nothing. `later` — or an
+#                 older sign-up without the field — records no day.
+#   5. sign-up  — status `invited`, with the Pennylane customer id.
 #
 # Nothing is written before Pennylane answers: a Pennylane error (a bad token
 # answers 401) fails the run with the sign-up still `new` and nothing else
@@ -112,6 +119,10 @@ actions:
           }
           const billing_address = { address: street, postal_code: postal, city, country_alpha2: country }
 
+          // The first visit, recorded as today's check-in (see 4. above).
+          const firstVisit = s.first_visit === 'full' || s.first_visit === 'half' ? String(s.first_visit) : ''
+          const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date())
+
           // ── Who already exists ──
           const reference = `flex-signup-${signupId}`
           const listed: any = await context.actions.connection.call({
@@ -197,7 +208,8 @@ actions:
               : `créerait le client ${company ? 'entreprise' : 'particulier'} ${JSON.stringify(customerBody)}`
             context.log.info(`DRY RUN ${email}: ${would}`)
             const invite = account ? 'ne l’inviterait pas (un compte existe déjà)' : 'l’inviterait comme coworker'
-            return { message: `Mode test : ${would}, relierait le membre ${email} et ${invite}. Rien n’a été écrit.`, customerId }
+            const day = firstVisit ? `, pointerait une ${firstVisit === 'half' ? 'demi-journée' : 'journée'} le ${today}` : ''
+            return { message: `Mode test : ${would}, relierait le membre ${email}${day} et ${invite}. Rien n’a été écrit.`, customerId }
           }
 
           // ── 1. The customer ──
@@ -246,13 +258,30 @@ actions:
             context.log.info(`${email}: account ${sent?.userId ?? ''} already signs in — not invited again`)
           }
 
-          // ── 4. The sign-up ──
+          // ── 4. The first day ──
+          // Created as the system, so the row-level rule (own e-mail only)
+          // does not apply; flex-check-in, started by this row, links the
+          // member, stamps the amount and drops it if the day already holds
+          // a check-in — so pressing again never bills the day twice.
+          let recorded = ''
+          if (firstVisit) {
+            await context.actions.record.create({
+              table: 'checkins',
+              data: { member_email: member?.email ?? email, date: today, duration: firstVisit, source: 'app' },
+            })
+            recorded = firstVisit === 'half' ? 'demi-journée' : 'journée'
+            context.log.info(`${email}: first visit recorded — ${firstVisit} day on ${today}`)
+          }
+
+          // ── 5. The sign-up ──
           await context.actions.record.update({ table: 'flex_signups', id: signupId, data: { status: 'invited', pennylane_customer_id: customerId } })
+          const day = recorded ? `, ${recorded} du jour pointée` : ''
           return {
             message: invited === 'yes'
-              ? `${email} : client Pennylane ${customerId}, membre relié, invitation envoyée.`
-              : `${email} : client Pennylane ${customerId}, membre relié ; un compte existait déjà, pas de nouvelle invitation.`,
+              ? `${email} : client Pennylane ${customerId}, membre relié${day}, invitation envoyée.`
+              : `${email} : client Pennylane ${customerId}, membre relié${day} ; un compte existait déjà, pas de nouvelle invitation.`,
             customerId,
             invited,
+            firstVisit: recorded ? today : '',
           }
         }
