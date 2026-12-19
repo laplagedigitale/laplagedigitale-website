@@ -1,0 +1,133 @@
+# Page: admin-event — one event of the public agenda (pattern B, edit in
+# place), for admins and editors. Two forms: the day and the clock times with
+# a save button (an auto-saving form holding a `time` field saves twice a
+# second once edited — see room bookings), then everything else, saved field
+# by field. « Publié sur le site » puts it on /fr/evenements; the « Voir sur
+# le site » link shows once it is.
+#
+# Declared after admin-event-new.yaml: « nouveau » is its own page, never an :id.
+name: admin-event
+path: /administration/contenu/evenements/:id
+sitemap: false
+access: { require: [admin, editor], redirectTo: /connexion }
+meta:
+  favicons:
+    $ref: ../favicons.yaml
+  title: "$record.title — Événements"
+  description: "Un événement de l'agenda public."
+  noindex: true
+dataSource: { table: events, mode: single, param: id }
+components:
+  - type: flex
+    props:
+      className: 'min-h-screen flex flex-col lg:flex-row bg-background'
+    children:
+      - component: admin-nav
+
+      - type: container
+        element: section
+        props:
+          className: 'flex-1 min-w-0 px-4 py-8 sm:px-8 lg:px-12 lg:py-10 space-y-8'
+        children:
+          - { type: link, content: '← Événements', props: { href: /administration/contenu/evenements, className: 'inline-flex items-center min-h-11 text-sm text-text-muted hover:text-navy' } }
+
+          - type: flex
+            props:
+              className: 'flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4'
+            children:
+              - type: container
+                children:
+                  - { type: text, element: h1, content: $record.title, props: { className: 'text-3xl font-bold text-navy' } }
+                  - type: flex
+                    props:
+                      className: 'flex flex-wrap items-center gap-3 mt-2 text-text-muted'
+                    children:
+                      - { type: record-field, format: short-date, props: { field: day, className: 'font-semibold text-navy' } }
+                      - { type: record-field, props: { field: kind } }
+                      - { type: text, element: span, content: 'Brouillon : pas encore sur le site', visibility: { record: { field: published, eq: false } }, props: { className: 'inline-flex px-3 py-1 rounded-full text-sm font-semibold text-navy bg-sand' } }
+                      - { type: text, element: span, content: 'En ligne', visibility: { record: { field: published, eq: true } }, props: { className: 'inline-flex px-3 py-1 rounded-full text-sm font-semibold text-navy bg-blue-100' } }
+              - type: link
+                content: 'Voir sur le site ↗'
+                visibility: { record: { field: published, eq: true } }
+                props:
+                  href: /fr/evenements/$record.slug
+                  target: _blank
+                  className: 'self-start inline-flex items-center px-5 py-2.5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors'
+
+          - type: grid
+            props:
+              className: 'grid grid-cols-1 xl:grid-cols-3 gap-6 items-start'
+            children:
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3 xl:col-span-2'
+                children:
+                  - { type: text, element: h2, content: Événement, props: { className: 'text-xl font-semibold text-navy' } }
+                  # Date et horaires: their own form, with a save button (no
+                  # datetime anywhere, Sovrium issues 1060/1061).
+                  - type: form
+                    dataSource: { table: events, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: manual }
+                    action:
+                      type: crud
+                      operation: update
+                      table: events
+                    fields:
+                      - { field: day, description: "Heure de Strasbourg pour les deux horaires. Enregistre après avoir changé la date ou les heures." }
+                      - { field: start_time }
+                      - { field: end_time }
+                      - { field: end_day, description: "Seulement pour un événement sur plusieurs jours." }
+                  - { type: separator }
+                  - type: form
+                    dataSource: { table: events, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action:
+                      type: crud
+                      operation: update
+                      table: events
+                    fields:
+                      - { field: published, description: "Coché, l'événement apparaît sur /fr/evenements (et en anglais et en allemand)." }
+                      - { field: title }
+                      - { field: kind }
+                      - { field: audience, description: "« Réservé aux membres » reste visible sur le site, avec la mention." }
+                      - { field: summary, control: textarea }
+                      - { field: description, control: textarea }
+                      - { field: place }
+                      - { field: organiser }
+                      - { field: registration_url }
+                      - { field: slug }
+
+              - type: card
+                props:
+                  className: 'p-4 sm:p-6 space-y-3'
+                children:
+                  - { type: text, element: h2, content: Suivi, props: { className: 'text-xl font-semibold text-navy' } }
+                  - type: form
+                    dataSource: { table: events, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action:
+                      type: crud
+                      operation: update
+                      table: events
+                    fields:
+                      - { field: cover }
+                      - { field: source }
+                      - { field: source_url, description: "Le lien de l'annonce Slack ou LinkedIn d'origine." }
+                      - { field: event_key, readOnly: true }
+                  # Rooms and structures are admin-only tables: an editor
+                  # would get an empty picker.
+                  - type: form
+                    visibility: { roles: [admin] }
+                    dataSource: { table: events, mode: single, param: id }
+                    showHeader: false
+                    autoSave: { saveMode: auto, saveIndicatorPosition: inline }
+                    action:
+                      type: crud
+                      operation: update
+                      table: events
+                    fields:
+                      - { field: room, description: "La salle réservée, dans Lieu." }
+                      - { field: organization, description: "La structure dans Contacts, si elle y est." }

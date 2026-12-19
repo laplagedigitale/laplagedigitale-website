@@ -1,0 +1,108 @@
+# Table: events — the events La Plage Digitale hosts or runs: meetups of the
+# communities it lends its rooms to, Fail Club, Regards, workshops of partner
+# associations, and the Conseil de la Plage sessions open to members.
+#
+# What the public sees: /fr/evenements (/en/events, /de/veranstaltungen) lists
+# the `published` rows, upcoming first, and /…/evenements/<slug> shows one.
+# The row-level read rule keeps a draft out of every public read (pages and
+# records API); admins and editors (exemptRoles) see all of them.
+#
+# Dates (Sovrium issues 1060/1061): no `datetime` here. A form stores a typed
+# datetime as UTC and shifts it on every save, so an event is a `day` (date)
+# with two clock times, `start_time` / `end_time`, read in Europe/Paris as
+# typed. Lists sort on day then start_time; « à venir » is day ≥ $today.
+# `end_day` is only for an event over several days (a two-day training).
+#
+# Filled by hand on /administration/contenu/evenements, and back-filled from
+# the Slack announcements (#01-annonces-coworking, « NewSlack ») by the
+# manual automation events-seed, which upserts on `event_key` and only fills
+# empty fields. Option labels are $t: keys: the public pages are in three
+# languages. Written by admins and editors.
+id: 43
+name: events
+description: "Events hosted or run at La Plage Digitale (meetups, Fail Club, Regards, workshops, Conseil de la Plage): day, times, room, organiser, kind, audience, registration link; only published rows are public."
+fields:
+  - { id: 1, name: title, label: Titre, type: single-line-text, required: true }
+  - id: 2
+    name: slug
+    label: Slug (adresse)
+    description: "En minuscules, avec des tirets : devient /fr/evenements/<slug>. Par exemple 2026-12-11-fail-club."
+    type: single-line-text
+    required: true
+    unique: true
+  - { id: 3, name: day, label: Jour, type: date, required: true }
+  - { id: 4, name: start_time, label: Heure de début, type: time, timeFormat: 24-hour }
+  - { id: 5, name: end_time, label: Heure de fin, type: time, timeFormat: 24-hour }
+  - { id: 6, name: end_day, label: Dernier jour (si plusieurs jours), type: date }
+  - { id: 7, name: room, label: Salle, type: relationship, relatedTable: rooms, relationType: many-to-one, displayField: name, onDelete: set-null }
+  # Shown to the public: the room table is admin-only, so the page prints this
+  # text, not the relationship (« Salle Narval », « Salles Narval et Baleine »).
+  - { id: 8, name: place, label: Lieu affiché, description: "Ce que lit le public : « Salle Narval », « Salle Baleine »…", type: single-line-text }
+  - { id: 9, name: organiser, label: Organisé par, description: "La communauté, l'association ou la personne qui porte l'événement, comme l'annonce publique la nomme.", type: single-line-text }
+  - { id: 10, name: organization, label: Structure, type: relationship, relatedTable: organizations, relationType: many-to-one, displayField: name, onDelete: set-null }
+  - id: 11
+    name: kind
+    label: Type
+    type: single-select
+    required: true
+    default: meetup
+    options:
+      - { value: fail-club, label: $t:events.kind.fail-club, color: '#db2777' }
+      - { value: regards, label: $t:events.kind.regards, color: '#8b5cf6' }
+      - { value: meetup, label: $t:events.kind.meetup, color: '#3b82f6' }
+      - { value: atelier, label: $t:events.kind.atelier, color: '#10b981' }
+      - { value: conference, label: $t:events.kind.conference, color: '#1e3a8a' }
+      - { value: conseil-de-la-plage, label: $t:events.kind.conseil, color: '#fb923c' }
+      - { value: vie-du-lieu, label: $t:events.kind.vie, color: '#f59e0b' }
+      - { value: autre, label: $t:events.kind.autre, color: '#C9CED7' }
+  - id: 12
+    name: audience
+    label: Public
+    type: single-select
+    required: true
+    default: public
+    options:
+      - { value: public, label: $t:events.audience.public, color: '#92AA58' }
+      - { value: membres, label: $t:events.audience.membres, color: '#fb923c' }
+  - { id: 13, name: summary, label: Résumé, description: "Une ou deux phrases pour la liste et les moteurs de recherche.", type: long-text }
+  - { id: 14, name: description, label: Description, type: long-text }
+  # Luma, Meetup, Tally or Airtable links run long: long-text, not url
+  # (VARCHAR(255) on PostgreSQL).
+  - { id: 15, name: registration_url, label: Lien d'inscription, type: long-text }
+  - id: 16
+    name: cover
+    label: Visuel
+    type: single-attachment
+    bucket: blog-images
+    allowedFileTypes: [image/jpeg, image/png, image/webp]
+    maxFileSize: 5242880
+  - { id: 17, name: published, label: Publié sur le site, type: checkbox, default: false }
+  - id: 18
+    name: source
+    label: Source
+    type: single-select
+    default: manual
+    options:
+      - { value: slack, label: Slack, color: '#8b5cf6' }
+      - { value: linkedin, label: LinkedIn, color: '#3b82f6' }
+      - { value: manual, label: Saisie, color: '#C9CED7' }
+  - { id: 19, name: source_url, label: Annonce d'origine, type: long-text }
+  - { id: 20, name: event_key, label: Clé d'import, description: "Posée par events-seed pour retrouver la ligne ; vide pour un événement saisi ici.", type: single-line-text, unique: true }
+  - { id: 21, name: created_at, label: Créé le, type: created-at }
+  - { id: 22, name: updated_at, label: Modifié le, type: updated-at }
+  # What a page prints: a record-field shows a time as HH:MM:SS whatever the
+  # field's timeFormat (0.50), so the hours are written « 18:45 – 21:00 » here.
+  # CAST AS TEXT reads 18:45:00 on SQLite and PostgreSQL alike.
+  - id: 23
+    name: hours
+    label: Horaires
+    type: formula
+    formula: "CASE WHEN start_time IS NULL THEN NULL WHEN end_time IS NULL THEN SUBSTR(CAST(start_time AS TEXT), 1, 5) ELSE SUBSTR(CAST(start_time AS TEXT), 1, 5) || ' – ' || SUBSTR(CAST(end_time AS TEXT), 1, 5) END"
+    resultType: text
+permissions:
+  read: all
+  create: [admin, editor]
+  update: [admin, editor]
+  delete: [admin, editor]
+rowLevelPermissions:
+  read: { when: { field: published, operator: eq, value: true }, exemptRoles: [editor] }

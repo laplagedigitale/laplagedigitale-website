@@ -1,0 +1,127 @@
+# Page: evenement — one public event, at /fr/evenements/<slug> (/en/events/…,
+# /de/veranstaltungen/…). A collection page over `events`: only published rows
+# get a page (the filter, and the table's row rule for anyone signed out).
+# Declared after evenements.yaml.
+name: evenement
+path:
+  fr: "/evenements/:slug"
+  en: "/events/:slug"
+  de: "/veranstaltungen/:slug"
+collection:
+  table: events
+  slugField: slug
+  filter:
+    - { field: published, operator: eq, value: true }
+meta:
+  favicons:
+    $ref: "../favicons.yaml"
+  title: "$record.title | La Plage Digitale"
+  description: "$record.summary"
+  openGraph:
+    type: website
+    siteName: La Plage Digitale
+    image: "/images/og/tiers-lieu.jpg"
+    imageAlt: $t:og.tierslieu.alt
+  twitter:
+    card: summary_large_image
+sitemap: { priority: 0.5, changefreq: monthly }
+components:
+  - component: site-header
+
+  - type: container
+    element: article
+    props:
+      className: bg-background
+    children:
+      - type: container
+        element: header
+        props:
+          className: "bg-navy text-white"
+        children:
+          - type: container
+            props:
+              className: "max-w-3xl mx-auto px-4 sm:px-6 pt-16 pb-12"
+            children:
+              - type: link
+                content: $t:events.detail.back
+                props:
+                  href: $t:href.events
+                  className: "inline-block [font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-orange-300 hover:text-orange-200 mb-6"
+              - type: flex
+                props:
+                  className: "flex flex-wrap items-center gap-2 mb-5"
+                children:
+                  - { type: record-field, props: { field: kind, className: "inline-flex px-3 py-1 rounded-full text-xs font-semibold text-navy bg-blue-100" } }
+                  - { type: record-field, props: { field: audience, className: "inline-flex px-3 py-1 rounded-full text-xs font-semibold text-navy bg-sand" } }
+              - type: text
+                element: h1
+                content: "$record.title"
+                props:
+                  className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] sm:[font-size:var(--text-h1)] sm:[line-height:var(--text-h1--line-height)] sm:[font-weight:var(--text-h1--font-weight)] sm:[letter-spacing:var(--text-h1--letter-spacing)] text-white"
+              - type: text
+                element: p
+                content: "$record.summary"
+                props:
+                  className: "[font-size:var(--text-lead)] [line-height:var(--text-lead--line-height)] text-navy-100 mt-5"
+
+      - type: container
+        props:
+          className: "max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-10"
+        children:
+          - type: container
+            element: div
+            props:
+              className: "bg-white rounded-panel shadow-md p-6 grid grid-cols-1 sm:grid-cols-[10rem_1fr] gap-x-4 gap-y-3"
+            children:
+              - { type: text, element: span, content: $t:events.detail.when, props: { className: "text-sm text-text-muted" } }
+              - type: flex
+                props:
+                  className: "flex flex-wrap items-center gap-x-2 text-navy font-medium"
+                children:
+                  - { type: record-field, format: long-date, props: { field: day } }
+                  - { type: text, element: span, content: "·", visibility: { record: { field: hours, isNotEmpty: true } }, props: { aria-hidden: "true" } }
+                  - { type: record-field, visibility: { record: { field: hours, isNotEmpty: true } }, props: { field: hours } }
+              - { type: text, element: span, content: $t:events.detail.until, visibility: { record: { field: end_day, isNotEmpty: true } }, props: { className: "text-sm text-text-muted" } }
+              - { type: record-field, format: long-date, visibility: { record: { field: end_day, isNotEmpty: true } }, props: { field: end_day, className: "text-navy font-medium" } }
+              - { type: text, element: span, content: $t:events.detail.where, props: { className: "text-sm text-text-muted" } }
+              - type: container
+                props:
+                  className: "text-navy font-medium"
+                children:
+                  - { type: record-field, props: { field: place, className: "block" } }
+                  - { type: text, element: span, content: $t:events.detail.address, props: { className: "block text-sm font-normal text-text-muted" } }
+              - { type: text, element: span, content: $t:events.detail.by, visibility: { record: { field: organiser, isNotEmpty: true } }, props: { className: "text-sm text-text-muted" } }
+              - { type: record-field, visibility: { record: { field: organiser, isNotEmpty: true } }, props: { field: organiser, className: "text-navy font-medium" } }
+
+          - type: text
+            element: p
+            content: "$record.description"
+            props:
+              className: "[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] text-text whitespace-pre-line"
+
+          - type: flex
+            props:
+              className: "flex flex-wrap gap-3"
+            children:
+              - type: link
+                content: $t:events.detail.register
+                visibility: { record: { field: registration_url, isNotEmpty: true } }
+                props:
+                  href: "$record.registration_url"
+                  target: _blank
+                  rel: "noopener noreferrer"
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors"
+              - type: link
+                content: $t:events.detail.all
+                props:
+                  href: $t:href.events
+                  className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold bg-navy text-white hover:bg-navy-700 hover:text-white transition-colors"
+
+          - type: text
+            element: p
+            content: $t:events.detail.membersNote
+            visibility: { record: { field: audience, eq: membres } }
+            props:
+              className: "text-sm text-navy p-4 rounded-panel bg-blue-100"
+
+  - component: site-footer

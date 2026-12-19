@@ -36,7 +36,7 @@ Le Conseil de la Plage, le premier jeudi du mois à midi : les nouvelles du lieu
 
 Les Mardis gourmands : le mardi vers 10 h, un coworker apporte le petit-déjeuner.
 
-Des meetups, des conférences et des rencontres : Fail Club, « Regards », Software Craft Strasbourg, Strasbourg Data Science…
+Des rendez-vous ouverts à toutes et tous : le Fail Club, où un·e entrepreneur·e raconte un échec ; « Regards », où recherche et entrepreneuriat se répondent ; des ateliers sur le consentement, des cercles de parole, des déjeuners d'entrepreneurs avec la French Tech Est et des meetups de développeurs.
 
 Des rencontres avec nos partenaires, la French Tech Est ou l'INPI, pour tes questions d'entrepreneur.
 
@@ -296,6 +296,42 @@ La Plage prête gracieusement ses espaces aux communautés et aux associations. 
 
 La salle Narval accueille jusqu'à 50 personnes assises. Pour une communauté ou une association, le prêt est possible après accord et adhésion ; pour un événement professionnel, la salle se loue.
 
+### Les mots de la Plage, expliqués
+
+Dans nos annonces et sur ce site, quelques mots maison reviennent souvent. Les voici.
+
+#### Les Plagistes
+
+Les membres de la Plage : les coworkers, les bénévoles et les adhérent·es de l'association. Si tu travailles ici, tu en fais partie.
+
+#### Le Conseil de la Plage
+
+La réunion des coworkers, le premier jeudi du mois à midi : nouvelles du lieu, idées, problèmes à régler, accueil des nouveaux. Des séances spéciales s'ajoutent quand un sujet le demande.
+
+#### La NewSlack
+
+Le message du lundi sur le Slack des membres : les événements de la semaine, les travaux, les infos de l'accueil. Les événements publics qu'elle annonce sont repris sur ce site.
+
+#### Le Fail Club
+
+Une soirée où un·e entrepreneur·e raconte un échec qui l'a marqué·e, et ce qu'il ou elle en a appris. Gratuit, sur inscription.
+
+#### Regards
+
+Des conférences où une chercheuse ou un chercheur et un·e entrepreneur·e croisent leurs points de vue sur une question d'économie ou de création d'entreprise.
+
+#### Flex, Nomade, Bureau fixe
+
+Les trois façons de coworker : Flex à la journée, Nomade pour venir quand tu veux sans bureau attitré, Bureau fixe pour avoir ta place à toi.
+
+#### Les Mardis gourmands
+
+Le mardi vers 10 h, un coworker apporte le petit-déjeuner et tout le monde partage.
+
+#### Le Kraken, Narval, Baleine…
+
+Nos espaces portent des noms d'animaux marins : le Kraken est l'openspace, Narval la grande salle des événements (jusqu'à 50 personnes assises), Baleine, Requin, Crevette et Tortue les salles de réunion.
+
 ### Nos soutiens et nos réseaux
 
 La Plage Digitale est soutenue par la Région Grand Est et l'Eurométropole de Strasbourg. Elle est membre du réseau Tiers-Lieux Grand Est et labellisée Centre Collaboratif Connecté.
@@ -444,7 +480,7 @@ The Conseil de la Plage, the first Thursday of the month at noon: news of the pl
 
 Mardis gourmands: on Tuesdays around 10 am, a coworker brings breakfast.
 
-Meetups, talks and get-togethers: Fail Club, « Regards », Software Craft Strasbourg, Strasbourg Data Science…
+Get-togethers open to everyone: the Fail Club, where a founder tells the story of a failure; « Regards », where research and entrepreneurship talk to each other; workshops on consent, talking circles, founders' lunches with French Tech Est and developer meetups.
 
 Meetings with our partners, French Tech Est or the INPI, for your business questions.
 
@@ -703,6 +739,42 @@ The Plage lends its spaces free of charge to communities and associations. You w
 #### Hosting an event at the Plage
 
 The Narval room seats up to 50 people. For a community or an association it can be lent, subject to approval and membership; for a business event, it is rented.
+
+### The Plage's own words, explained
+
+A few in-house words keep coming up in our announcements and on this site. Here they are.
+
+#### The Plagistes
+
+The members of the Plage: coworkers, volunteers and members of the association. If you work here, you are one of them.
+
+#### The Conseil de la Plage
+
+The coworkers' meeting, on the first Thursday of the month at noon: news of the place, ideas, problems to solve, and a welcome for newcomers. Special sessions are added when a topic calls for one.
+
+#### The NewSlack
+
+The Monday message on the members' Slack: the week's events, building works, news from the front desk. The public events it announces are listed on this site.
+
+#### The Fail Club
+
+An evening where a founder tells the story of a failure that marked them, and what they learned from it. Free, registration required.
+
+#### Regards
+
+Talks where a researcher and a founder compare their views on a question of economics or starting a business.
+
+#### Flex, Nomade, Bureau fixe
+
+The three ways to cowork: Flex by the day, Nomade to come whenever you like without a desk of your own, Bureau fixe to have your own desk.
+
+#### The Mardis gourmands
+
+On Tuesdays around 10 am, a coworker brings breakfast and everyone shares.
+
+#### The Kraken, Narval, Baleine…
+
+Our spaces are named after sea creatures: the Kraken is the open space, Narval the large events room (up to 50 seated), and Baleine, Requin, Crevette and Tortue the meeting rooms.
 
 ### Supporters and networks
 

@@ -186,6 +186,11 @@ components:
                     content: $t:tierslieu.life.events.text
                     props:
                       className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-3"
+                  - type: link
+                    content: $t:tierslieu.events.cta
+                    props:
+                      href: $t:href.events
+                      className: "inline-flex items-center min-h-11 mt-3 font-semibold text-navy hover:text-orange-700 underline underline-offset-4"
               - type: container
                 element: article
                 props:
@@ -238,6 +243,160 @@ components:
                     props:
                       href: $t:href.form.event
                       className: "inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 bg-orange hover:bg-orange-300 transition-colors mt-6"
+  # Petit lexique de la Plage (GT site feedback 12): the internal words the
+  # site and the announcements use, explained once. Anchor #lexique, linked
+  # from the events page.
+  - type: container
+    element: section
+    props:
+      id: lexique
+      className: "bg-background scroll-mt-24"
+      aria-labelledby: tierslieu-lexicon
+    children:
+      - type: container
+        props:
+          className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 sm:py-24"
+        children:
+          - type: text
+            element: p
+            content: $t:tierslieu.lexicon.eyebrow
+            props:
+              className: "[font-size:var(--text-overline)] [line-height:var(--text-overline--line-height)] [font-weight:var(--text-overline--font-weight)] [letter-spacing:var(--text-overline--letter-spacing)] uppercase text-magenta mb-3"
+          - type: text
+            element: h2
+            content: $t:tierslieu.lexicon.title
+            props:
+              className: "[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] text-navy max-w-3xl"
+              id: tierslieu-lexicon
+          - type: text
+            element: p
+            content: $t:tierslieu.lexicon.lead
+            props:
+              className: "[font-size:var(--text-lead)] [line-height:var(--text-lead--line-height)] [font-weight:var(--text-lead--font-weight)] text-text-muted max-w-2xl mt-4"
+          - type: grid
+            props:
+              className: "grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10"
+            children:
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.plagistes.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.plagistes.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.conseil.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.conseil.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.newslack.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.newslack.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.failclub.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.failclub.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.regards.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.regards.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.formules.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.formules.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.mardis.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.mardis.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
+              - type: container
+                element: article
+                props:
+                  className: "bg-white rounded-panel border border-navy-100 p-5"
+                children:
+                  - type: text
+                    element: h3
+                    content: $t:tierslieu.lexicon.salles.term
+                    props:
+                      className: "[font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy"
+                  - type: text
+                    element: p
+                    content: $t:tierslieu.lexicon.salles.text
+                    props:
+                      className: "[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text mt-2"
   - type: container
     element: section
     props:
