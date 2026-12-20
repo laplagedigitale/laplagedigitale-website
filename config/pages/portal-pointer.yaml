@@ -38,7 +38,7 @@ components:
         children:
           - type: container
             props:
-              className: 'max-w-md mx-auto space-y-6'
+              className: 'max-w-md mx-auto space-y-6 [&:has(.is-flexer)_.not-flexer]:hidden'
             children:
               - { type: text, element: h1, content: $t:flex.pointer.title, props: { className: 'text-3xl font-bold text-navy' } }
 
@@ -48,9 +48,13 @@ components:
               # on the page only: flex-check-in does not read `formules`, since
               # flex-signup-validate files the first visit before the sync has
               # added `flex`.
+              # Hidden by CSS, not by a gate: there is no "not Flex" gate (notIn
+              # and neq do not work on a multi-select), and a `data` gate with
+              # `contains` on `formules` never showed it on PostgreSQL. The
+              # wrapper hides `.not-flexer` once a Flex-only element is drawn:
+              # the history link at the foot of the page, `.is-flexer`.
               - type: container
-                visibility: { data: { table: members, filter: [{ field: email, operator: eq, value: $currentUser.email }, { field: formules, operator: contains, value: flex }], exists: false } }
-                props: { className: 'rounded-panel bg-blue-100 p-5 space-y-3' }
+                props: { className: 'not-flexer rounded-panel bg-blue-100 p-5 space-y-3' }
                 children:
                   - { type: text, element: p, content: $t:flex.pointer.notflex, props: { className: 'text-navy' } }
                   - { type: link, content: $t:flex.pointer.notflex.cta, props: { href: /espace-membre/formule, className: 'inline-flex items-center min-h-11 px-5 rounded-full text-sm font-semibold text-navy hover:text-navy bg-white border border-navy-200 hover:bg-navy-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-navy transition-colors' } }
@@ -142,4 +146,4 @@ components:
                             message: $t:flex.checkin.error
 
               - { type: text, element: p, content: $t:flex.pointer.help, visibility: { record: { field: formules, contains: flex }, data: { table: checkins, filter: [{ field: member_email, operator: eq, value: $currentUser.email }, { field: date, operator: eq, value: $today }], exists: false } }, props: { className: 'text-sm text-text-muted' } }
-              - { type: link, content: $t:flex.pointer.history, visibility: { record: { field: formules, contains: flex } }, props: { href: /espace-membre/presences, className: 'text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
+              - { type: link, content: $t:flex.pointer.history, visibility: { record: { field: formules, contains: flex } }, props: { href: /espace-membre/presences, className: 'is-flexer text-sm font-semibold text-navy underline decoration-blue underline-offset-4 hover:text-navy hover:decoration-navy' } }
