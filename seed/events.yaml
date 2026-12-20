@@ -54,6 +54,7 @@ records:
     audience: membres
     summary: 'Un déjeuner entre coworkers, chacun·e apporte son repas : retour d''expérience sur Mistral et sur des outils recréés pour garder la main sur ses données.'
     description: 'Pour celles et ceux qui ratent les meetups du soir : un déjeuner pro en salle Baleine. Quelques slides pendant 15 à 20 minutes, puis on échange. Chacun·e apporte son déjeuner.'
+    image_url: /images/pages/les-formules/salle-baleine.webp
     published: false
     source: slack
     event_key: 2026-10-02-dejeuner-pro
@@ -107,6 +108,7 @@ records:
     summary: Un déjeuner entre entrepreneur·es pour s'entraider sur un problème de gestion d'entreprise. Première collaboration avec la French Tech Est.
     description: 'Tu es entrepreneur·e et tu bloques sur un problème dans la gestion de ton entreprise ? Tu as besoin d''avis extérieurs ou de conseils ? Rejoins CTRL + SHARE à l''heure du déjeuner, dans un cadre convivial et bienveillant, pour trouver une solution avec d''autres entrepreneur·es. Apporte ton repas : tu pourras le réchauffer sur place. Inscription obligatoire.'
     registration_url: https://airtable.com/appJwTe6y0K2C05PM/pagr0AdGEEEq0snvU/form
+    image_url: /images/pages/les-formules/salle-baleine.webp
     published: true
     source: slack
     event_key: 2026-10-09-ctrl-share
@@ -122,6 +124,7 @@ records:
     audience: public
     summary: Le Secours populaire français investit les salles Narval et Baleine le temps d'une journée.
     description: La Plage prête ses salles Narval et Baleine, son accueil et sa cuisine au Secours populaire français pour une journée d'événement.
+    image_url: /images/pages/les-formules/salle-narval.webp
     published: true
     source: slack
     event_key: 2026-10-10-secours-populaire
@@ -156,6 +159,7 @@ records:
     audience: public
     summary: Un cercle de parole et d'écoute inspiré de l'accountability, pour une culture du consentement.
     description: « Quand viennent les racines » est un espace d'échange orienté sur les postures inspirées de l'accountability (la responsabilité), dans la suite du groupe de parole Fleurs Rouges. Œuvrer pour une culture du consentement et une perspective féministe anti-punitive, c'est aussi proposer des espaces où parler des actions néfastes que l'on a pu commettre, pour mieux comprendre les mécanismes à l'œuvre, (se) réparer et ne plus reproduire. Plus d'infos sur le compte Instagram audeladupenal.
+    image_url: /images/pages/les-formules/salle-narval.webp
     published: true
     source: slack
     event_key: 2026-10-22-quand-viennent-les-racines
@@ -173,6 +177,7 @@ records:
     summary: Première édition du meetup des développeuses et développeurs qui codent avec l'IA, sans hype ni catastrophisme.
     description: Ce nouveau meetup s'adresse aux développeuses et développeurs qui intègrent l'IA dans leur quotidien et veulent partager des retours d'expérience concrets. Pour cette première, Ayoub Hidri, développeur full-stack senior et ingénieur IA, présente Claude Design, l'outil d'Anthropic qui génère maquettes, prototypes et présentations à partir d'une simple description. Un meetup lancé par deux coworkers de la Plage.
     registration_url: https://www.meetup.com/dev-with-ai-strasbourg/events/317049043/
+    image_url: /images/pages/les-formules/salle-narval.webp
     published: true
     source: slack
     event_key: 2026-10-28-dev-with-ai
@@ -189,6 +194,7 @@ records:
     audience: public
     summary: Un atelier conjoint de l'association Aidé (insertion) et de Tempo (accompagnement à la création et à la reprise d'entreprise dans le Bas-Rhin).
     description: L'association Aidé, qui œuvre dans le domaine de l'insertion, et Tempo, opérateur spécialisé dans l'accompagnement individuel à la création et à la reprise d'entreprise dans le Bas-Rhin, animent ensemble un atelier à la Plage.
+    image_url: /images/pages/les-formules/salle-narval.webp
     published: true
     source: slack
     event_key: 2026-11-06-aide-tempo
@@ -223,6 +229,7 @@ records:
     audience: membres
     summary: Une séance spéciale du Conseil de la Plage sur les retours des coworkers et les pistes d'amélioration du lieu.
     description: Le baromètre de La Plage Digitale recueille l'avis des coworkers sur les espaces. Cette séance du Conseil de la Plage, la réunion des coworkers, présente la synthèse des réponses et cherche ensemble les pistes d'amélioration.
+    image_url: /images/pages/les-formules/salle-baleine.webp
     published: true
     source: slack
     event_key: 2026-11-17-conseil-de-la-plage-barometre
@@ -239,6 +246,7 @@ records:
     audience: public
     summary: Deux jours de formation à la facilitation graphique, proposés par Impact Positif.
     description: 'Impact Positif, coworker de la Plage, propose deux journées de formation à la facilitation graphique : dessiner pour animer une réunion, clarifier une idée ou garder la trace d''un atelier.'
+    image_url: /images/pages/les-formules/salle-baleine.webp
     published: true
     source: slack
     event_key: 2026-11-19-impact-positif-facilitation-graphique
@@ -256,6 +264,7 @@ records:
     audience: public
     summary: L'association CISV réunit ses membres à la Plage pour une grande journée d'échanges.
     description: La Plage prête ses salles Narval et Baleine et sa cuisine à l'association CISV, qui y organise un grand temps d'échange avec ses membres.
+    image_url: /images/pages/les-formules/salle-narval.webp
     published: true
     source: slack
     event_key: 2026-11-22-cisv
@@ -344,6 +353,7 @@ records:
     audience: public
     summary: Un cercle de parole ouvert aux hommes, pour interroger leurs comportements et leurs façons de penser.
     description: L'association Nous Sommes anime un cercle de parole ouvert aux hommes, pour interroger leurs comportements et leurs modes de pensée.
+    image_url: /images/pages/les-formules/salle-narval.webp
     published: true
     source: slack
     event_key: 2026-12-10-nous-sommes

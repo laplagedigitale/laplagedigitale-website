@@ -62,11 +62,11 @@ components:
               coverImage: '$record.legacy_cover'
               aspectRatio: '16:9'
               children:
-                - type: text
-                  element: p
-                  content: '$record.published_at'
+                - type: record-field
+                  format: long-date
                   props:
-                    className: '[font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-magenta px-5 pt-5 mb-2'
+                    field: published_at
+                    className: 'block [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-magenta px-5 pt-5 mb-2'
                 - type: text
                   element: h2
                   content: '$record.title'

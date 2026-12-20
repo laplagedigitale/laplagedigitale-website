@@ -43,8 +43,9 @@ blog.lead: "Veranstaltungen, Meetups, monatliche Newsletter und Porträts: über
 blog.empty: Noch keine Artikel.
 post.back: "← Alle Neuigkeiten"
 post.more: Weitere Artikel
-post.previous: Vorheriger Artikel
-post.next: Nächster Artikel
+post.latest: "Neueste Beiträge"
+post.cta.title: "Lust, die Plage live zu sehen?"
+post.cta.lead: "Komm vorbei: Wir zeigen dir die Räume, Montag bis Freitag von 9 bis 17 Uhr."
 
 # ═══ Page dictionaries (generated from fragments — edit the fragments) ═══
 

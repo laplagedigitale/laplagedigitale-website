@@ -44,8 +44,9 @@ blog.lead: "Événements, meetups, newsletters mensuelles et portraits : plus d
 blog.empty: Aucun article pour le moment.
 post.back: "← Toutes les actualités"
 post.more: Autres articles
-post.previous: Article précédent
-post.next: Article suivant
+post.latest: "Derniers articles"
+post.cta.title: "Envie de voir la Plage en vrai ?"
+post.cta.lead: "Passe nous voir : on te fait visiter l'espace, du lundi au vendredi, de 9 h à 17 h."
 
 # ═══ Page dictionaries (generated from fragments — edit the fragments) ═══
 
