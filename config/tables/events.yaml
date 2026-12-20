@@ -3,9 +3,12 @@
 # associations, and the Conseil de la Plage sessions open to members.
 #
 # What the public sees: /fr/evenements (/en/events, /de/veranstaltungen) lists
-# the `published` rows, upcoming first, and /…/evenements/<slug> shows one.
-# The row-level read rule keeps a draft out of every public read (pages and
-# records API); admins and editors (exemptRoles) see all of them.
+# the `published` rows open to everyone (`audience: public`), upcoming first,
+# and /…/evenements/<slug> shows one. The row-level read rule keeps a draft
+# and a members-only event out of every public read (pages and records API);
+# admins, editors and coworkers (exemptRoles) read all of them. The public
+# pages filter on both again: an admin browsing the site sees what a visitor
+# sees.
 #
 # Dates (Sovrium issues 1060/1061): no `datetime` here. A form stores a typed
 # datetime as UTC and shifts it on every save, so an event is a `day` (date)
@@ -76,6 +79,11 @@ fields:
     bucket: blog-images
     allowedFileTypes: [image/jpeg, image/png, image/webp]
     maxFileSize: 5242880
+  # The visual the cards and the event's page draw when no `cover` was
+  # uploaded: a path under /images/events/ (the announced visuals events-seed
+  # brings, 16:9) or a full address. long-text, not url: a url field refuses a
+  # path and is VARCHAR(255) on PostgreSQL.
+  - { id: 24, name: image_url, label: Visuel (adresse), description: "Une image en 16:9 déjà en ligne : /images/events/… ou une adresse complète. Le visuel téléversé ci-dessus passe devant.", type: long-text }
   - { id: 17, name: published, label: Publié sur le site, type: checkbox, default: false }
   - id: 18
     name: source
@@ -113,4 +121,10 @@ permissions:
     - { field: source_url, read: [admin, editor], write: [admin, editor] }
     - { field: event_key, read: [admin, editor], write: [admin, editor] }
 rowLevelPermissions:
-  read: { when: { field: published, operator: eq, value: true }, exemptRoles: [editor] }
+  read:
+    when:
+      logic: and
+      conditions:
+        - { field: published, operator: eq, value: true }
+        - { field: audience, operator: eq, value: public }
+    exemptRoles: [editor, coworker]

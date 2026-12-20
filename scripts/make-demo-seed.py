@@ -1766,7 +1766,7 @@ def build_events():
             end_time=e.get("end"), end_day=e.get("endDay"), place=e.get("place"),
             room=ref("rooms", room) if room else None, organiser=e.get("organiser"), kind=e["kind"],
             audience=e["audience"], summary=e.get("summary"), description=e.get("description"),
-            registration_url=e.get("url"), published=bool(e.get("published")), source="slack", event_key=e["key"])
+            registration_url=e.get("url"), image_url=e.get("image"), published=bool(e.get("published")), source="slack", event_key=e["key"])
 # ─── public profiles (page Communauté) ──────────────────────────────────────
 # One per member, as public-profile-on-member files them; a few switched on.
 # Every one switched on is approved by the team but Nora's, which waits in the

@@ -1,8 +1,14 @@
 # Page: evenements — the public events of La Plage Digitale (GT site feedback
 # 12, 2026-12): what is coming up, then what already took place, from the
-# `events` table. Only `published` rows reach a visitor (the table's row rule);
-# « À venir » is day ≥ $today, soonest first, « Passés » the rest, latest
-# first. Each card opens the event's own page (evenement.yaml).
+# `events` table. Only `published` rows open to everyone reach a visitor (the
+# table's row rule, and the lists' own filters: a members-only event is never
+# listed, whoever is signed in); « À venir » is day ≥ $today, soonest first,
+# « Passés » the rest, latest first. Each card opens the event's own page
+# (evenement.yaml).
+#
+# A card opens on the event's visual in 16:9: the uploaded `cover`, else the
+# announced visual `image_url`, else the navy panel with the logo that sits
+# under both, so every card of a row keeps the same height.
 #
 # The card's address is a $t: key holding `$record.slug`, so it is built in
 # the page's language (/fr/evenements/…, /en/events/…, /de/veranstaltungen/…).
@@ -103,6 +109,7 @@ components:
               table: events
               filter:
                 - { field: published, operator: eq, value: true }
+                - { field: audience, operator: eq, value: public }
                 - { field: day, operator: gte, value: $today }
               sort:
                 - { field: day, direction: asc }
@@ -116,24 +123,33 @@ components:
               - type: link
                 props:
                   href: $t:events.card.href
-                  className: "group flex flex-col h-full bg-white rounded-panel shadow-md border-t-4 border-magenta p-6 hover:-translate-y-1 hover:shadow-lg transition duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
+                  className: "group flex flex-col h-full overflow-hidden bg-white rounded-panel shadow-md hover:-translate-y-1 hover:shadow-lg transition duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy"
                 children:
-                  - type: flex
-                    props:
-                      className: "flex flex-wrap items-center gap-2 mb-4"
-                    children:
-                      - { type: record-field, props: { field: kind, className: "inline-flex px-3 py-1 rounded-full text-xs font-semibold text-navy bg-blue-100" } }
-                      - { type: record-field, props: { field: audience, className: "inline-flex px-3 py-1 rounded-full text-xs font-semibold text-navy bg-sand" } }
-                  - { type: record-field, format: long-date, props: { field: day, className: "block [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-magenta font-semibold" } }
-                  - { type: record-field, visibility: { record: { field: hours, isNotEmpty: true } }, props: { field: hours, className: "block text-sm text-text-muted mt-1" } }
-                  - { type: record-field, props: { field: title, className: "block mt-3 [font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy group-hover:underline underline-offset-4" } }
-                  - { type: record-field, visibility: { record: { field: summary, isNotEmpty: true } }, props: { field: summary, className: "block mt-2 [font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text line-clamp-3" } }
+                  # The visual says nothing the title does not: hidden from
+                  # assistive tech, empty alt.
                   - type: container
                     props:
-                      className: "mt-auto pt-4 text-sm text-text-muted space-y-1"
+                      aria-hidden: "true"
+                      className: "relative shrink-0 aspect-[16/9] overflow-hidden bg-navy"
                     children:
-                      - { type: record-field, visibility: { record: { field: place, isNotEmpty: true } }, props: { field: place, className: "block" } }
-                      - { type: record-field, visibility: { record: { field: organiser, isNotEmpty: true } }, props: { field: organiser, className: "block" } }
+                      - { type: image, props: { src: "/brand/logo-blanc.svg", alt: "", loading: lazy, className: "absolute inset-0 m-auto w-32 h-auto" } }
+                      - { type: image, visibility: { record: { field: image_url, isNotEmpty: true } }, props: { src: "$record.image_url", alt: "", loading: lazy, className: "absolute inset-0 size-full object-cover" } }
+                      - { type: image, visibility: { record: { field: cover, isNotEmpty: true } }, props: { src: "$record.cover", alt: "", loading: lazy, className: "absolute inset-0 size-full object-cover" } }
+                  - type: container
+                    props:
+                      className: "flex flex-col flex-1 p-6"
+                    children:
+                      - { type: record-field, format: long-date, props: { field: day, className: "block [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-magenta font-semibold" } }
+                      - { type: record-field, visibility: { record: { field: hours, isNotEmpty: true } }, props: { field: hours, className: "block text-sm text-text-muted mt-1" } }
+                      - { type: record-field, props: { field: title, className: "block mt-3 [font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy group-hover:underline underline-offset-4" } }
+                      - { type: record-field, visibility: { record: { field: summary, isNotEmpty: true } }, props: { field: summary, className: "block mt-2 [font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-text line-clamp-3" } }
+                      - type: container
+                        props:
+                          className: "mt-auto pt-4 text-sm text-text-muted space-y-1"
+                        children:
+                          - { type: record-field, props: { field: kind, className: "inline-flex px-3 py-1 mb-2 rounded-full text-xs font-semibold text-navy bg-blue-100" } }
+                          - { type: record-field, visibility: { record: { field: place, isNotEmpty: true } }, props: { field: place, className: "block" } }
+                          - { type: record-field, visibility: { record: { field: organiser, isNotEmpty: true } }, props: { field: organiser, className: "block" } }
 
   # Passés
   - type: container
@@ -162,6 +178,7 @@ components:
               table: events
               filter:
                 - { field: published, operator: eq, value: true }
+                - { field: audience, operator: eq, value: public }
                 - { field: day, operator: lt, value: $today }
               sort:
                 - { field: day, direction: desc }

@@ -1,6 +1,7 @@
 # Page: evenement — one public event, at /fr/evenements/<slug> (/en/events/…,
 # /de/veranstaltungen/…). A collection page over `events`: only published rows
-# get a page (the filter, and the table's row rule for anyone signed out).
+# open to everyone get a page (the filter, and the table's row rule for anyone
+# signed out); a members-only event has none.
 # Declared after evenements.yaml.
 name: evenement
 path:
@@ -12,6 +13,7 @@ collection:
   slugField: slug
   filter:
     - { field: published, operator: eq, value: true }
+    - { field: audience, operator: eq, value: public }
 meta:
   favicons:
     $ref: "../favicons.yaml"
@@ -52,7 +54,6 @@ components:
                   className: "flex flex-wrap items-center gap-2 mb-5"
                 children:
                   - { type: record-field, props: { field: kind, className: "inline-flex px-3 py-1 rounded-full text-xs font-semibold text-navy bg-blue-100" } }
-                  - { type: record-field, props: { field: audience, className: "inline-flex px-3 py-1 rounded-full text-xs font-semibold text-navy bg-sand" } }
               - type: text
                 element: h1
                 content: "$record.title"
@@ -66,8 +67,22 @@ components:
 
       - type: container
         props:
-          className: "max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-10"
+          className: "max-w-3xl mx-auto px-4 sm:px-6 py-12 space-y-10 [&:has(.event-cover)_.event-visual]:hidden"
         children:
+          # The event's visual: the uploaded cover, else the announced one
+          # (`image_url`), which the wrapper hides when a cover is there.
+          - type: container
+            visibility: { record: { field: image_url, isNotEmpty: true } }
+            props:
+              className: "event-visual"
+            children:
+              - { type: image, props: { src: "$record.image_url", alt: "$record.title", loading: eager, className: "w-full aspect-[16/9] object-cover rounded-panel shadow-md" } }
+          - type: container
+            visibility: { record: { field: cover, isNotEmpty: true } }
+            props:
+              className: "event-cover"
+            children:
+              - { type: image, props: { src: "$record.cover", alt: "$record.title", loading: eager, className: "w-full aspect-[16/9] object-cover rounded-panel shadow-md" } }
           - type: container
             element: div
             props:
@@ -122,12 +137,5 @@ components:
                 props:
                   href: $t:href.pricing
                   className: "inline-flex items-center min-h-11 px-2 font-semibold text-navy hover:text-magenta underline decoration-blue underline-offset-4"
-
-          - type: text
-            element: p
-            content: $t:events.detail.membersNote
-            visibility: { record: { field: audience, eq: membres } }
-            props:
-              className: "text-sm text-navy p-4 rounded-panel bg-blue-100"
 
   - component: site-footer

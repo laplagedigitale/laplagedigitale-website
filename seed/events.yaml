@@ -16,6 +16,7 @@ records:
       - « L'IA peut-elle prédire le COVID ? », avec Johannes Bracher, professeur assistant à l'Institut de statistique du KIT (Karlsruhe), en français ;
       - « Market Audit: Inside the Strasbourg Data Room », un portrait juridique et analytique avec Mohamed Naili, avocat en droit des affaires, en anglais.
     registration_url: https://www.meetup.com/data-science-strasbourg/events/316435961/
+    image_url: /images/events/2026-09-24-strasbourg-data-science.webp
     published: true
     source: slack
     event_key: 2026-09-24-strasbourg-data-science
@@ -36,6 +37,7 @@ records:
 
       Avec Marie Pfiffelmann, professeure des universités en finance (LaRGE, EM Strasbourg), et Warren Michel, Head of Operations & Innovation chez Goodweek et coach à la Ruche à projets de l'EM Strasbourg. Une soirée animée par Simon Thierry.
     registration_url: https://luma.com/vx57j1s5
+    image_url: /images/events/2026-09-28-regards.webp
     published: true
     source: slack
     event_key: 2026-09-28-regards
@@ -69,6 +71,7 @@ records:
     summary: Un atelier de l'association Merci pour ton non, autour de la question du consentement.
     description: L'association Merci pour ton non revient régulièrement à la Plage pour ses ateliers sur le consentement. Toutes les infos sur leur démarche et leurs prochaines dates sont sur leur site.
     registration_url: https://mercipourtonnon.fr
+    image_url: /images/events/merci-pour-ton-non.webp
     published: true
     source: slack
     event_key: 2026-10-06-merci-pour-ton-non
@@ -86,6 +89,7 @@ records:
     summary: Le rendez-vous des développeuses et développeurs qui aiment le travail bien fait.
     description: La communauté Software Crafters Strasbourg se retrouve à la Plage pour un nouveau meetup autour de la qualité du code et des pratiques de développement.
     registration_url: https://www.meetup.com/software-crafters-strasbourg/
+    image_url: /images/events/software-crafters.webp
     published: true
     source: slack
     event_key: 2026-10-08-software-crafters
@@ -135,6 +139,7 @@ records:
     summary: 'D''un carnet de commandes à un million d''euros à la gestion de crise : l''histoire des crèmes solaires NIU.'
     description: 'Hadrien Collot a cofondé en 2019 NIU, une entreprise de crèmes solaires à fort potentiel, stoppée net par la crise sanitaire : revendeurs en faillite, matières premières qui flambent, menace d''un nouveau confinement. Il raconte comment passer d''un carnet de commandes à un million d''euros à la gestion de crise quotidienne, et comment s''en relever. Une soirée animée par Simon Thierry. Inscription sur Luma, pour prévoir chips et boissons.'
     registration_url: https://luma.com/nqcyit4a
+    image_url: /images/events/2026-10-21-fail-club-niu.webp
     published: true
     source: slack
     event_key: 2026-10-21-fail-club-niu
@@ -201,6 +206,7 @@ records:
     summary: 'Avec Pierre Thierry : des fonctions qui font une seule chose, sans effet de bord, faciles à tester et à composer.'
     description: Si tu as déjà écrit un map ou un filter, ou évité de modifier une variable de peur de casser quelque chose ailleurs, tu as déjà fait un peu de programmation fonctionnelle. Ce qui change quand on y va vraiment, c'est la façon de penser le code. Avec Pierre Thierry en invité.
     registration_url: https://www.meetup.com/software-crafters-strasbourg/events/316355998/
+    image_url: /images/events/2026-11-12-software-crafters.webp
     published: true
     source: slack
     event_key: 2026-11-12-software-crafters
@@ -267,6 +273,7 @@ records:
     summary: Deuxième rendez-vous du meetup des développeuses et développeurs qui codent avec l'IA.
     description: 'Dev with AI Strasbourg revient à la Plage : des retours d''expérience concrets sur l''IA dans le quotidien des développeuses et développeurs.'
     registration_url: https://www.meetup.com/strasbourg-dev/events/317313681/
+    image_url: /images/events/2026-11-25-dev-with-ai.webp
     published: true
     source: slack
     event_key: 2026-11-25-dev-with-ai
@@ -284,6 +291,7 @@ records:
     summary: L'ancien dirigeant de Visible Patient raconte l'échec d'une start-up considérée comme un fleuron alsacien.
     description: Visible Patient avait le vent en poupe pour réussir durablement, et pourtant l'entreprise n'a pas tenu. Luc Soler, son ancien dirigeant, revient sur ce qui s'est passé. Inscription sur Luma.
     registration_url: https://luma.com/vg6ea71f
+    image_url: /images/events/2026-11-27-fail-club-visible-patient.webp
     published: true
     source: slack
     event_key: 2026-11-27-fail-club-visible-patient
@@ -301,6 +309,7 @@ records:
     summary: Le meetup mensuel des Software Crafters, à la Plage.
     description: La communauté Software Crafters Strasbourg se retrouve à la Plage pour son meetup de décembre. Le programme est annoncé sur la page Meetup du groupe.
     registration_url: https://www.meetup.com/software-crafters-strasbourg/
+    image_url: /images/events/software-crafters.webp
     published: true
     source: slack
     event_key: 2026-12-09-software-crafters
@@ -318,6 +327,7 @@ records:
     summary: Un nouveau rendez-vous EdTech Grand Est autour de la question « IA et santé mentale ».
     description: EdTech Grand Est réunit enseignant·es, chercheur·es et entrepreneur·es de l'éducation. Ce soir, la question de l'intelligence artificielle et de la santé mentale.
     registration_url: https://www.meetup.com/fr-fr/strasbourg-deep-learning-meetup/events/317324831/
+    image_url: /images/events/2026-12-10-edtech-ia-sante-mentale.webp
     published: true
     source: slack
     event_key: 2026-12-10-edtech-ia-sante-mentale
@@ -353,23 +363,6 @@ records:
     published: false
     source: slack
     event_key: 2026-12-11-fete-de-noel
-- key: 2026-12-11-fail-club
-  fields:
-    title: Fail Club avec Thomas Jeanneau
-    slug: 2026-12-11-fail-club
-    day: '2026-12-11'
-    start_time: '18:30'
-    place: Salle Narval
-    room: '@rooms.narval'
-    organiser: La Plage Digitale
-    kind: fail-club
-    audience: public
-    summary: Un coworker de la Plage raconte sa carrière et un échec qui l'a fait grandir.
-    description: 'Thomas Jeanneau travaille tous les jours dans l''espace de coworking : l''occasion d''échanger avec lui sur son parcours professionnel et sur un échec vécu il y a quelques années. Inscription sur Luma.'
-    registration_url: https://luma.com/c3uua538
-    published: true
-    source: slack
-    event_key: 2026-12-11-fail-club
 - key: 2026-12-12-merci-pour-ton-non
   fields:
     title: Atelier Merci pour ton non
@@ -384,6 +377,7 @@ records:
     summary: Un nouvel atelier de Merci pour ton non, toujours autour de la question du consentement.
     description: L'association Merci pour ton non revient à la Plage pour un atelier sur le consentement. Infos complémentaires et inscription sur leur site.
     registration_url: https://mercipourtonnon.fr/#events
+    image_url: /images/events/merci-pour-ton-non.webp
     published: true
     source: slack
     event_key: 2026-12-12-merci-pour-ton-non
