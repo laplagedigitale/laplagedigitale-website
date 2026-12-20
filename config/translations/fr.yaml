@@ -44,8 +44,9 @@ blog.lead: "Événements, meetups, newsletters mensuelles et portraits : plus d
 blog.empty: Aucun article pour le moment.
 post.back: "← Toutes les actualités"
 post.more: Autres articles
-post.previous: Article précédent
-post.next: Article suivant
+post.latest: "Derniers articles"
+post.cta.title: "Envie de voir la Plage en vrai ?"
+post.cta.lead: "Passe nous voir : on te fait visiter l'espace, du lundi au vendredi, de 9 h à 17 h."
 
 # ═══ Page dictionaries (generated from fragments — edit the fragments) ═══
 
@@ -1076,7 +1077,6 @@ events.detail.by: "Organisé par"
 events.detail.register: "S'inscrire ↗"
 events.detail.all: "Voir l'agenda"
 events.detail.work: "Envie de travailler à la Plage ? Les formules →"
-events.detail.membersNote: "Ce rendez-vous est réservé aux membres de la Plage : coworkers et adhérent·es de l'association. Envie d'en faire partie ? Passe nous voir."
 tierslieu.events.cta: "Voir l'agenda des événements →"
 accueil.community.events: "Voir les événements →"
 tierslieu.lexicon.eyebrow: "Petit lexique de la Plage"

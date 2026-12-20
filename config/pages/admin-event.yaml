@@ -91,7 +91,7 @@ components:
                       - { field: published, description: "Coché, l'événement apparaît sur /fr/evenements (et en anglais et en allemand)." }
                       - { field: title }
                       - { field: kind }
-                      - { field: audience, description: "« Réservé aux membres » reste visible sur le site, avec la mention." }
+                      - { field: audience, description: "« Réservé aux membres » n'apparaît pas sur le site public." }
                       - { field: summary, control: textarea }
                       - { field: description, control: textarea }
                       - { field: place }
@@ -113,7 +113,8 @@ components:
                       operation: update
                       table: events
                     fields:
-                      - { field: cover }
+                      - { field: cover, description: "Une image en 16:9, affichée sur la carte et la page de l'événement." }
+                      - { field: image_url }
                       - { field: source }
                       - { field: source_url, description: "Le lien de l'annonce Slack ou LinkedIn d'origine." }
                       - { field: event_key, readOnly: true }

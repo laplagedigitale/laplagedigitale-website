@@ -10,7 +10,7 @@ rss: { limit: 20 }
 meta:
   favicons:
     $ref: ../favicons.yaml
-  noindex: true  # pre-launch: keep out of search engines
+  noindex: true  # the blog stays out of search engines (CLAUDE.md › Indexing)
   title: '$record.title'
   description: '$record.excerpt'
   openGraph:
@@ -45,46 +45,121 @@ components:
                 content: '$record.title'
                 props:
                   className: '[font-size:var(--text-h2)] [line-height:var(--text-h2--line-height)] [font-weight:var(--text-h2--font-weight)] [letter-spacing:var(--text-h2--letter-spacing)] sm:[font-size:var(--text-h1)] sm:[line-height:var(--text-h1--line-height)] sm:[font-weight:var(--text-h1--font-weight)] sm:[letter-spacing:var(--text-h1--letter-spacing)] text-white'
-              - type: text
-                element: p
-                content: '$record.published_at'
+              - type: record-field
+                format: long-date
                 props:
-                  className: '[font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-navy-150 mt-5'
+                  field: published_at
+                  className: 'block [font-size:var(--text-bodySmall)] [line-height:var(--text-bodySmall--line-height)] text-navy-150 mt-5'
 
       - type: container
         props:
-          className: 'max-w-3xl mx-auto px-4 sm:px-6 -mt-2 pt-10'
+          className: 'max-w-3xl mx-auto px-4 sm:px-6 -mt-2 pt-10 pb-16'
         children:
+          # The title is right above: the cover is decoration for a screen reader.
           - type: image
             props:
               src: '$record.legacy_cover'
-              alt: '$record.title'
+              alt: ''
               loading: eager
+              fetchpriority: high
               className: 'w-full rounded-panel shadow-md mb-10'
+          # The article's own HTML. The engine ships no `prose` styles, so the
+          # reading rules are written here, on the body's descendants: a 17px
+          # text on a 66-character measure (the cover keeps the full column),
+          # headings on the Title step with more air above than below, and
+          # links that look like links (magenta, underlined).
           - type: record-field
             props:
               field: body
-              className: 'prose prose-lg max-w-none prose-headings:text-navy prose-a:text-magenta prose-img:rounded-panel text-text'
+              className: >-
+                max-w-[66ch] text-text
+                [&_p]:text-[1.0625rem] [&_p]:leading-[1.7] [&_p]:mt-5
+                [&_li]:text-[1.0625rem] [&_li]:leading-[1.7] [&_li]:mt-2
+                [&_ul]:list-disc [&_ul]:pl-6 [&_ul]:mt-5 [&_ol]:list-decimal [&_ol]:pl-6 [&_ol]:mt-5
+                [&_h2]:mt-12 [&_h2]:text-balance [&_h2]:text-navy [&_h2]:[font-size:var(--text-h3)] [&_h2]:[line-height:var(--text-h3--line-height)] [&_h2]:[font-weight:var(--text-h3--font-weight)]
+                [&_h3]:mt-10 [&_h3]:text-navy [&_h3]:[font-size:var(--text-h4)] [&_h3]:[line-height:var(--text-h4--line-height)] [&_h3]:[font-weight:var(--text-h4--font-weight)]
+                [&_h2+p]:mt-3 [&_h3+p]:mt-3 [&>*:first-child]:mt-0
+                [&_a]:text-magenta [&_a]:underline [&_a]:decoration-1 [&_a]:underline-offset-4 [&_a:hover]:text-navy [&_a:hover]:decoration-2
+                [&_strong]:font-semibold [&_strong]:text-navy
+                [&_blockquote]:mt-6 [&_blockquote]:pl-5 [&_blockquote]:border-l [&_blockquote]:border-navy-150 [&_blockquote]:italic
+                [&_code]:px-1 [&_code]:py-0.5 [&_code]:rounded [&_code]:bg-sand [&_code]:text-[0.9375rem]
+                [&_img]:mt-8 [&_img]:rounded-panel
 
+      # Where next: the visit first (the site's one main action), the offers
+      # beside it. The same on every post.
+      - type: container
+        element: aside
+        props:
+          className: 'bg-navy text-white'
+          'aria-labelledby': post-cta
+        children:
+          - type: container
+            props:
+              className: 'max-w-3xl mx-auto px-4 sm:px-6 py-14'
+            children:
+              - type: text
+                element: h2
+                content: $t:post.cta.title
+                props:
+                  id: post-cta
+                  className: 'text-balance [font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-white'
+              - type: text
+                element: p
+                content: $t:post.cta.lead
+                props:
+                  className: '[font-size:var(--text-body)] [line-height:var(--text-body--line-height)] text-navy-100 max-w-xl mt-3'
+              - type: flex
+                props:
+                  className: 'flex flex-wrap gap-3 mt-8'
+                children:
+                  - type: link
+                    content: $t:cta.visit
+                    props:
+                      href: $t:href.form.visit
+                      className: 'inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold text-navy-700 hover:text-navy-700 bg-orange hover:bg-orange-300 transition-colors'
+                  - type: link
+                    content: $t:cta.pricing
+                    props:
+                      href: $t:href.pricing
+                      className: 'inline-flex items-center justify-center min-h-11 px-6 py-3 rounded-full font-bold border-2 border-white text-white hover:bg-white hover:text-navy transition-colors'
+
+      # The latest posts, newest first. (`$collection.previous` / `.next`
+      # follow the records' own order, not the publication date, and a
+      # collection takes no sort: they sent a November post to an August one.)
       - type: container
         element: nav
         props:
-          className: 'max-w-3xl mx-auto px-4 sm:px-6 py-14 grid grid-cols-1 sm:grid-cols-2 gap-4'
-          'aria-label': $t:post.more
+          className: 'max-w-3xl mx-auto px-4 sm:px-6 py-14'
+          'aria-labelledby': post-latest
         children:
-          - type: link
+          - type: text
+            element: h2
+            content: $t:post.latest
             props:
-              href: '/blog/$collection.previous.slug'
-              className: 'block p-5 rounded-tile bg-white border border-navy-100 hover:border-blue transition-colors'
-            children:
-              - { type: text, element: span, content: $t:post.previous, props: { className: 'block [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-text-muted mb-1' } }
-              - { type: text, element: span, content: '$collection.previous.title', props: { className: 'block [font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy' } }
-          - type: link
+              id: post-latest
+              className: '[font-size:var(--text-h3)] [line-height:var(--text-h3--line-height)] [font-weight:var(--text-h3--font-weight)] text-navy'
+          - type: list
+            dataSource:
+              table: posts
+              filter:
+                - { field: status, operator: eq, value: published }
+              sort:
+                - { field: published_at, direction: desc }
+              limit: 3
             props:
-              href: '/blog/$collection.next.slug'
-              className: 'block p-5 rounded-tile bg-white border border-navy-100 hover:border-blue transition-colors sm:text-right'
+              className: 'list-none p-0 m-0 mt-6 grid grid-cols-1 sm:grid-cols-3 gap-4'
             children:
-              - { type: text, element: span, content: $t:post.next, props: { className: 'block [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] uppercase tracking-widest text-text-muted mb-1' } }
-              - { type: text, element: span, content: '$collection.next.title', props: { className: 'block [font-size:var(--text-h4)] [line-height:var(--text-h4--line-height)] [font-weight:var(--text-h4--font-weight)] text-navy' } }
+              - type: link
+                props:
+                  href: '/blog/$record.slug'
+                  className: 'group flex flex-col h-full p-5 rounded-tile bg-white shadow-md hover:-translate-y-1 hover:shadow-lg transition duration-200 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-navy'
+                children:
+                  - { type: record-field, format: long-date, props: { field: published_at, className: 'block [font-size:var(--text-caption)] [line-height:var(--text-caption--line-height)] text-text-muted mb-2' } }
+                  - { type: record-field, props: { field: title, className: 'block font-semibold text-navy group-hover:underline underline-offset-4' } }
+          - type: link
+            content: $t:post.back
+            props:
+              href: $t:href.blog
+              className: 'inline-flex items-center min-h-11 mt-6 font-semibold text-navy hover:text-magenta underline decoration-blue underline-offset-4'
 
   - component: site-footer

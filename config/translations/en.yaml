@@ -43,8 +43,9 @@ blog.lead: "Events, meetups, monthly newsletters and portraits: more than ten ye
 blog.empty: No articles yet.
 post.back: "← All news"
 post.more: More articles
-post.previous: Previous article
-post.next: Next article
+post.latest: "Latest posts"
+post.cta.title: "Want to see the Plage for yourself?"
+post.cta.lead: "Come by: we'll show you around, Monday to Friday, 9 am to 5 pm."
 
 # ═══ Page dictionaries (generated from fragments — edit the fragments) ═══
 
@@ -1075,7 +1076,6 @@ events.detail.by: "Organised by"
 events.detail.register: "Register ↗"
 events.detail.all: "See all events"
 events.detail.work: "Fancy working at the Plage? See the plans →"
-events.detail.membersNote: "This one is for members of the Plage: coworkers and members of the association. Want to join? Come and see us."
 tierslieu.events.cta: "See the events →"
 accueil.community.events: "See the events →"
 tierslieu.lexicon.eyebrow: "A little glossary"
