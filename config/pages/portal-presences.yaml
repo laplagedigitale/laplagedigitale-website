@@ -45,7 +45,7 @@ components:
 
           - type: grid
             props:
-              className: 'grid grid-cols-1 xl:grid-cols-3 gap-6'
+              className: 'grid grid-cols-1 xl:grid-cols-3 gap-6 [&:has(>.is-flexer)>.not-flexer]:hidden'
             children:
               # Posts to the records API rather than through a declared form:
               # the records API enforces the table's row-level create rule (a
@@ -58,7 +58,7 @@ components:
               - type: card
                 visibility: { record: { field: formules, contains: flex } }
                 props:
-                  className: 'xl:col-span-2 p-6 space-y-4'
+                  className: 'is-flexer xl:col-span-2 p-6 space-y-4'
                 children:
                   - { type: text, element: h2, content: $t:flex.checkin.title, props: { className: 'text-xl font-semibold text-navy' } }
                   - { type: text, element: p, content: $t:flex.checkin.lead, props: { className: 'text-sm text-text-muted' } }
@@ -93,10 +93,12 @@ components:
                           - { value: full, label: $t:flex.duration.full }
                           - { value: half, label: $t:flex.duration.half }
 
+              # Not on Flex: hidden by CSS once the Flex card above is drawn
+              # (see portal-pointer.yaml: a `data` gate with `contains` on
+              # `formules` never showed it on PostgreSQL).
               - type: card
-                visibility: { data: { table: members, filter: [{ field: email, operator: eq, value: $currentUser.email }, { field: formules, operator: contains, value: flex }], exists: false } }
                 props:
-                  className: 'xl:col-span-2 p-6 space-y-3'
+                  className: 'not-flexer xl:col-span-2 p-6 space-y-3'
                 children:
                   - { type: text, element: h2, content: $t:flex.checkin.title, props: { className: 'text-xl font-semibold text-navy' } }
                   - { type: text, element: p, content: $t:flex.pointer.notflex, props: { className: 'text-sm text-navy' } }
