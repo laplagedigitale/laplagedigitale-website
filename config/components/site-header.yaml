@@ -38,22 +38,20 @@ children:
                   width: 407
                   height: 200
                   className: "h-10 sm:h-12 w-auto object-contain"
-          - type: navigation-menu
+          # Plain links, not a `navigation-menu`: in 0.50 its items carry no
+          # data-translations, so on an unprefixed address (served in French)
+          # the client language swap left them French while the rest of the
+          # page turned English. Restore the navigation-menu once that is fixed.
+          - type: container
             props:
-              className: "hidden xl:flex [&_[data-slot=navigation-menu-link]]:text-base [&_[data-slot=navigation-menu-link]]:px-2 [&_[data-slot=navigation-menu-link]]:whitespace-nowrap"
-            navItems:
-              - label: $t:nav.home
-                href: $t:href.home
-              - label: $t:nav.tarifs
-                href: $t:href.pricing
-              - label: $t:nav.tierslieu
-                href: $t:href.thirdPlace
-              - label: $t:nav.events
-                href: $t:href.events
-              - label: $t:nav.blog
-                href: $t:href.blog
-              - label: $t:nav.infos
-                href: $t:href.contact
+              className: "hidden xl:flex items-center gap-1"
+            children:
+              - { type: link, content: $t:nav.home, props: { href: $t:href.home, className: "inline-flex items-center h-9 px-2 rounded-lg text-base font-medium text-navy hover:text-navy hover:bg-sand whitespace-nowrap transition-colors" } }
+              - { type: link, content: $t:nav.tarifs, props: { href: $t:href.pricing, className: "inline-flex items-center h-9 px-2 rounded-lg text-base font-medium text-navy hover:text-navy hover:bg-sand whitespace-nowrap transition-colors" } }
+              - { type: link, content: $t:nav.tierslieu, props: { href: $t:href.thirdPlace, className: "inline-flex items-center h-9 px-2 rounded-lg text-base font-medium text-navy hover:text-navy hover:bg-sand whitespace-nowrap transition-colors" } }
+              - { type: link, content: $t:nav.events, props: { href: $t:href.events, className: "inline-flex items-center h-9 px-2 rounded-lg text-base font-medium text-navy hover:text-navy hover:bg-sand whitespace-nowrap transition-colors" } }
+              - { type: link, content: $t:nav.blog, props: { href: $t:href.blog, className: "inline-flex items-center h-9 px-2 rounded-lg text-base font-medium text-navy hover:text-navy hover:bg-sand whitespace-nowrap transition-colors" } }
+              - { type: link, content: $t:nav.infos, props: { href: $t:href.contact, className: "inline-flex items-center h-9 px-2 rounded-lg text-base font-medium text-navy hover:text-navy hover:bg-sand whitespace-nowrap transition-colors" } }
           - type: flex
             props:
               className: "flex items-center gap-2 sm:gap-3"
